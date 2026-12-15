@@ -5,7 +5,7 @@
 #include "particle_source_motion.hpp"
 #include "shader_host_frames.hpp"
 #include "gpu.hpp"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include <iostream>
 
 using namespace domiro;
@@ -19,7 +19,7 @@ int main(int argc, char** argv) try {
     const auto output=std::filesystem::u8path(argv[2]);
     std::ifstream in(manifest,std::ios::binary);
     const std::string bytes{std::istreambuf_iterator<char>(in),{}};
-    const auto package=release_trust::readShaderPackage(manifest,bytes);
+    const auto package=package_verification::readShaderPackage(manifest,bytes);
     check(package.has_value(),"particle fixture did not contain verified programs");
     const auto m=Json::parse(bytes);
     auto asset=read_scene(manifest.parent_path()/m.at("renderScene").get<std::string>(),&package->programs,package->scene);

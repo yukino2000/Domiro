@@ -3,7 +3,7 @@
 #include "../js-host/engine/include/web_api.hpp"
 #include "../runtime/canvas_scene.hpp"
 #include "../runtime/scene.hpp"
-#include "../release-trust/release_trust.hpp"
+#include "../package-verification/package_verification.hpp"
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -33,7 +33,7 @@ public:
     enum class Cursor { Arrow, Text, Hand };
 private:
     using Json = nlohmann::json;
-    using Package = release_trust::WebPackage;
+    using Package = package_verification::WebPackage;
     struct Page {
         std::size_t index;
         std::string id,entry;
@@ -57,7 +57,7 @@ private:
         bool show=false;
     };
     const Package& package;
-    release_trust::LoadedBehaviorComponent module;
+    package_verification::LoadedBehaviorComponent module;
     const DomiroWebApi* api;
     std::vector<Page> pages;
     std::mutex lock;

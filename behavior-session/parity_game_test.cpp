@@ -111,7 +111,7 @@ std::string request(int seed, bool reverse) {
 
 class JsGame {
 public:
-    JsGame(int seed, bool reverse, const release_trust::BehaviorComponent& component)
+    JsGame(int seed, bool reverse, const package_verification::BehaviorComponent& component)
         : scene_(request(seed, reverse), {}, false, nullptr, nullptr, nullptr, {}, &component) {}
     void advance(int units, const Trace& native) {
         scene_.advance(double(units) / per_second);

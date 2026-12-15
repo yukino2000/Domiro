@@ -3,7 +3,7 @@
 #include <charconv>
 #include <iostream>
 #include <map>
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include "bytecode_cache.hpp"
 #include "reflection_capture.hpp"
 #include "../js-host/behavior_digest.hpp"
@@ -166,17 +166,17 @@ int start(int argc, Path::value_type** argv){try{
                           "login startup project ID mismatch");
     const bool validating=inspect||frame;
     auto shaders=m.contains("shaderPrograms")
-        ? domiro::release_trust::readShaderPackage(supplied,bytes)
+        ? domiro::package_verification::readShaderPackage(supplied,bytes)
         : std::nullopt;
-    const auto catalogue = !validating && !standalone ? domiro::release_trust::EngineCatalogue::required
-                                                     : domiro::release_trust::EngineCatalogue::ifInstalled;
-    auto web=domiro::release_trust::readWebPackage(supplied,bytes,catalogue);
+    const auto catalogue = !validating && !standalone ? domiro::package_verification::EngineCatalogue::required
+                                                     : domiro::package_verification::EngineCatalogue::ifInstalled;
+    auto web=domiro::package_verification::readWebPackage(supplied,bytes,catalogue);
     if(web&&frame)throw std::runtime_error("web surfaces require live desktop presentation");
     std::optional<domiro::AuthorizedBehavior> authorized;
     std::optional<std::string> validatedSource;
     std::optional<std::string_view> source;
     if(m.contains("behavior")){
-        if(validating){validatedSource=domiro::release_trust::read(supplied,bytes);source=validatedSource.value();}
+        if(validating){validatedSource=domiro::package_verification::read(supplied,bytes);source=validatedSource.value();}
         else{authorized=domiro::AuthorizedBehavior::read(manifest,bytes);source=authorized.value().source();}
     }
     if(m.contains("nativeFrame") && (validating || source)){

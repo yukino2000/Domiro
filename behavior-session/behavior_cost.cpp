@@ -3,7 +3,7 @@
 #include "native_motion.hpp"
 #include "domiro_native_scene.hpp"
 #include "behavior_digest.hpp"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include "fixture_component.hpp"
 #include "cost_fixture.hpp"
 #include <chrono>
@@ -139,7 +139,7 @@ struct NativeRelease final : Frame {
 struct Js final : Frame {
     SceneBehavior state;
     Js(std::string_view source, const std::vector<DomiroBehaviorTrustedBytecode>& pair,
-       const release_trust::BehaviorComponent& component)
+       const package_verification::BehaviorComponent& component)
         : state(source,pair,false,nullptr,nullptr,nullptr,{},&component) {
         need(state.stepSeconds() == dt && snapshot(state.positions())==initial,"JS release does not match fixture");
     }
@@ -262,12 +262,12 @@ int execute(int argc, char** argv) {
         std::string fingerprint, sourceSha, bytecodeSha, manifest;
         const std::string_view source=mode=="js-item" ? cost_fixture::source_item : cost_fixture::source;
         std::filesystem::path app;
-        release_trust::BehaviorComponent component;
+        package_verification::BehaviorComponent component;
         if (jsMode && !releaseMode) component=fixture::component(bin);
         if (releaseMode) {
             app = std::filesystem::canonical(argv[2]); manifest=readManifest(app);
             if(mode=="js-release") {
-                const auto verified=release_trust::read(app,manifest,&component);
+                const auto verified=package_verification::read(app,manifest,&component);
                 need(verified && *verified==source,"verified release must contain exact cost workload bytes");
             }
         }

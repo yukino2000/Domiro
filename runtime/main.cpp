@@ -1,7 +1,7 @@
 #include "render.hpp"
 #include "gpu.hpp"
 #include "scene.hpp"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 
 #include <exception>
 #include <iostream>
@@ -104,11 +104,11 @@ int run(int argc, Arg** argv) {
     const auto frame = [&]() {
         if (lit_scene) {
             const auto path = std::filesystem::absolute(argv[pos]);
-            std::optional<domiro::release_trust::ShaderPackage> shaders;
+            std::optional<domiro::package_verification::ShaderPackage> shaders;
             if (path.filename() == "scene.render") {
                 const auto manifest = path.parent_path() / "app.manifest.json";
                 if (std::filesystem::exists(std::filesystem::symlink_status(manifest)))
-                    shaders = domiro::release_trust::readShaderPackageFile(manifest);
+                    shaders = domiro::package_verification::readShaderPackageFile(manifest);
             }
             const auto asset = shaders ? domiro::read_scene(path, &shaders->programs, shaders->scene) : domiro::read_scene(path);
             if (asset.canvas.quads.empty()) return domiro::render_gpu(asset.scene,width,height,options,asset.camera,&device);

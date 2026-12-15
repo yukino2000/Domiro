@@ -30,7 +30,7 @@ private:
 };
 
 // Same owner-thread contract as SceneBehavior. The optional JS document is the
-// validated exact source returned by release_trust::read, not a script to run here.
+// validated exact source returned by package_verification::read, not a script to run here.
 class NativeMotion final {
 public:
     NativeMotion(const std::filesystem::path& manifestPath, std::string_view exactManifestBytes,

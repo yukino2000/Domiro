@@ -14,8 +14,8 @@ int main(int argc,char** argv) try {
     const auto cfg=config(doc);
     Live live(manifest.parent_path(),doc,cfg);
     // Static release verification checks the exact authored source/component closure.
-    release_trust::BehaviorComponent component;
-    const auto source=release_trust::read(manifest,bytes,&component);
+    package_verification::BehaviorComponent component;
+    const auto source=package_verification::read(manifest,bytes,&component);
     check(source.has_value(),"missing packed behavior source");
     live.mountBehavior(*source,{},false,&component);
     const auto step=[&](double x,double y,double otherX,double otherY,double chainY){

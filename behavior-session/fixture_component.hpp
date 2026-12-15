@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "../js-host/behavior_digest.hpp"
-#include "../release-trust/release_trust.hpp"
+#include "../package-verification/package_verification.hpp"
 #ifdef DOMIRO_TEST_CEF
 #include "../js-host/engine/include/web_api.hpp"
 #endif
@@ -11,7 +11,7 @@
 
 namespace domiro::fixture {
 // Test/benchmark callers intentionally trust their build's staged fixture binary.
-inline release_trust::BehaviorComponent component(const std::filesystem::path& directory) {
+inline package_verification::BehaviorComponent component(const std::filesystem::path& directory) {
 #ifdef _WIN32
     constexpr auto leaf = "domiro-behavior-runtime.dll";
 #else
@@ -34,10 +34,10 @@ inline release_trust::BehaviorComponent component(const std::filesystem::path& d
 }
 #ifdef DOMIRO_TEST_CEF
 class WebScope {
-    release_trust::LoadedBehaviorComponent module;
+    package_verification::LoadedBehaviorComponent module;
     const DomiroWebApi* api;
 public:
-    explicit WebScope(const release_trust::BehaviorComponent& image):module(image){
+    explicit WebScope(const package_verification::BehaviorComponent& image):module(image){
         auto get=reinterpret_cast<DomiroWebGetter>(module.symbol("domiro_web_v2"));
         if(!get || !(api=get()) || !api->start())throw std::runtime_error("cannot start fixture CEF");
     }

@@ -5,7 +5,7 @@
 #include "native_motion.hpp"
 #include "mixed_step.hpp"
 #include "event_grants.hpp"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include "bytecode_cache.hpp"
 #include <cstdio>
 
@@ -648,7 +648,7 @@ Host::Host(std::string runId, const std::filesystem::path& manifestPath, HostOpt
     const auto& project = field(manifest, "projectId");
     if (field(manifest, "format") != "domiro.app/1" || !isString(project, 1, 256) ||
         !tools.is_array() || tools.size() > maxTools) throw std::runtime_error("invalid domiro.app/1 manifest");
-    release_trust::validateInputComponents(manifest);
+    package_verification::validateInputComponents(manifest);
     projectId_ = project.get<std::string>();
     if (manifest.contains("revision")) {
         if (!isString(manifest.at("revision"), 1, 128)) throw std::runtime_error("invalid manifest revision");
@@ -834,10 +834,10 @@ void Host::checkManifest(const std::filesystem::path& manifest) {
     const Host check("00000000-0000-0000-0000-000000000000", manifest);
     // Verification and descriptor validation only. Never construct a VM in inspection.
     if (check.hasWebDeclaration_)
-        (void)release_trust::readWebPackage(check.behaviorManifestPath_, check.behaviorManifestBytes_);
+        (void)package_verification::readWebPackage(check.behaviorManifestPath_, check.behaviorManifestBytes_);
     std::optional<std::string> verified;
     if (check.hasJsBehavior_)
-        verified = release_trust::read(check.behaviorManifestPath_, check.behaviorManifestBytes_);
+        verified = package_verification::read(check.behaviorManifestPath_, check.behaviorManifestBytes_);
     if (check.hasNativeFrame_)
         NativeMotion::validate(check.behaviorManifestPath_, check.behaviorManifestBytes_,
                                verified ? std::optional<std::string_view>(*verified) : std::nullopt);
@@ -863,7 +863,7 @@ void Host::startBehavior() {
             authorized = AuthorizedBehavior::read(behaviorManifestPath_, behaviorManifestBytes_);
             verified = authorized.value().source();
         } else {
-            desktopSource = release_trust::read(behaviorManifestPath_, behaviorManifestBytes_);
+            desktopSource = package_verification::read(behaviorManifestPath_, behaviorManifestBytes_);
             verified = desktopSource.value();
         }
     }
@@ -901,7 +901,7 @@ void Host::startBehavior() {
         requireHeadlessScopes(headlessManifest->at("nativeFrame").at("modules"),"native frame");
     if (hasNativeFrame_ && options_.kind == "desktop") {
         // The desktop owns the runtime; independently authenticate its dispatch allowlist.
-        for (auto& binding : release_trust::readNativeFrame(behaviorManifestPath_, behaviorManifestBytes_)) {
+        for (auto& binding : package_verification::readNativeFrame(behaviorManifestPath_, behaviorManifestBytes_)) {
             if (!binding.actions.empty())
                 nativeFrameActionGrants_.emplace(std::move(binding.model), std::move(binding.actions));
         }

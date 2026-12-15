@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #pragma once
 #include "../js-host/behavior_component.h"
-#include "../release-trust/release_trust.hpp"
+#include "../package-verification/package_verification.hpp"
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -26,7 +26,7 @@ public:
     AuthorizedBehavior& operator=(const AuthorizedBehavior&) = delete;
 
     const std::string& source() const noexcept;
-    const release_trust::BehaviorComponent& component() const noexcept;
+    const package_verification::BehaviorComponent& component() const noexcept;
     // Borrowed from this result, for the duration of the single mount call.
     const std::vector<DomiroBehaviorTrustedBytecode>& paired() const noexcept;
     bool cacheHit() const noexcept;

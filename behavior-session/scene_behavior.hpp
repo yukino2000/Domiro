@@ -168,7 +168,7 @@ public:
         const std::vector<DomiroBehaviorTrustedBytecode>& paired = {}, bool requireMixedStep = false,
         const DomiroJsSceneApi* sceneApi = nullptr, DomiroJsBindingFault fault = nullptr,
         const char* runId = nullptr, PublishValidator publishValidator = {},
-        const release_trust::BehaviorComponent* component = nullptr)
+        const package_verification::BehaviorComponent* component = nullptr)
         : ownerApi_(sceneApi?*sceneApi:DomiroJsSceneApi{}), ownerFault_(fault), publishValidator_(std::move(publishValidator)){
         need(!ownerApi_.publish,"SceneBehavior requires a pure publication validator");
         using J=nlohmann::json;const J req=J::parse(verified);need(req.at("format")=="domiro.behavior.input/1","unsupported behavior document");

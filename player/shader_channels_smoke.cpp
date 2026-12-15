@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "playback.hpp"
 #include "gpu.hpp"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include <cmath>
 #include <iostream>
 
@@ -13,7 +13,7 @@ int main(int argc,char** argv) try {
     const auto path=std::filesystem::canonical(std::filesystem::u8path(argv[1]));
     std::ifstream input(path,std::ios::binary);
     const std::string bytes{std::istreambuf_iterator<char>(input),{}};
-    const auto package=release_trust::readShaderPackage(path,bytes);
+    const auto package=package_verification::readShaderPackage(path,bytes);
     check(package.has_value(),"shader fixture did not contain verified programs");
     const auto manifest=Json::parse(bytes);
     const auto root=path.parent_path();

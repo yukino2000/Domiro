@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 project(domiro_run_host LANGUAGES CXX)
 
-if(NOT TARGET domiro_release_trust)
-    add_subdirectory(../release-trust release-trust)
+if(NOT TARGET domiro_package_verification)
+    add_subdirectory(../package-verification package-verification)
 endif()
 if(NOT TARGET domiro_native_motion)
     add_subdirectory(../behavior-session behavior-session)
@@ -12,7 +12,7 @@ add_library(domiro_run_host STATIC protocol.cpp ../runtime-actions/action_engine
 target_include_directories(domiro_run_host PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(domiro_run_host PUBLIC cxx_std_17)
 find_package(Threads REQUIRED)
-target_link_libraries(domiro_run_host PRIVATE Threads::Threads domiro_release_trust domiro_native_motion domiro_bytecode_cache ${CMAKE_DL_LIBS})
+target_link_libraries(domiro_run_host PRIVATE Threads::Threads domiro_package_verification domiro_native_motion domiro_bytecode_cache ${CMAKE_DL_LIBS})
 set_target_properties(domiro_run_host PROPERTIES CXX_EXTENSIONS NO)
 
 add_executable(domiro-host main.cpp)

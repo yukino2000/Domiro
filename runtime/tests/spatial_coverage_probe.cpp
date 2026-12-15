@@ -2,7 +2,7 @@
 #include "gpu.hpp"
 #include "render.hpp"
 #include "scene.hpp"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -17,7 +17,7 @@ int main(int argc,char**argv) try {
     const auto path=std::filesystem::u8path(argv[1]);
     std::ifstream input(path,std::ios::binary);
     const std::string bytes{std::istreambuf_iterator<char>(input),{}};
-    const auto data=release_trust::readShaderPackage(path,bytes);
+    const auto data=package_verification::readShaderPackage(path,bytes);
     require(data.has_value(),"expected verified shader package");
     auto asset=read_scene(path.parent_path()/"scene.render",&data->programs,data->scene);
     RenderOptions options;

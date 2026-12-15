@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-namespace domiro::release_trust::detail {
+namespace domiro::package_verification::detail {
 class Image {
 public:
     explicit Image(std::string_view data) : data_(data) {}

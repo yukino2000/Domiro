@@ -9,7 +9,7 @@
 #include <vector>
 #include "../runtime-host/vendor/json.hpp"
 
-namespace domiro::release_trust {
+namespace domiro::package_verification {
 enum class EngineCatalogue { ifInstalled, required };
 struct WebEngineLease;
 
