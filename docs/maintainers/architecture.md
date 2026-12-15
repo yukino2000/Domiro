@@ -13,7 +13,9 @@
 | 更改清单、着色器或原生模块格式 | 老版本读取新能力、新版读取旧数据、摘要和权限校验 | 不能把含新能力的包静默降级。例如不识别线框的播放器不能把线框直接画成实心。 |
 | 更改实例或挂载关系 | 两实例共用资源，卸载其中一个并以同名重建 | 名字相同不代表同一次挂载。旧句柄、待执行回调、订阅、抓取和迟到结果不能作用到新对象。 |
 
-Host 和 Player 共用 [package-verification](../../package-verification/package_verification.hpp) 读取成品清单，核对资源摘要、模块绑定与权限声明。静态检查不执行应用行为；启动时才加载组件。校验通过只表示文件与清单相符，不代表用户批准了代码。目录中的 Python 脚本供维护者验证这些边界，不随核心工具包分发。
+Host 和 Player 共用 [package-verification](../../package-verification/package_verification.hpp) 读取成品清单，核对资源摘要、模块绑定与权限声明。静态检查不执行应用行为；启动时才加载组件。校验通过只表示文件与清单相符，不代表用户批准了代码。
+
+该目录的 7 个验证脚本使用 Node.js 22.16+，不随核心工具包分发。例如执行 `node package-verification/smoke.mjs <Host路径> <QuickJS运行库路径>`，可检查静态读取、直接启动和篡改拒绝。其他脚本按场景使用对应的原生程序；事件票据验证需要独立、未使用过 Domiro 的 Linux 非 root 账户和 C++ 编译器。
 
 入口：[工程打包](../../cli/app-pack.ts) · [成品读取](../../player/main.cpp) · [启动与动作](../../runtime-host/)。
 
