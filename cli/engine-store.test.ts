@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { engineFiles, webEngineFiles } from '../packaging/engine-catalogue.cjs';
 import { engineNoticeDirectory, engineNotices, selectEngineInProfile, type EngineKind, type EnginePin } from './engine-store';
 
@@ -42,6 +42,24 @@ function fixture(check: (f: { mirror: string; bin: string; profile: string;
     fs.rmSync(root, { recursive: true, force: true });
   }
 }
+
+test('portable JS rejects a substituted runtime before publishing a cache entry', () => {
+  fixture(({ bin, profile, catalogue }) => {
+    for (const pin of catalogue.platforms[target]!.js.files) {
+      const path = join(bin, 'components', pin.path);
+      fs.mkdirSync(join(path, '..'), { recursive: true });
+      fs.copyFileSync(fileURLToPath(pin.url), path);
+      pin.url = `bundle:js/${pin.path}`;
+    }
+    fs.writeFileSync(join(bin, 'engines.json'), JSON.stringify(catalogue));
+    const runtime = join(bin, 'components', component);
+    fs.writeFileSync(runtime, 'XX-component');
+    expect(() => selectEngineInProfile(bin, 'js', () => profile)).toThrow(/digest mismatch/);
+    fs.writeFileSync(runtime, 'js-component');
+    const valid = selectEngineInProfile(bin, 'js', () => profile);
+    expect(fs.readFileSync(join(valid, component), 'utf8')).toBe('js-component');
+  });
+});
 
 test('engine packs resolve to isolated authenticated trees and cached pins work offline', () => {
   fixture(({ mirror, bin, profile }) => {

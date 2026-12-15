@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { isAbsolute, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { engineFiles, isEngineNoticeName, parseEngineCatalogue } from '../packaging/engine-catalogue.cjs';
+import { cefArchive, cefMember } from '../packaging/cef-archive.cjs';
 import { currentUserProfile } from './trust';
 
 export type EngineKind = 'js' | 'web';
@@ -51,7 +52,7 @@ function installedCatalogue(binDir: string, kind: EngineKind): InstalledCatalogu
   } finally {
     fs.closeSync(fd);
   }
-  return parseEngineCatalogue(input, { allowFile: true }) as InstalledCatalogue;
+  return parseEngineCatalogue(input, { allowFile: true, allowBundled: true }) as InstalledCatalogue;
 }
 
 export function engineNotices(binDir: string): string[] {
@@ -230,11 +231,49 @@ export function downloadPinned(dir: string, pins: EnginePin[], timeout = 1_200_0
   }
 }
 
-function stageEngine(dir: string, pins: EnginePin[]): void {
+// The full SDK is authenticated before tar sees it. Extract only fixed members,
+// not executable development tools or a setuid sandbox helper.
+function stageCef(dir: string, pins: EnginePin[]): void {
+  const archive = cefArchive(platform);
+  const members = pins.map(pin => cefMember(platform, pin.path));
+  const system = windows ? process.env.DOMIRO_SYSTEM_DIRECTORY : '/usr/bin';
+  if (!system || !isAbsolute(system)) throw Error('Use the Domiro launcher to locate system tar');
+  const tar = join(system, windows ? 'tar.exe' : 'tar');
+  const scratch = fs.mkdtempSync(join(dir, '.cef-'));
+  try {
+    downloadPinned(scratch, [{ ...archive, path: 'cef.tar.bz2' }]);
+    const result = spawnSync(tar, ['-xf', 'cef.tar.bz2', '--strip-components=1', ...members], {
+      cwd: scratch, windowsHide: true, timeout: 600_000, encoding: 'utf8',
+      env: { PATH: system, ...(windows ? { SystemRoot: process.env.SystemRoot } : {}) },
+    });
+    if (result.error || result.status !== 0) {
+      throw Error(`CEF extraction requires system tar with bzip2: ${result.error?.message ?? result.stderr}`);
+    }
+    for (const pin of pins) {
+      const from = join(scratch, cefMember(platform, pin.path).slice(archive.root.length + 1));
+      const info = digestEngineFile(from, pin.size);
+      if (info.sha256 !== pin.sha256) throw Error(`CEF digest mismatch: ${pin.path}`);
+      fs.renameSync(from, join(dir, pin.path));
+    }
+  } finally {
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+function stageEngine(dir: string, pins: EnginePin[], binDir: string, kind: EngineKind): void {
   const parents = [...engineLayout(pins).keys()].filter(path => path !== '.').sort();
   for (const parent of parents) ensurePrivateDirectory(join(dir, parent));
   const remote: EnginePin[] = [];
+  const cef: EnginePin[] = [];
   for (const pin of pins) {
+    if (pin.url === `bundle:${kind}/${pin.path}`) {
+      const source = join(binDir, 'components', pin.path);
+      if (digestEngineFile(source, pin.size, join(dir, pin.path)).sha256 !== pin.sha256) {
+        throw Error(`Bundled component digest mismatch: ${pin.path}`);
+      }
+      continue;
+    }
+    if (kind === 'web' && pin.url === cefArchive(platform).url) { cef.push(pin); continue; }
     const url = new URL(pin.url);
     if (url.protocol === 'https:') { remote.push(pin); continue; }
     const path = fileURLToPath(url);
@@ -246,6 +285,7 @@ function stageEngine(dir: string, pins: EnginePin[]): void {
     }
   }
   if (remote.length) downloadPinned(dir, remote);
+  if (cef.length) stageCef(dir, cef);
   if (!windows) {
     const { compiler, webHost } = engineFiles(platform);
     for (const pin of pins) fs.chmodSync(join(dir, pin.path), pin.path === compiler || pin.path === webHost ? 0o500 : 0o400);
@@ -288,7 +328,7 @@ function selectInventoryInProfile(binDir: string, kind: EngineKind, profile: () 
   }
   const stage = fs.mkdtempSync(join(target, '.download-'));
   try {
-    stageEngine(stage, pins);
+    stageEngine(stage, pins, binDir, kind);
     // Same-filesystem rename exposes the complete set at once. A concurrent winner is
     // nonempty, so the rename cannot replace it; accept only after re-authenticating it.
     try { fs.renameSync(stage, dir); }

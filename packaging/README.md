@@ -5,6 +5,18 @@
 包入口的 `domiro -v` 和 `domiro --version` 只输出包版本。`domiro --package-info` 另以 JSON 返回目标平台、发行状态及工具链锁摘要（如果随包提供）。
 `domiro -h` 和 `domiro --help` 输出相同的命令帮助并正常退出，可在安装后从任意目录验证。
 
+## GitHub Release 免安装包
+
+此路径独立于下方的 npm 平台包。使用含 CLI、Player、Host、两件着色器工具、声明文件与许可证的干净核心目录。在尚无 `engines.json` 和 `components` 的 `bin` 上执行：
+
+```sh
+node packaging/stage-portable.cjs <win32-x64或linux-x64> <核心目录/bin> <web-host安装目录> <已解压的CEF最小SDK目录>
+```
+
+`web-host` 提供一套可同时处理纯 JS 和网页项目的 QuickJS 编译器与运行库、Domiro 桥接程序和许可。两类工程共用 `bin/components` 的文件；`bundle:` 记录必须与清单中的类别及路径逐字匹配。普通 npm 打包不接受此来源。Linux tar.gz 要保留启动器与工具的可执行位。
+
+使用与 `cef-archive.cjs` 记录的 SHA-256 一致的官方 minimal 归档。首次使用网页时，CLI 只从 `cef-builds.spotifycdn.com` 获取该归档，先校验大小及摘要，再调用系统 tar 提取指定运行文件和第三方声明，逐个复核后发布缓存。Windows 的 `domiro_surface.exe` 是上游 `bootstrap.exe`，自编译的桥接代码在随包的 `domiro_surface.dll` 中。Linux 使用上游未剥离的 `libcef.so`，请为解压、缓存及导出预留数 GB 空间，系统需有 `/usr/bin/tar` 和 `bzip2`。
+
 ## 装配、打包、安装、验收
 
 包含 AgX 渲染器的 Windows 载荷应在 `notices` 中登记 `licenses/runtime-THIRD_PARTY_NOTICES`，内容与 [`runtime/THIRD_PARTY_NOTICES`](../runtime/THIRD_PARTY_NOTICES) 一致。Windows `domiro build` 导出包在根目录写入同一份 `runtime-THIRD_PARTY_NOTICES`，即使项目未启用 AgX。数值 LUT 已嵌入渲染器，不随包分发 Blender 配置或外部 LUT。

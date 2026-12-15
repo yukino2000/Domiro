@@ -1,6 +1,7 @@
 <h1 align="center">Domiro</h1>
 <p align="center"><strong>Desktop pets for AI agents, built on a desktop rendering framework.</strong></p>
 <p align="center">
+  <a href="https://github.com/yukino2000/Domiro/releases/latest">Download</a> ·
   <a href="docs/README.md">Docs</a> ·
   <a href="docs/quickstart.md">Quickstart</a> ·
   <a href="docs/reference/README.md">Public API</a> ·
@@ -29,7 +30,9 @@ The card follows a 1.8-second curve across the desktop. Type a draft and play it
 
 ### Try the motion card
 
-From the repository root in Windows PowerShell, with the [Domiro CLI and JS extension](docs/guides/build.md) ready:
+Download the [portable toolkit](https://github.com/yukino2000/Domiro/releases/latest) for Windows or Linux x64. Extract the whole archive and put its `bin` directory on your `PATH`. The CLI uses Node.js 22.16+ or Bun. QuickJS and the web bridge are included; only projects with web surfaces fetch Chromium (CEF) on first use.
+
+The examples are in the source repository. From its root in Windows PowerShell:
 
 ```powershell
 $run = domiro scene preview --project ./examples/property-motion | ConvertFrom-Json

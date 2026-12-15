@@ -22,7 +22,9 @@ domiro actions call arc --run <run-id>
 
 ## 试试动态卡片
 
-准备好 [Domiro CLI 和 JS 扩展](guides/build.md)，在仓库根目录打开 Windows PowerShell：
+从 [GitHub Releases](https://github.com/yukino2000/Domiro/releases/latest) 下载对应系统的免安装工具包，完整解压，把 `bin` 加入 `PATH`。CLI 需要 Node.js 22.16+ 或 Bun，包内已有 QuickJS 和网页桥接程序。只有使用网页的项目才会在首次构建或预览时下载 CEF。
+
+示例在源码仓库中。在仓库根目录打开 Windows PowerShell：
 
 ```powershell
 $run = domiro scene preview --project ./examples/property-motion | ConvertFrom-Json
