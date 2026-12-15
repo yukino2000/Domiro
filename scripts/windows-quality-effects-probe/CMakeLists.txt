@@ -17,7 +17,7 @@ target_compile_features(domiro-windows-quality-effects-probe PRIVATE cxx_std_17)
 target_compile_definitions(domiro-windows-quality-effects-probe PRIVATE UNICODE _UNICODE NOMINMAX)
 target_include_directories(domiro-windows-quality-effects-probe PRIVATE
   "${root}/player" "${root}/runtime" "${root}/runtime-host" "${root}/runtime-host/vendor")
-target_link_libraries(domiro-windows-quality-effects-probe PRIVATE domiro_run_host domiro_release_trust
+target_link_libraries(domiro-windows-quality-effects-probe PRIVATE domiro_run_host domiro_package_verification
   domiro_pose_assets domiro_run_registration domiro_native_motion domiro_bytecode_cache domiro_panel_win32
   user32 gdi32)
 if(MINGW)

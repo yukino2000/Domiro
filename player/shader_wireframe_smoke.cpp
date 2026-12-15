@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "playback.hpp"
 #include "gpu.hpp"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include <iostream>
 
 using namespace domiro;
@@ -13,7 +13,7 @@ int main(int argc, char** argv) try {
     const auto output=std::filesystem::u8path(argv[3]);
     std::ifstream in(manifest,std::ios::binary);
     const std::string bytes{std::istreambuf_iterator<char>(in),{}};
-    const auto package=release_trust::readShaderPackage(manifest,bytes);
+    const auto package=package_verification::readShaderPackage(manifest,bytes);
     check(package.has_value(),"expected verified wireframe shader programs");
     const auto doc=Json::parse(bytes);
     const auto dir=manifest.parent_path();

@@ -1,6 +1,6 @@
 #pragma once
 #include "behavior_component.h"
-#include "../release-trust/release_trust.hpp"
+#include "../package-verification/package_verification.hpp"
 #include <cstdio>
 
 namespace domiro::behavior {
@@ -13,7 +13,7 @@ public:
     ~OptionalRuntime() { reset(); }
 
     bool start(const DomiroBehaviorRelease& release, DomiroJsError* error = nullptr,
-               const release_trust::BehaviorComponent* component = nullptr) noexcept {
+               const package_verification::BehaviorComponent* component = nullptr) noexcept {
         return start(release, nullptr, 0, error, component);
     }
     bool supportsEvents() const noexcept {
@@ -32,7 +32,7 @@ public:
         return api_ && api_->struct_size >= offsetof(DomiroBehaviorComponentV1, create_with_scene_api) && api_->seed_external_position;
     }
     bool start(const DomiroBehaviorRelease& release, const DomiroJsCapabilities* grants, size_t count,
-               DomiroJsError* error, const release_trust::BehaviorComponent* component = nullptr) noexcept {
+               DomiroJsError* error, const package_verification::BehaviorComponent* component = nullptr) noexcept {
         return start(release, grants, nullptr, count, error, false, nullptr, false, false, nullptr, nullptr, component);
     }
     bool start(const DomiroBehaviorRelease& release, const DomiroJsCapabilities* grants,
@@ -40,7 +40,7 @@ public:
                bool require_mixed_step = false, const DomiroJsSceneApi* scene_api = nullptr,
                bool require_projection = false, bool require_listeners = false,
                DomiroJsBindingFault binding_fault = nullptr, const char* run_id = nullptr,
-               const release_trust::BehaviorComponent* component = nullptr) noexcept {
+               const package_verification::BehaviorComponent* component = nullptr) noexcept {
         if (error) *error = {};
         if (runtime_) return fail(error, "behavior runtime is already active");
         if (position_readonly && (!count || count != release.binding_count || !grants))
@@ -49,7 +49,7 @@ public:
             return !require_mixed_step || fail(error, "mixed step requires an active behavior runtime");
         try {
             if (!component) return fail(error, "verified behavior component required");
-            module_ = std::make_unique<release_trust::LoadedBehaviorComponent>(*component);
+            module_ = std::make_unique<package_verification::LoadedBehaviorComponent>(*component);
             const auto query = reinterpret_cast<DomiroBehaviorQueryV1>(module_->symbol(DOMIRO_BEHAVIOR_COMPONENT_SYMBOL));
             if (!query) return fail(error, "verified behavior component lacks the behavior export");
             api_ = query();
@@ -106,7 +106,7 @@ private:
         }
         return false;
     }
-    std::unique_ptr<release_trust::LoadedBehaviorComponent> module_;
+    std::unique_ptr<package_verification::LoadedBehaviorComponent> module_;
     const DomiroBehaviorComponentV1* api_ = nullptr;
     DomiroBehaviorRuntime* runtime_ = nullptr;
 };

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "gpu.hpp"
 #include "scene.hpp"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include <cstring>
 #include <fstream>
 #include <iostream>
@@ -14,7 +14,7 @@ SceneAsset load(const char* path) {
     const auto manifest=std::filesystem::canonical(std::filesystem::u8path(path));
     std::ifstream file(manifest,std::ios::binary);
     const std::string bytes{std::istreambuf_iterator<char>(file),{}};
-    const auto package=release_trust::readShaderPackage(manifest,bytes);
+    const auto package=package_verification::readShaderPackage(manifest,bytes);
     check(package.has_value(),"expected verified shader package");
     return read_scene(manifest.parent_path()/"scene.render",&package->programs,package->scene);
 }

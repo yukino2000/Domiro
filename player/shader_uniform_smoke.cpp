@@ -4,7 +4,7 @@
 #include "gpu.hpp"
 #include "light_pose_frame.hpp"
 #include <iostream>
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 
 using namespace domiro;
 using namespace domiro::player;
@@ -21,7 +21,7 @@ int main(int argc, char** argv) try {
     const std::string bytes{std::istreambuf_iterator<char>(in),{}};
     const auto m = Json::parse(bytes);
     const auto package = !sample_lights || m.contains("shaderPrograms")
-        ? release_trust::readShaderPackage(manifest,bytes)
+        ? package_verification::readShaderPackage(manifest,bytes)
         : std::nullopt;
     check(package.has_value()||sample_lights,"shader fixture did not contain verified programs");
     const auto cfg = config(m);

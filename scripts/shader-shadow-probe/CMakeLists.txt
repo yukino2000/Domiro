@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(DomiroDisplacedShadowProbe LANGUAGES CXX)
 
 get_filename_component(DOMIRO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
-add_subdirectory("${DOMIRO_ROOT}/release-trust" release-trust)
+add_subdirectory("${DOMIRO_ROOT}/package-verification" package-verification)
 include("${DOMIRO_ROOT}/runtime/gpu_backends.cmake")
 
 function(domiro_add_scene_probe name source)
@@ -11,7 +11,7 @@ function(domiro_add_scene_probe name source)
     target_include_directories(${name} PRIVATE
         "${DOMIRO_ROOT}/runtime" "${DOMIRO_ROOT}/runtime-host/vendor")
     target_compile_features(${name} PRIVATE cxx_std_20)
-    target_link_libraries(${name} PRIVATE domiro_release_trust)
+    target_link_libraries(${name} PRIVATE domiro_package_verification)
     if(WIN32)
         target_compile_definitions(${name} PRIVATE NOMINMAX)
     endif()

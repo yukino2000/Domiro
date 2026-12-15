@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "native_motion.hpp"
 #include "mixed_step.hpp"
-#include "../release-trust/release_trust.hpp"
+#include "../package-verification/package_verification.hpp"
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -16,8 +16,8 @@ std::string read(const std::filesystem::path& path) {
 }
 
 void testMixed(const std::filesystem::path& manifest, std::string_view bytes) {
-    domiro::release_trust::BehaviorComponent component;
-    const auto source = domiro::release_trust::read(manifest, bytes, &component).value();
+    domiro::package_verification::BehaviorComponent component;
+    const auto source = domiro::package_verification::read(manifest, bytes, &component).value();
     domiro::NativeMotion native(manifest, bytes, source), other(manifest, bytes, source);
     domiro::SceneBehavior js(source, {}, true, nullptr, nullptr, nullptr, {}, &component),
                           neighbor(source, {}, true, nullptr, nullptr, nullptr, {}, &component);
@@ -295,7 +295,7 @@ void testOwnership(domiro::NativeMotion& run, bool controller) {
 }
 
 void testMixedOwner(domiro::NativeMotion& run, std::string_view source,
-                    const domiro::release_trust::BehaviorComponent& component) {
+                    const domiro::package_verification::BehaviorComponent& component) {
     domiro::SceneBehavior js(source, {}, true, nullptr, nullptr, nullptr, {}, &component);
     domiro::MixedStep step(run, js);
     const auto binding = run.occurrence("self");
@@ -324,8 +324,8 @@ int main(int argc, char** argv) try {
     const auto source = argc == 4 ? std::optional<std::string_view>(js) : std::nullopt;
     if (mode == "mixed") { testMixed(manifest, bytes); return 0; }
     if (mode == "mixed-read-self") {
-        domiro::release_trust::BehaviorComponent component;
-        const auto verified = domiro::release_trust::read(manifest,bytes,&component).value();
+        domiro::package_verification::BehaviorComponent component;
+        const auto verified = domiro::package_verification::read(manifest,bytes,&component).value();
         domiro::NativeMotion run(manifest, bytes, verified);
         testMixedOwner(run,verified,component);
         return 0;

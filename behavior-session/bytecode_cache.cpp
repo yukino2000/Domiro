@@ -3,7 +3,7 @@
 #include "bytecode_platform.hpp"
 #include "behavior_digest.hpp"
 #include "js_host_bytecode.h"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include "../runtime-host/vendor/json.hpp"
 #include <utility>
 
@@ -111,8 +111,8 @@ Artifact decode(std::string_view raw, const Json& request, std::string_view expe
     return result;
 }
 
-std::string runtimeFingerprint(const release_trust::BehaviorComponent& component) {
-    const release_trust::LoadedBehaviorComponent library(component);
+std::string runtimeFingerprint(const package_verification::BehaviorComponent& component) {
+    const package_verification::LoadedBehaviorComponent library(component);
     const auto query = reinterpret_cast<DomiroBehaviorQueryV1>(library.symbol(DOMIRO_BEHAVIOR_COMPONENT_SYMBOL));
     const auto* api = query ? query() : nullptr;
     require(api && api->abi_version == DOMIRO_BEHAVIOR_COMPONENT_ABI &&
@@ -149,7 +149,7 @@ std::string compilerDigest(const fs::path& path, bool web) {
 
 struct AuthorizedBehavior::State {
     std::string source;
-    release_trust::BehaviorComponent component;
+    package_verification::BehaviorComponent component;
     Artifact artifact;
     std::vector<DomiroBehaviorTrustedBytecode> paired;
     bool hit = false;
@@ -170,7 +170,7 @@ struct AuthorizedBehavior::State {
 std::optional<AuthorizedBehavior> AuthorizedBehavior::read(const std::filesystem::path& manifest,
     std::string_view exactManifestBytes, BytecodeCacheMode mode, const std::filesystem::path& compiler) {
     auto state = std::make_unique<State>();
-    auto source = release_trust::read(manifest, exactManifestBytes, &state->component);
+    auto source = package_verification::read(manifest, exactManifestBytes, &state->component);
     if (!source) return std::nullopt;
     state->source = std::move(*source);
     const bool populate = mode == BytecodeCacheMode::populate;
@@ -182,7 +182,7 @@ std::optional<AuthorizedBehavior> AuthorizedBehavior::read(const std::filesystem
         const auto cache = base / "stencil-cache-v1";
         privateDirectory(base, populate);
         privateDirectory(cache, populate);
-        const auto request = Json::parse(state->source); // Already validated by release_trust.
+        const auto request = Json::parse(state->source); // Already validated by package_verification.
         const auto context = digest(Json::array({"domiro.local.behavior-stencil-cache/1",
                                                  state->component.sha256, digest(state->source)}).dump());
         const auto entry = cache / (context + ".stencil");
@@ -209,7 +209,7 @@ std::optional<AuthorizedBehavior> AuthorizedBehavior::read(const std::filesystem
                 auto payload = readFile(out, artifactLimit, true);
                 auto decoded = decode(payload, request, fingerprint);
                 require(compilerHash == compilerDigest(tool, web));
-                const auto freshSource = release_trust::read(manifest, exactManifestBytes);
+                const auto freshSource = package_verification::read(manifest, exactManifestBytes);
                 require(freshSource && *freshSource == state->source);
                 const auto temp = scratch.path / "entry";
                 writeNew(temp, mac(secret, context, payload) + '\n' + payload);
@@ -221,7 +221,7 @@ std::optional<AuthorizedBehavior> AuthorizedBehavior::read(const std::filesystem
         // Missing/mismatched tools, unsupported filesystem, and corrupt cache are source-only.
     }
     // This gate is intentionally outside cache fallback, including after a child compile.
-    if (invokedCompiler && release_trust::read(manifest, exactManifestBytes) != std::optional(state->source))
+    if (invokedCompiler && package_verification::read(manifest, exactManifestBytes) != std::optional(state->source))
         throw std::runtime_error("packed behavior changed during cache lookup");
     return AuthorizedBehavior(std::move(state));
 }
@@ -231,7 +231,7 @@ AuthorizedBehavior::~AuthorizedBehavior() = default;
 AuthorizedBehavior::AuthorizedBehavior(AuthorizedBehavior&&) noexcept = default;
 AuthorizedBehavior& AuthorizedBehavior::operator=(AuthorizedBehavior&&) noexcept = default;
 const std::string& AuthorizedBehavior::source() const noexcept { return state_->source; }
-const release_trust::BehaviorComponent& AuthorizedBehavior::component() const noexcept { return state_->component; }
+const package_verification::BehaviorComponent& AuthorizedBehavior::component() const noexcept { return state_->component; }
 const std::vector<DomiroBehaviorTrustedBytecode>& AuthorizedBehavior::paired() const noexcept { return state_->paired; }
 bool AuthorizedBehavior::cacheHit() const noexcept { return state_->hit; }
 } // namespace domiro

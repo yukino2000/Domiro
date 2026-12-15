@@ -69,8 +69,8 @@ int main(int argc, char** argv) {
     return result ? 0 : 1;
 }
 ''')
-    subprocess.run(['c++', '-std=c++17', '-I' + str(repo / 'release-trust'), '-I' + str(repo / 'runtime-host/vendor'),
-                    '-I' + str(repo / 'js-host'), str(source), str(repo / 'release-trust/release_trust.cpp'), '-o', str(probe)], check=True)
+    subprocess.run(['c++', '-std=c++17', '-I' + str(repo / 'package-verification'), '-I' + str(repo / 'runtime-host/vendor'),
+                    '-I' + str(repo / 'js-host'), str(source), str(repo / 'package-verification/package_verification.cpp'), '-o', str(probe)], check=True)
     cli = sys.argv[1]
     path = temp / 'ticket'
     cmd = [cli, 'events', 'grant', '--run', run, '--permission', 'weather.read', '--session', 'desk-1', '--output', str(path)]

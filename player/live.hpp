@@ -23,7 +23,7 @@
 #include "particle_playback.hpp"
 #include "model_motion.hpp"
 #include "particle_source_motion.hpp"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include "web_pages.hpp"
 #ifdef _WIN32
 #include "win32.hpp"
@@ -191,10 +191,10 @@ struct Live {
         }
     }
     Live(const std::filesystem::path& dir,const Json& m,const Surface& cfg,
-         const release_trust::ShaderPackage* shaders=nullptr)
+         const package_verification::ShaderPackage* shaders=nullptr)
         :Live(dir,m,cfg,shaders,packed::load(dir/"scene.tri")) {}
     Live(const std::filesystem::path& dir,const Json& m,const Surface& cfg,
-         const release_trust::ShaderPackage* shaders,std::shared_ptr<const packed::Geometry> geometry)
+         const package_verification::ShaderPackage* shaders,std::shared_ptr<const packed::Geometry> geometry)
         :primary(cfg),scene(dir,m,geometry),views(m,cfg),motion(m,scene.triangles().size()){
         lifecycleModels=m.contains("lifecycleModels");
         properties.onEnd([this](std::string_view clip,bool natural){
@@ -503,7 +503,7 @@ struct Live {
             check(properties.contains(b.propertyClip),"unknown bound property clip");
     }
     void mountBehavior(const std::string& verified,const std::vector<DomiroBehaviorTrustedBytecode>& paired,bool mixedRequired,
-                       const release_trust::BehaviorComponent* component){
+                       const package_verification::BehaviorComponent* component){
         const auto request=Json::parse(verified);
         loadScriptTextScopes(request.at("behaviors"),scriptTextScopes);
         loadProjectionScopes(request.at("behaviors"),projectionScopes);

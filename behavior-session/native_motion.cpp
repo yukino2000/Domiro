@@ -4,7 +4,7 @@
 #include "behavior_digest.hpp"
 #include "framework_event_types.hpp"
 #include "domiro_native_scene.hpp"
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 
 #include <algorithm>
 #include <array>
@@ -66,7 +66,7 @@ Json eventData(const native_frame::FrameEvent& event) {
 }
 
 struct Plan {
-    std::vector<release_trust::NativeFrameBinding> bindings;
+    std::vector<package_verification::NativeFrameBinding> bindings;
     std::map<std::string, std::vector<uint32_t>, std::less<>> properties;
     std::map<std::string, std::vector<std::string>, std::less<>> publications;
     std::map<std::string, DomiroFrameVec3> models;
@@ -80,7 +80,7 @@ struct Plan {
 Plan prepare(const std::filesystem::path& manifestPath, std::string_view exactManifestBytes,
              std::optional<std::string_view> verifiedJs) {
     Plan result;
-    result.bindings = release_trust::readNativeFrame(manifestPath, exactManifestBytes);
+    result.bindings = package_verification::readNativeFrame(manifestPath, exactManifestBytes);
     if (result.bindings.empty()) return result;
 
     const auto manifest = Json::parse(exactManifestBytes);
@@ -219,7 +219,7 @@ struct NativeMotion::Impl {
     struct Program {
         native_frame::SelfAccess self = native_frame::SelfAccess::write;
         native_frame::Module module;
-        std::vector<release_trust::NativeFrameRef> refs;
+        std::vector<package_verification::NativeFrameRef> refs;
         std::vector<std::string> actions;
         native_frame::PropertyGrants properties;
         native_frame::CapabilityGrants capabilities;
@@ -266,7 +266,7 @@ struct NativeMotion::Impl {
             if (found == modules.end()) {
                 auto module = native_frame::load_module(binding.library,
                     [&binding](const auto& path, const unsigned char* bytes, std::size_t size) {
-                        return release_trust::verifyNativeFrameImage(binding, path, bytes, size);
+                        return package_verification::verifyNativeFrameImage(binding, path, bytes, size);
                     });
                 found = modules.emplace(binding.library, std::move(module)).first;
             }

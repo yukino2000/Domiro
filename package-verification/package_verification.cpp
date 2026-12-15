@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-#include "release_trust.hpp"
+#include "package_verification.hpp"
 #include "event_grants.hpp"
 #include "behavior_digest.hpp"
 #include "native_image.hpp"
@@ -39,7 +39,7 @@
 #endif
 #endif
 
-namespace domiro::release_trust {
+namespace domiro::package_verification {
 namespace {
 namespace fs = std::filesystem;
 using Json = nlohmann::json;
@@ -1437,7 +1437,7 @@ std::vector<NativeFrameBinding> readNativeFrame(const fs::path& manifest, std::s
 }
 }
 
-namespace domiro::release_trust {
+namespace domiro::package_verification {
 namespace {
 bool eventHex(std::string_view text, std::size_t size) {
     return text.size() == size && std::all_of(text.begin(), text.end(), [](char c) {
@@ -1589,10 +1589,10 @@ std::optional<event_grants::Scope> verifyEventGrant(std::string_view runId, std:
 }
 
 std::optional<domiro::event_grants::Scope> domiro::event_grants::verify(std::string_view runId, std::string_view token) noexcept {
-    try { return release_trust::verifyEventGrant(runId, token); } catch (...) { return std::nullopt; }
+    try { return package_verification::verifyEventGrant(runId, token); } catch (...) { return std::nullopt; }
 }
 
-namespace domiro::release_trust {
+namespace domiro::package_verification {
 std::optional<ShaderPackage> readShaderPackage(const fs::path& manifest, std::string_view exactManifestBytes) {
     check(exactManifestBytes.size() <= manifestLimit, "shader package manifest exceeds size limit");
     const auto document = decode(exactManifestBytes);
