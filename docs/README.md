@@ -1,8 +1,14 @@
 # Domiro 开发者文档
 
-[项目首页](../README.md) · [快速入门](quickstart.md) · [API 参考](reference/README.md) · [维护者专区](maintainers/README.md)
+[项目首页](../README.md) · [快速入门](quickstart.md) · [框架原理](guides/architecture.md) · [公开 API](reference/README.md) · [示例项目](#示例项目)
 
-第一次使用，从一个可以直接启动的小项目开始。想让它动起来，只要增加一条轨道；想在用户点击时决定播放哪条轨道，再写行为程序。只有需要外部应用参与时，才需要建立 Run 连接。
+| 你想做什么 | 从这里开始 |
+| --- | --- |
+| 让 Agent 控制一个正在运行的桌宠 | [发现工具并调用动作](reference/README.md#agent-从哪里调用) → [连接与事件](run-connection.md) |
+| 理解一次调用怎样变成画面 | [工程、Run、动作与渲染](guides/architecture.md) → [轨道和坐标](animation.md) |
+| 先跑起来再改 | [不写脚本的桌面模型](#示例项目) → [可重复抛出的输入卡片](guides/card.md) |
+
+以 `arc` 为例，Agent 负责选中运行实例并调用工具；应用定义动作会触发什么；播放器按轨道移动卡片。把弧线改成折线，不需要改 Agent 的输入方式。反过来，把按钮换成语音助手，也可以复用同一份动作和轨道。
 
 ## 学习路径
 
@@ -26,10 +32,47 @@
 
 ## 示例项目
 
-这些链接指向仓库里的工程入口。可先只读检查：
+在仓库根目录用 PowerShell 执行，先[准备好配套工具](guides/build.md)。下面的命令使用独立临时输出目录，不修改示例工程。
+
+### 只用 JSON：出图并调用动作
+
+[desk](../examples/desk/domiro.project.json) 只有一个模型和一个公开的 `pause` 动作。无需行为扩展、窗口或 Agent 就能验证这两条路径。
 
 ```powershell
+$work = Join-Path $env:TEMP ('domiro-desk-' + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $work | Out-Null
+$app = Join-Path $work 'app'
 domiro scene inspect --project ./examples/desk
+domiro scene render --project ./examples/desk --backend cpu --output "$work/desk.tga"
+domiro build --project ./examples/desk --output $app
+if ($LASTEXITCODE) { throw 'Build failed' }
+$run = domiro run $app | ConvertFrom-Json
+if (!$run.runId) { throw 'Run did not start' }
+try {
+    domiro actions list --run $run.runId
+    domiro actions call pause --run $run.runId --wait
+} finally {
+    domiro runs stop --run $run.runId
+}
+```
+
+`inspect` 应报告 12 个三角形，`render` 在 `$work` 下写出 `desk.tga`。这里的 `run` 是无头模式。`pause` 只让这次动作等待 1.2 秒，最后一条状态为 `completed`；它不会暂停整个程序。要打开窗口，运行 `domiro run $app --desktop`，记下新的 `runId`，结束时按该 ID 停止。
+
+### 让用户和 Agent 共用一个动作
+
+按[首页示例](../README.md#试试动态卡片)打开 `property-motion`，调用 `arc`。先在卡片里输入几个字，再点 **Arc**。不关闭预览，在同一个 PowerShell 里执行：
+
+```powershell
+domiro actions call zigzag --run $run.runId
+```
+
+卡片沿折线移动，输入内容仍在。比较[按钮处理程序](../examples/property-motion/controls.js)、[动作标记](../examples/property-motion/arc.action.json)和[属性轨道](../examples/property-motion/domiro.project.json)：改按钮逻辑、动作顺序和运动曲线分别对应这三个位置。结束后用 `domiro runs stop --run $run.runId` 关闭本次预览。
+
+### 更多示例
+
+可以先检查工程，再决定是否预览或构建：
+
+```powershell
 domiro scene inspect --project ./examples/animated-uniform
 ```
 
@@ -44,6 +87,6 @@ domiro scene inspect --project ./examples/animated-uniform
 
 检查静态场景不等于执行程序。`build`、`scene preview` 和 `run` 不要求代码批准记录；只处理来源可信的工程和应用。先了解[执行边界](reference/cli.md#直接执行完整性和权限)。教程使用 PowerShell，每个新输出目录必须尚不存在。Linux 桌面能力见各参考页。
 
-## 参与框架开发
+## 深入阅读
 
-[本地编译](guides/build.md) · [架构与调试](guides/architecture.md) · [安装包与依赖](../packaging/README.md) · [路线图](maintainers/roadmap.md) · [验证手册](maintainers/testing.md)
+[源码构建](guides/build.md) · [架构与调试](guides/architecture.md) · [安装包与依赖](../packaging/README.md) · [验证手册](maintainers/testing.md)

@@ -1,38 +1,78 @@
-# Domiro
+<h1 align="center">Domiro</h1>
+<p align="center"><strong>Desktop pets for AI agents, built on a desktop rendering framework.</strong></p>
+<p align="center">
+  <a href="docs/README.md">Docs</a> ·
+  <a href="docs/quickstart.md">Quickstart</a> ·
+  <a href="docs/reference/README.md">Public API</a> ·
+  <a href="examples/">Examples</a> ·
+  <a href="skills/domiro/SKILL.md">Agent skill</a> ·
+  <a href="#中文">中文</a>
+</p>
 
-Domiro 用来制作能独立运行的桌宠和桌面应用。你可以用 JSON 描述模型、镜头、原生面板和动作，用 JS/TS 或 C/C++ 响应交互。成品可直接启动；需要接入 Agent 时，再把选定的动作和事件开放给它。
+## What is Domiro?
 
-**[开发者文档](docs/README.md)** · [快速入门](docs/quickstart.md) · [示例项目](docs/README.md#示例项目) · [API 参考](docs/reference/README.md) · [构建框架](docs/guides/build.md)
+Domiro lets AI agents build and control desktop pets. When a task finishes, your agent can ask a character to wave, bring a card into view, or wait for a reply. **The agent calls a named action. Domiro handles the animation, input, and rendering.** No screenshots, simulated clicks, or per-frame instructions.
 
-## 运行第一个项目
+In the [motion card](examples/property-motion/domiro.project.json) example, clicking **Arc** and calling `arc` from an agent start the same animation:
 
-以下是 Windows PowerShell 命令。已有配套的 Domiro 作者工具时，在空目录执行；只有仓库源码时，先看[安装与构建](docs/guides/build.md)。
-
-```powershell
-domiro init ./my-desk
-domiro scene render --project ./my-desk --backend cpu --output ./desk.tga
-domiro build --project ./my-desk --output ./my-app
-./my-app/domiro-player.exe
+```sh
+domiro actions call arc --run <run-id>
 ```
 
-`desk.tga` 是初始画面。`my-desk` 是可编辑的工程，`my-app` 是可以整体移动的成品目录。修改工程后重新构建到新目录。需要从命令行控制运行中的项目？[添加一个公开动作，再查询它的执行状态](docs/quickstart.md)。
+The card follows a 1.8-second curve across the desktop. Type a draft and play it again. The same input field moves with the card, so your text stays put.
 
-构建、预览和启动不需要预先批准代码。只构建和运行来源可信的工程与成品；C/C++ 模块以当前系统用户权限执行，不是沙箱。[完整性校验、模块权限和登录启动风险](docs/reference/cli.md#直接执行完整性和权限)。
+### Why Domiro?
 
-## 从你想做的效果开始
+- **Give agents tools, not screen coordinates.** Define actions and their inputs in JSON. An agent can discover them through the CLI or Model Context Protocol (MCP). Choose which events the app publishes back. A local keystroke stays local unless your app shares it.
+- **Build more than a pet.** Create desktop overlays, interactive wallpapers, and floating controls. Put a live web page on a 2D canvas or use it as a texture on a 3D surface. In 3D, a character can walk behind the page and step back in front using scene depth.
+- **Keep the app running without the agent.** Describe scenes and animation tracks in files. Add JS/TS or C/C++ for custom behavior. Build a standalone app that keeps responding to the user after the agent disconnects.
 
-| 目标 | 实践入口 |
-| --- | --- |
-| 让聊天卡片沿弧线飞出，再次播放时保留草稿 | [可直接构建的卡片](docs/guides/card.md) · [动画轨道](docs/animation.md) |
-| 导入 Blender 导出的 GLB，给角色配灯光、阴影和材质 | [导入与布光](docs/guides/assets.md) · [着色器](docs/guides/shaders.md) |
-| 让按钮触发动作，接入自己写的逻辑 | [编写行为](docs/guides/behavior.md) · [事件与权限](docs/events.md) |
-| 让其他程序观察桌宠、调用指定动作 | [Run 连接](docs/run-connection.md) · [Agent 操作指南](skills/domiro/SKILL.md) |
-| 不依赖 Agent，用户自行选择登录后启动哪些项目 | [独立成品与登录启动](docs/reference/cli.md#独立桌宠登录时启动) |
+### Try the motion card
 
-## 平台与发布
+From the repository root in Windows PowerShell, with the [Domiro CLI and JS extension](docs/guides/build.md) ready:
 
-`v0.1.0` 是源码发行版。请按[源码构建说明](docs/guides/build.md)准备工具；本标签不包含预编译安装包或本机验收使用的角色素材。
+```powershell
+$run = domiro scene preview --project ./examples/property-motion | ConvertFrom-Json
+domiro actions list --run $run.runId
+domiro actions call arc --run $run.runId
+```
 
-当前主要开发环境为 Windows x64。Linux 的窗口、输入与渲染能力有差异；本文不承诺两端完全相同。本地安装包以候选版本验证，尚未完成正式发布验收。不要把作者工具链一起发给成品用户。
+Try `zigzag` instead of `arc`. To connect an MCP client, use `domiro mcp --run <run-id>` with the ID returned by the preview. When finished, run `domiro runs stop --run $run.runId`.
 
-框架贡献者从[运行原理](docs/guides/architecture.md)、[源码构建](docs/guides/build.md)和[维护与验收](docs/maintainers/README.md)进入。原创代码使用 [MIT 许可证](LICENSE)；第三方组件遵循各自的许可证，见[安装包制作说明](packaging/README.md)。
+[How it works](docs/guides/architecture.md) · [First frame without scripts](docs/README.md#示例项目) · [Agent integration](skills/domiro/SKILL.md) · [MIT](LICENSE)
+
+---
+
+## 中文
+
+**Domiro 是专为 AI Agent 设计的桌宠框架，也是一套通用的桌面渲染框架。**
+
+任务完成时，Agent 可以让角色挥手，把一张卡片送到你面前，再等你回复。它只需调用一个有名字的动作。动画怎么演、鼠标点中了什么、画面怎么画，都由 Domiro 处理。Agent 不需要看截图、模拟点击，更不用逐帧控制角色。
+
+以[动态卡片](examples/property-motion/domiro.project.json)为例，用户点 **Arc** 按钮，和 Agent 发出下面这条命令，触发的是同一段动画：
+
+```sh
+domiro actions call arc --run <run-id>
+```
+
+卡片用 1.8 秒沿弧线飞过桌面。在输入框里写几个字，再播放一次。移动的是原来那张卡片，输入框里的草稿还在。
+
+### 为什么用 Domiro？
+
+- **让 Agent 调用动作，而不是猜屏幕坐标。** 在 JSON 里定义动作和参数，Agent 通过 CLI 或 MCP 就能查到并调用。哪些事件发回给 Agent 也由应用决定，用户在输入框里打字不会自动变成对外消息。
+- **从桌宠到整个桌面场景。** 悬浮工具、交互壁纸、桌面叠加层都能用同一套框架制作。网页既可以显示在二维画布上，也能成为三维模型的实时纹理。角色绕到网页背后再走到前方，谁挡住谁由场景深度决定。
+- **Agent 离线，桌宠照常运行。** 用工程文件描述场景和动画轨道，需要自定义交互时再写 JS/TS 或 C/C++。打包后的应用可以独立启动，Agent 断开后仍能响应用户操作。
+
+### 试试动态卡片
+
+准备好 [Domiro CLI 和 JS 扩展](docs/guides/build.md)，在仓库根目录打开 Windows PowerShell：
+
+```powershell
+$run = domiro scene preview --project ./examples/property-motion | ConvertFrom-Json
+domiro actions list --run $run.runId
+domiro actions call arc --run $run.runId
+```
+
+把 `arc` 换成 `zigzag`，看看同一张卡片怎样走折线。要接入 MCP 客户端，用预览返回的实际 ID 启动 `domiro mcp --run <run-id>`。体验结束后执行 `domiro runs stop --run $run.runId`。
+
+[开发者文档](docs/README.md) · [框架原理](docs/guides/architecture.md) · [公开 API](docs/reference/README.md) · [示例用法](docs/README.md#示例项目) · [MIT 许可](LICENSE)
