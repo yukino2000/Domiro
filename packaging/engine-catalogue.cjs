@@ -75,7 +75,7 @@ function validUrl(value, allowFile) {
   return allowFile && /^file:\/\/\/[^/]/i.test(value) && url.protocol === 'file:' && !url.host && !value.includes('?');
 }
 
-function parseEngineCatalogue(input, { allowFile = false } = {}) {
+function parseEngineCatalogue(input, { allowFile = false, allowBundled = false } = {}) {
   if (!hasOnly(input, ['version', 'platforms']) || input.version !== 1 || !record(input.platforms)) {
     throw Error('engines.json must declare version 1 and a platforms object');
   }
@@ -100,8 +100,8 @@ function parseEngineCatalogue(input, { allowFile = false } = {}) {
       for (const file of extension.files) {
         if (!hasOnly(file, fileKeys) || typeof file.path !== 'string' ||
             !Number.isSafeInteger(file.size) || file.size <= 0 || typeof file.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(file.sha256) ||
-            !validUrl(file.url, allowFile)) {
-          throw Error(`${where} has an invalid file record (expected path, ${allowFile ? 'HTTPS or local file' : 'HTTPS'} URL, size and SHA-256)`);
+            !(allowBundled && file.url === `bundle:${kind}/${file.path}`) && !validUrl(file.url, allowFile)) {
+          throw Error(`${where} has an invalid file record (expected path, a permitted source, size and SHA-256)`);
         }
         if (!required.has(file.path) &&
             !(file.path.startsWith(noticePrefix) && isEngineNoticeName(file.path.slice(noticePrefix.length)))) {

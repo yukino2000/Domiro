@@ -4,6 +4,10 @@
 
 本教程创建一个桌面模型，导出静帧，再让外部命令触发一个持续 1.2 秒的动作。只用 JSON，不编写脚本，也不需要 Agent、Godot 编辑器或着色器编译器。
 
+从 [GitHub Releases](https://github.com/yukino2000/Domiro/releases/latest) 选择 Windows x64 的 ZIP 或 Linux x64 的 tar.gz，不要选 `Source code`。完整解压，在终端把解压目录下的 `bin` 加入 `PATH`，或用 `bin/domiro.exe`（Linux 为 `bin/domiro`）的完整路径执行命令。不要单独移动启动器。CLI 使用本机的 Node.js 22.16+ 或 Bun；无需 Python。
+
+免安装包已含 QuickJS 和网页桥接程序，普通场景和纯 JS 行为可离线构建。首次构建或预览网页工程时需要联网获取对应平台的 CEF，解包依赖系统 `tar`（Linux 还需 `bzip2`）。后续复用校验通过的缓存。`.ts` 行为另需 TypeScript，原生行为另需对应的 C/C++ 工具链。
+
 下文使用 Windows PowerShell，假定已安装 Node.js 22.16+ 或 Bun，且发行入口 `domiro --help` 能显示命令。所有相对路径都以同一个空工作目录为起点，不要在步骤之间切换目录。只有源码时先按[构建说明](guides/build.md)准备 JavaScript CLI 和原生工具。
 
 ## 1. 创建工程
