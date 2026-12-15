@@ -67,7 +67,7 @@
 
 ### 网页表面消息
 
-Windows/Linux x64 桌面项目通过 `webSurfaces` 把一个本地 HTML 入口绑定到主场景的一个 `canvasItems` 四边形。例如：
+Windows/Linux x64 桌面项目用 `webSurfaces` 声明本地 HTML 入口。网页可以显示在二维画布或三维材质上，消息接口相同。下面是二维画布的工程片段：
 
 ```json
 {
@@ -232,7 +232,14 @@ ABI 4 的 `nativeFrame.modules[].capabilities` 可用同一个事件目录和精
 
 ## 桌面 WebSurface：输入、消息和生命周期
 
-`webSurfaces` 的一条声明如 `{"id":"chat","entry":"ui/index.html","width":780,"height":480,"canvasItem":"chatQuad"}`。把静态 HTML、样式、脚本和图片放在专用目录；目标是主画面已有的无静态纹理画布四边形。最多 8 个页面；同目录入口共享打包文件，不共享页面对象。普通窗口按剪裁和逆仿射变换命中；壁纸和覆盖层还要配对应的 `inputComponents[].canvasItem`。点击取得焦点后才转交键盘和 IME。组件矩形归零可撤下面板，重新展示时不要依赖上一次的 DOM 状态。
+页面使用独立资源目录，最多 8 个页面。同目录入口可以共享封存的资源，不共享页面对象。每个页面选择一种显示方式：
+
+| 显示位置 | `webSurfaces[]` 声明 | 如何关联 |
+| --- | --- | --- |
+| 视口画布 | `{"id":"chat","entry":"ui/index.html","width":780,"height":480,"canvasItem":"chatQuad"}` | `chatQuad` 是已有的无静态纹理四边形。用 `inputComponents[].canvasItem` 绑定输入 |
+| 三维模型 | `{"id":"chat","entry":"ui/index.html","width":780,"height":480,"spatial":true}` | 材质的采样器引用 `webSurface: "chat"`。用 `inputComponents[].webSurface` 绑定页面 ID，而不是模型名 |
+
+普通主窗口按画布逆变换或三维网格命中定位页面；壁纸和覆盖层还需要明确的输入区域。三维输入区域决定哪里可以接收输入，不会把整页拉伸到这个矩形。点击取得焦点后才转交键盘和 IME。组件矩形归零可撤下页面，重新展示时不要依赖上一次的 DOM 状态。
 
 Linux GTK 仅将网页输入传给已声明的视图，不因此开放 Windows 专用的原始 `input.key` / `input.pointer` 行为监听。X11 的键盘焦点由窗口管理器决定；Wayland 图层需合成器支持按需键盘焦点。输入法候选窗以点击处定位，网页接口不提供精确插入点。
 

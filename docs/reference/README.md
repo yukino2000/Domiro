@@ -1,8 +1,31 @@
-# API 与文件格式
+# Domiro 公开 API 与文件格式
 
 [开发者文档](../README.md) · [组合示例](../guides/card.md) · [运行原理](../guides/architecture.md)
 
-参考页按**谁读这份数据**组织。工程字段由作者填写，构建出的清单由运行时读取，运行 ID 则由一次启动产生。例如，`application.id` 标识同一个应用，`runId` 只指向这次启动，`executionId` 只标识某次动作。不要把后两者写进工程。
+## Agent 从哪里调用
+
+先选中一次运行，再发现它公开的工具。`arc` 是示例应用定义的名字，不是每个桌宠都具备的内置命令。不要从文件名猜动作，也不要自动选择最近启动的应用。
+
+| 目的 | CLI | 返回值或使用约束 |
+| --- | --- | --- |
+| 定位实例 | `domiro runs list`、`domiro runs status --run <id>` | `projectId` 标识应用，`runId` 只标识这次启动 |
+| 发现动作 | `domiro actions list --run <id>` | 读取 `tools[].name`、`description` 和 `inputSchema` |
+| 调用一次 | `domiro actions call <name> --run <id>` | 按需用 `--args` 传 JSON 对象；保留受理结果里的 `executionId` |
+| 跟踪或取消 | `domiro actions status --run <id> --execution <executionId>` | 把 `status` 换成 `cancel` 请求取消。再次 `call` 会发起新动作 |
+| 接收应用消息 | `domiro events list --run <id>`、`domiro runs connect --run <id>` | 先查公开事件，再按[连接协议](../run-connection.md)订阅；本地控件输入不是公开消息 |
+| 接入 MCP 客户端 | `domiro mcp --run <id>` | 启动标准输入输出服务。握手后用 `tools/list` 和 `tools/call`，不需要再启动一个应用 |
+
+CLI 和 MCP 面向同一 Run 的工具。把客户端接到另一个 Run 时，重新发现工具和参数。参见 [Agent 调用指南](../../skills/domiro/SKILL.md) 和[可运行示例](../README.md#示例项目)。
+
+## 应用内接口
+
+| 调用位置 | 接口 | 能力边界 |
+| --- | --- | --- |
+| JS/TS 行为 | [类型声明](../../packaging/behavior.d.ts) · [行为接口](behavior.md) | 通过 `scene` 访问获准的对象、属性和动作，例如 `scene.callAction('arc', {})` |
+| C/C++ 帧模块 | [公开头文件](../../native-behavior/include/domiro_frame_behavior.h) · [帧事件](../events.md#cc-帧模块) | 宿主校验接口请求；原生库本身以当前用户权限运行，不是沙箱 |
+| 网页主文档 | [`window.domiro.postMessage`](../events.md#网页表面消息) | 单向发送给获准监听该页面的行为模块；不能直接调用 Agent 工具或读取 `scene` |
+
+以下按读取方查格式。作者填写工程，构建工具生成清单，运行时创建 `runId` 和 `executionId`。不要把运行期 ID 写入工程。
 
 ## 作者输入
 
