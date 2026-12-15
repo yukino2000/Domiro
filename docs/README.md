@@ -1,6 +1,6 @@
 # Domiro 开发者文档
 
-[项目首页](../README.md) · [快速入门](quickstart.md) · [框架原理](guides/architecture.md) · [公开 API](reference/README.md) · [示例项目](#示例项目)
+[项目首页](../README.md) · [中文介绍](zh-CN.md) · [快速入门](quickstart.md) · [框架原理](guides/architecture.md) · [公开 API](reference/README.md) · [示例项目](#示例项目)
 
 | 你想做什么 | 从这里开始 |
 | --- | --- |
@@ -60,7 +60,7 @@ try {
 
 ### 让用户和 Agent 共用一个动作
 
-按[首页示例](../README.md#试试动态卡片)打开 `property-motion`，调用 `arc`。先在卡片里输入几个字，再点 **Arc**。不关闭预览，在同一个 PowerShell 里执行：
+按[动态卡片示例](zh-CN.md#试试动态卡片)打开 `property-motion`，调用 `arc`。先在卡片里输入几个字，再点 **Arc**。不关闭预览，在同一个 PowerShell 里执行：
 
 ```powershell
 domiro actions call zigzag --run $run.runId
