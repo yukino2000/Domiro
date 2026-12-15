@@ -1,0 +1,21 @@
+file(READ "${FIXTURE}" source)
+string(REPLACE
+    "const [[x,y,z],[u,v,w]]=scene.readPositions([self,target]); scene.writePositions([[self,x+60*dt,y,z],[target,u,v+120*dt,w]]);"
+    "const [[x,y,z]]=scene.readPositions([self]); const [[u,v,w]]=scene.readPositions([target]); scene.writePositions([[self,x+60*dt,y,z]]); scene.writePositions([[target,u,v+120*dt,w]]);"
+    source_item "${source}")
+if(source_item STREQUAL source)
+    message(FATAL_ERROR "cannot derive the same-workload per-item fixture")
+endif()
+file(SHA256 "${MODULE_C}" c_digest)
+file(SHA256 "${MODULE_CPP}" cpp_digest)
+execute_process(COMMAND "${DRIVER}" --compile-v1 INPUT_FILE "${FIXTURE}" OUTPUT_VARIABLE paired RESULT_VARIABLE result TIMEOUT 15)
+if(NOT result EQUAL 0)
+    message(FATAL_ERROR "local compile-only producer failed: ${result}: ${paired}")
+endif()
+string(JSON format GET "${paired}" format)
+if(NOT format STREQUAL "domiro.behavior.bytecode/1")
+    message(FATAL_ERROR "unexpected compiler result format")
+endif()
+get_filename_component(c_leaf "${MODULE_C}" NAME)
+get_filename_component(cpp_leaf "${MODULE_CPP}" NAME)
+file(WRITE "${OUTPUT}" "#pragma once\nnamespace cost_fixture {\ninline constexpr char source[] = R\"fixture(${source})fixture\";\ninline constexpr char source_item[] = R\"fixture(${source_item})fixture\";\ninline constexpr char paired[] = R\"fixture(${paired})fixture\";\ninline constexpr char c_name[] = \"${c_leaf}\", cpp_name[] = \"${cpp_leaf}\";\ninline constexpr char c_sha[] = \"${c_digest}\", cpp_sha[] = \"${cpp_digest}\";\n}\n")

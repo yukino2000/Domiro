@@ -1,0 +1,74 @@
+{
+  "format": "domiro.project/1",
+  "application": {"id": "domiro.example.property-motion", "entryScene": "motion.scene.json"},
+  "ui": {"panels": [{"id": "card", "source": "card.panel.json", "size": [320, 140], "borderless": true}]},
+  "actions": {"sources": ["arc.action.json", "zigzag.action.json", "fade.action.json", "reset.action.json"]},
+  "behaviors": {"modules": [{
+    "program": "motionControls", "module": "controls.js",
+    "capabilities": {
+      "actions": ["arc", "zigzag", "fade", "reset"],
+      "localEvents": [
+        {"panel": "card", "node": "arc", "type": "button.press"},
+        {"panel": "card", "node": "zigzag", "type": "button.press"},
+        {"panel": "card", "node": "fade", "type": "button.press"},
+        {"panel": "card", "node": "reset", "type": "button.press"}
+      ]
+    }
+  }]},
+  "mcp": {"tools": [
+    {"name": "arc", "action": "arc", "description": "Show the card and play its work-area arc.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}},
+    {"name": "zigzag", "action": "zigzag", "description": "Show the same card and play a local zigzag.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}},
+    {"name": "fade", "action": "fade", "description": "Fade the gold scene material.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}},
+    {"name": "reset", "action": "reset", "description": "Return the card and gold material to their authored rest values.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}}
+  ]},
+  "presentation": {"bindings": [
+    {"action": "arc", "marker": "show", "op": "panel.show", "panel": "card"},
+    {"action": "arc", "marker": "play", "op": "property.play", "clip": "arc"},
+    {"action": "zigzag", "marker": "show", "op": "panel.show", "panel": "card"},
+    {"action": "zigzag", "marker": "play", "op": "property.play", "clip": "zigzag"},
+    {"action": "fade", "marker": "play", "op": "property.play", "clip": "fade"},
+    {"action": "reset", "marker": "play", "op": "property.play", "clip": "reset"}
+  ]},
+  "propertyClips": [
+    {"id": "arc", "duration": 1.8, "tracks": [
+      {"target": {"panel": "card", "property": "transform.position", "space": "travel"}, "keys": [
+        {"time": 0, "value": [0.12, 0.56]},
+        {"time": 0.42, "value": [0.27, 0.27]},
+        {"time": 0.83, "value": [0.46, 0.18]},
+        {"time": 1.23, "value": [0.65, 0.29]},
+        {"time": 1.8, "value": [0.78, 0.56]}
+      ]},
+      {"target": {"panel": "card", "property": "transform.scale"}, "keys": [
+        {"time": 0, "value": [1, 1]},
+        {"time": 0.83, "value": [1.18, 1.18]},
+        {"time": 1.8, "value": [1, 1]}
+      ]},
+      {"target": {"panel": "card", "property": "transform.rotation"}, "keys": [
+        {"time": 0, "value": 0},
+        {"time": 0.42, "value": -16},
+        {"time": 1.23, "value": 14},
+        {"time": 1.8, "value": 0}
+      ]}
+    ]},
+    {"id": "zigzag", "duration": 1.8, "tracks": [
+      {"target": {"panel": "card", "property": "transform.position"}, "keys": [
+        {"time": 0, "value": [0, 0]},
+        {"time": 0.45, "value": [120, 20]},
+        {"time": 0.9, "value": [20, 90]},
+        {"time": 1.35, "value": [120, 150]},
+        {"time": 1.8, "value": [20, 150]}
+      ]}
+    ]},
+    {"id": "fade", "duration": 1.4, "tracks": [
+      {"target": {"material": "gold.material.json", "property": "opacity"}, "keys": [
+        {"time": 0, "value": 1}, {"time": 1.4, "value": 0.2}
+      ]}
+    ]},
+    {"id": "reset", "duration": 0.1, "tracks": [
+      {"target": {"panel": "card", "property": "transform.position"}, "keys": [{"time": 0, "value": [0, 0]}]},
+      {"target": {"panel": "card", "property": "transform.scale"}, "keys": [{"time": 0, "value": [1, 1]}]},
+      {"target": {"panel": "card", "property": "transform.rotation"}, "keys": [{"time": 0, "value": 0}]},
+      {"target": {"material": "gold.material.json", "property": "opacity"}, "keys": [{"time": 0, "value": 1}]}
+    ]}
+  ]
+}

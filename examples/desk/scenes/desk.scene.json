@@ -1,0 +1,9 @@
+{
+  "format": "domiro.scene/1",
+  "instances": [
+    {
+      "id": "desk-01",
+      "model": "models/desk.model.json"
+    }
+  ]
+}

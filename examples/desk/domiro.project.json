@@ -1,0 +1,8 @@
+{
+  "format": "domiro.project/1",
+  "application": {"id": "example.desk", "entryScene": "scenes/desk.scene.json"},
+  "actions": {"sources": ["pause.action.json"]},
+  "mcp": {"tools": [
+    {"name":"pause","action":"pause","inputSchema":{"type":"object","properties":{},"additionalProperties":false}}
+  ]}
+}

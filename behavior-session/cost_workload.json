@@ -1,0 +1,11 @@
+{
+  "format": "domiro.behavior.input/1",
+  "releaseId": "b03-two-model-position-v1",
+  "scene": {"models": [{"id":"self","position":[3,4,0]},{"id":"target","position":[3,4,0]}]},
+  "behaviors": [{
+    "model":"self", "label":"b03-workload.js", "refs":["target"],
+    "capabilities":{"events":["probe"],"actions":["observed"]},
+    "source":"(self,[target]) => ({fixedUpdate(scene,dt){ const [[x,y,z],[u,v,w]]=scene.readPositions([self,target]); scene.writePositions([[self,x+60*dt,y,z],[target,u,v+120*dt,w]]); }, onEvent(scene,{data}){ const [[x],[,y]]=scene.readPositions([self,target]); scene.callAction('observed',{x,y,tag:data.tag}); }})"
+  }],
+  "fixedStep":{"dt":0.016666666666666666,"steps":0}
+}

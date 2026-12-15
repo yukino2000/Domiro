@@ -1,0 +1,4 @@
+{
+  "format":"domiro.scene/1",
+  "instances":[{"id":"animated","model":"swatch.model.json","transform":{"translation":[-1.3,0,0]}},{"id":"fixed","model":"swatch.model.json"},{"id":"control","model":"control.model.json","transform":{"translation":[1.3,0,0]}}]
+}

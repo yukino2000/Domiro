@@ -1,0 +1,1 @@
+{"format":"domiro.rig/1","id":"ribbon","joints":[{"id":"pin","parent":null},{"id":"fold","parent":"pin","rest":{"translation":[1,0,0]}},{"id":"end","parent":"fold","rest":{"translation":[1,0,0]}}]}

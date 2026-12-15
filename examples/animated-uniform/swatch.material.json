@@ -1,0 +1,5 @@
+{
+  "format": "domiro.material/1",
+  "shader": "swatch.gdshader",
+  "uniforms": {"tint": [1, 0, 0]}
+}

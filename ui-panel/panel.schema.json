@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Domiro native panel definition",
+  "type": "object", "required": ["id", "title", "root"], "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "minLength": 1}, "title": {"type": "string", "minLength": 1},
+    "root": {"$ref": "#/$defs/node", "not": {"anyOf": [{"required":["transform"]}, {"required":["transformMode"]}]}, "properties": {"type": {"enum": ["panel", "row", "column", "scrollList"]}}},
+    "theme": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "version": {"const": 1}, "gap": {"$ref": "#/$defs/length"},
+        "defaults": {"type": "object", "propertyNames": {"$ref": "#/$defs/kind"}, "additionalProperties": {"$ref": "#/$defs/style"}},
+        "styles": {"type": "object", "maxProperties": 128, "additionalProperties": {"$ref": "#/$defs/style"}}
+      }
+    }
+  },
+  "$defs": {
+    "length": {"type": "number", "minimum": 0, "maximum": 100000},
+    "rgb": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+    "inset": {"type":"number", "minimum":0, "maximum":128},
+    "key": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000-\\u001f]+$"},
+    "kind": {"enum": ["panel", "row", "column", "text", "textInput", "button", "scrollList"]},
+    "nodeTransform": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "position": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": -16384, "maximum": 16384}},
+        "scale": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "exclusiveMinimum": 0, "maximum": 8}},
+        "rotation": {"type": "number", "minimum": -360000, "maximum": 360000}
+      }
+    },
+    "style": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "width": {"$ref": "#/$defs/length"}, "height": {"$ref": "#/$defs/length"},
+        "minWidth": {"$ref": "#/$defs/length"}, "minHeight": {"$ref": "#/$defs/length"},
+        "maxWidth": {"$ref": "#/$defs/length"}, "maxHeight": {"$ref": "#/$defs/length"},
+        "gap": {"$ref": "#/$defs/length"}, "grow": {"$ref": "#/$defs/length"},
+        "shrink": {"$ref": "#/$defs/length"}, "basis": {"$ref": "#/$defs/length"},
+        "visibility": {"enum": ["visible", "hidden", "collapsed"]}, "color": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+        "backgroundColor":{"$ref":"#/$defs/rgb"}, "borderColor":{"$ref":"#/$defs/rgb"}, "focusBorderColor":{"$ref":"#/$defs/rgb"},
+        "hoverBackgroundColor":{"$ref":"#/$defs/rgb"}, "pressedBackgroundColor":{"$ref":"#/$defs/rgb"},
+        "disabledBackgroundColor":{"$ref":"#/$defs/rgb"},
+        "cornerRadius":{"$ref":"#/$defs/inset"}, "padding":{"$ref":"#/$defs/inset"},
+        "borderWidth":{"type":"number","minimum":0,"maximum":16},
+        "shadow":{"type":"object","required":["color"],"additionalProperties":false,"properties":{
+          "color":{"type":"string","pattern":"^#[0-9a-fA-F]{8}$"},
+          "offsetX":{"type":"number","minimum":-64,"maximum":64},"offsetY":{"type":"number","minimum":-64,"maximum":64},
+          "blur":{"type":"number","minimum":0,"maximum":64}}},
+        "fontFamily": {"type": "string", "pattern": "^[A-Za-z0-9 _-]{1,31}$"}, "fontSize": {"type": "integer", "minimum": 8, "maximum": 48}
+      }
+    },
+    "node": {
+      "type": "object", "required": ["id", "type"], "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/key"}, "type": {"$ref": "#/$defs/kind"}, "label": {"type": "string"},
+        "styleName": {"type": "string", "minLength": 1}, "style": {"$ref": "#/$defs/style"},
+        "multiline":{"type":"boolean"},
+        "selectable": {"type": "boolean"},
+        "scroll": {"type": "object", "additionalProperties": false, "properties": {
+          "axis": {"enum": ["vertical", "horizontal", "both"], "default": "vertical"},
+          "bar": {"enum": ["auto", "always", "hidden"], "default": "auto"},
+          "enabled": {"type": "boolean", "default": true}, "followEnd": {"type": "boolean", "default": false}
+        }},
+        "templates": {"type": "object", "maxProperties": 32, "propertyNames": {"$ref": "#/$defs/key"},
+          "additionalProperties": {"$ref": "#/$defs/node"}},
+        "transform": {"$ref": "#/$defs/nodeTransform"},
+        "transformMode": {"enum": ["live", "snapshot"]},
+        "pointer": {"const": true},
+        "children": {"type": "array", "items": {"$ref": "#/$defs/node"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"enum": ["textInput", "button"]}}}, "then": {"required": ["label"]}},
+        {"if": {"properties": {"type": {"const": "text"}}, "not": {"required": ["selectable"], "properties": {"selectable": {"const": true}}}}, "then": {"required": ["label"]}},
+        {"if": {"properties": {"type": {"enum": ["text", "textInput", "button"]}}}, "then": {"not": {"required": ["children"]}}},
+        {"if": {"properties": {"type": {"const": "scrollList"}}},
+          "else": {"not": {"anyOf": [{"required": ["scroll"]}, {"required": ["templates"]}]}}},
+        {"if": {"properties": {"type": {"const": "textInput"}}}, "else": {"not": {"required": ["multiline"]}}},
+        {"if": {"properties": {"type": {"const": "text"}}}, "else": {"not": {"required": ["selectable"]}}}
+      ],
+      "description": "The native parser also enforces resolved control height, named styles, scope-local unique IDs, UTF-8 byte limits, mounted node count and depth."
+    }
+  }
+}

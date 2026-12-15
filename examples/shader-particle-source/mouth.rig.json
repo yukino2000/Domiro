@@ -1,0 +1,1 @@
+{"format":"domiro.rig/1","id":"jawRig","joints":[{"id":"root","parent":null},{"id":"jaw","parent":"root","rest":{"scale":[1.25,1,1]}}]}

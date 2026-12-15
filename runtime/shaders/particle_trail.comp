@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: MIT
+#version 450
+
+struct Particle {
+    mat4 transform;
+    vec4 velocity_active;
+    vec4 color;
+    vec4 custom;
+    vec4 userdata[6];
+    uvec4 lifecycle;
+};
+struct Sample {
+    vec4 position;
+    vec4 color;
+    uvec4 stamp; // exact tick, birth tick, valid, reserved
+};
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) readonly buffer State { Particle particles[]; };
+layout(std430, set = 0, binding = 1) writeonly buffer History { Sample samples[]; };
+layout(push_constant) uniform Record { uvec4 args; } record; // tick, amount, ring length, reserved
+
+bool finite4(vec4 v) { return !any(isnan(v)) && !any(isinf(v)); }
+
+void main() {
+    uint slot = gl_GlobalInvocationID.x;
+    uint tick = record.args.x, count = record.args.z;
+    if (slot >= record.args.y || count < 2u || count > 64u) return;
+
+    uint index = slot * count + tick % count;
+    uvec4 lifecycle = particles[slot].lifecycle;
+    if (lifecycle.z != 0u && particles[slot].velocity_active.w == 1.0) {
+        vec3 center = particles[slot].transform[3].xyz;
+        vec4 color = particles[slot].color;
+        vec4 position = vec4(center, 1.0);
+        if (finite4(position) && finite4(color)) {
+            samples[index] = Sample(position, color, uvec4(tick, lifecycle.x, 1u, 0u));
+            return;
+        }
+    }
+    samples[index] = Sample(vec4(0), vec4(0), uvec4(tick, lifecycle.x, 0u, 0u));
+}

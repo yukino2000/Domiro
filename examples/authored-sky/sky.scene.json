@@ -1,0 +1,5 @@
+{
+  "format": "domiro.scene/1",
+  "environment": {"sky": {"shader": "bands.gdshader", "uniforms": {"level": 0.04}}},
+  "instances": [{"id": "foreground", "model": "card.model.json"}]
+}

@@ -1,0 +1,12 @@
+[package]
+name = "domiro-ui-layout"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+taffy = { version = "=0.15.1", default-features = false, features = ["std", "taffy_tree", "flexbox"] }

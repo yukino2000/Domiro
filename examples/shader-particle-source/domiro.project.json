@@ -1,0 +1,11 @@
+{
+  "format":"domiro.project/1",
+  "application":{"id":"domiro.example.particle-source","entryScene":"mouth.scene.json"},
+  "display":{"surfaces":[{"id":"main","viewport":"desktop","layer":"regular","extent":{"mode":"fixed","unit":"dip","width":192,"height":128}}]},
+  "cameras":[{"id":"view","projection":"orthographic","eye":[0,0,5],"target":[0,0,0],"up":[0,1,0],"orthoHeight":2}],
+  "viewports":[{"id":"desktop","camera":"view"}],
+  "deformation":[
+    {"instance":"mouth","rig":"mouth.rig.json","skins":[{"mesh":"mouth.mesh.json","skin":"mouth.skin.json"}],"clips":{"travel":"travel.clip.json"}},
+    {"instance":"rest","rig":"mouth.rig.json","skins":[{"mesh":"mouth.mesh.json","skin":"mouth.skin.json"}],"clips":{}}
+  ]
+}

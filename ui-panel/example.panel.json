@@ -1,0 +1,18 @@
+{
+  "id": "workNote",
+  "title": "Domiro – Work note",
+  "root": {
+    "id": "editor", "type": "panel", "style": {"gap": 12},
+    "children": [
+      {"id": "heading", "type": "text", "label": "Work note — Enter or Save", "style": {"height": 30}},
+      {"id": "toolbar", "type": "row", "style": {"gap": 8, "height": 40}, "children": [
+        {"id": "noteLabel", "type": "text", "label": "Note", "style": {"width": 64, "height": 20, "shrink": 0}},
+        {"id": "note", "type": "textInput", "label": "Work note",
+          "style": {"height": 32, "basis": 0, "grow": 1, "minWidth": 0}},
+        {"id": "save", "type": "button", "label": "Save",
+          "style": {"width": 76, "height": 32, "shrink": 0}},
+        {"id": "more", "type": "button", "label": "More", "style": {"visibility": "collapsed", "width": 76, "height": 32}}
+      ]}
+    ]
+  }
+}

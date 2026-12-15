@@ -1,0 +1,16 @@
+{
+  "format": "domiro.scene/1",
+  "instances": [
+    {
+      "id": "background",
+      "model": "background.model.json",
+      "transform": {
+        "translation": [
+          4,
+          4,
+          0
+        ]
+      }
+    }
+  ]
+}

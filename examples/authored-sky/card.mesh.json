@@ -1,0 +1,10 @@
+{
+  "format": "domiro.mesh/1",
+  "vertices": [
+    {"id":"bl","position":[-0.85,-0.85,0]}, {"id":"br","position":[0.85,-0.85,0]},
+    {"id":"tr","position":[0.85,0.85,0]}, {"id":"tl","position":[-0.85,0.85,0]}
+  ],
+  "faces": [{"id":"front","material":"card.material.json","corners":[
+    {"vertex":"bl","uv":[0,1]}, {"vertex":"tl","uv":[0,0]}, {"vertex":"tr","uv":[1,0]}, {"vertex":"br","uv":[1,1]}
+  ]}]
+}

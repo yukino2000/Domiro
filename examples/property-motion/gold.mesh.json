@@ -1,0 +1,15 @@
+{
+  "format": "domiro.mesh/1",
+  "vertices": [
+    {"id": "left", "position": [-1, 0, 0]},
+    {"id": "bottom", "position": [0, -0.65, 0]},
+    {"id": "right", "position": [1, 0, 0]},
+    {"id": "top", "position": [0, 0.65, 0]}
+  ],
+  "faces": [{"id": "diamond", "material": "gold.material.json", "corners": [
+    {"vertex": "left", "uv": [0, 0.5]},
+    {"vertex": "bottom", "uv": [0.5, 0]},
+    {"vertex": "right", "uv": [1, 0.5]},
+    {"vertex": "top", "uv": [0.5, 1]}
+  ]}]
+}

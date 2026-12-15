@@ -1,0 +1,8 @@
+get_filename_component(bin "${DRIVER}" DIRECTORY)
+file(COPY "${MODULE_C}" "${MODULE_CPP}" "${COMPONENT}" DESTINATION "${bin}")
+execute_process(COMMAND "${DRIVER}" RESULT_VARIABLE status OUTPUT_VARIABLE report ERROR_VARIABLE error TIMEOUT 15)
+if(NOT status EQUAL 0)
+    message(FATAL_ERROR "B02 parity failed (${status}): ${error}")
+endif()
+file(WRITE "${OUTPUT}" "${report}")
+message(STATUS "B02 exact fixed-step trajectories: ${OUTPUT}")

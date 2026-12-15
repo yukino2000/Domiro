@@ -1,0 +1,8 @@
+{
+  "format": "domiro.rig/1",
+  "id": "tail",
+  "joints": [
+    {"id": "mid", "parent": "base", "rest": {"translation": [2, 0, 0]}},
+    {"id": "base", "parent": null, "rest": {"translation": [3, -2, 0]}}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "format":"domiro.mesh/1",
+  "vertices":[
+    {"id":"a0","position":[0,0,0],"weights":{"pin":1}},
+    {"id":"a1","position":[0,0.15,0],"weights":{"pin":1}},
+    {"id":"b0","position":[1,0,0],"weights":{"fold":1}},
+    {"id":"b1","position":[1,0.20,0],"weights":{"fold":1}},
+    {"id":"c0","position":[2,0,0],"weights":{"end":1}},
+    {"id":"c1","position":[2,0.10,0],"weights":{"end":1}}
+  ],
+  "faces":[
+    {"id":"leading","corners":[{"vertex":"a0","uv":[0,1]},{"vertex":"b0","uv":[0.5,1]},{"vertex":"b1","uv":[0.5,0]},{"vertex":"a1","uv":[0,0]}]},
+    {"id":"trailing","corners":[{"vertex":"b0","uv":[0.5,1]},{"vertex":"c0","uv":[1,1]},{"vertex":"c1","uv":[1,0]},{"vertex":"b1","uv":[0.5,0]}]}
+  ]
+}

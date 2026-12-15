@@ -1,0 +1,13 @@
+/dist/
+/tmp/
+/local-desk/
+# Local acceptance project; character rights are separate from Domiro's MIT license.
+/examples/whale-girl/
+/packaging/.sdk-check/
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+**/target/

@@ -1,0 +1,4 @@
+{
+  "format": "domiro.scene/1",
+  "instances": [{"id": "tail-01", "model": "tail.model.json"}]
+}

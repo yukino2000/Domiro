@@ -1,0 +1,810 @@
+{
+  "format": "domiro.bun-relink-inputs/1",
+  "purpose": "Provenance and bounded source inputs for local Bun compiler candidates; not a complete corresponding-source packet or legal clearance.",
+  "releaseQualified": false,
+  "terms": [
+    {
+      "id": "lgpl-2.0",
+      "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.0.txt",
+      "sha256": "cc535c21133c895b56b374c8a1dc1eb948d99003ed2b47372069456b62f42b24",
+      "localPath": "licenses/LGPL.txt"
+    }
+  ],
+  "platforms": {
+    "win32-x64": {
+      "bun": {
+        "version": "1.4.4",
+        "revisionOutput": "1.4.4+38afee6c8",
+        "repo": "https://github.com/oven-sh/bun",
+        "commit": "38afee6c84fcf48c0edb2466aa4b27d287a59c30",
+        "archiveUrl": "https://codeload.github.com/oven-sh/bun/tar.gz/38afee6c84fcf48c0edb2466aa4b27d287a59c30",
+        "archiveDigest": "64c0d268a6fa9f5e6e5ac40761dacb6b0825b2092f02cd07d772a9018f39e520",
+        "archiveSize": 92996071,
+        "status": "locally-verified-source-archive",
+        "commitEvidence": {
+          "url": "https://api.github.com/repos/oven-sh/bun/commits/38afee6c84fcf48c0edb2466aa4b27d287a59c30",
+          "tree": "53de228ba331ac4f455999f24cec03a47d5abaad",
+          "githubSignatureStatus": "valid"
+        },
+        "releaseTagUrl": "https://api.github.com/repos/oven-sh/bun/git/ref/tags/bun-v1.4.4",
+        "build": {
+          "profiles": [
+            "ci-build"
+          ],
+          "target": "x86_64-pc-windows-msvc",
+          "baseline": false,
+          "asan": false,
+          "assertions": false,
+          "canary": false,
+          "lto": true,
+          "webkit": "prebuilt",
+          "driver": "scripts/build.ts",
+          "llvm": "23.1.1",
+          "configurationEvidence": "Windows x64 normal stable release lane, cross-built from Linux arm64 Debian 13, after which the release executable is signed."
+        },
+        "binary": {
+          "archive": {
+            "fileName": "bun-windows-x64.zip",
+            "url": "https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-windows-x64.zip",
+            "size": 54731706,
+            "sha256": "cd2c0fccc78f3ede1f50ca827a15f063eda13d4d150a3d0674f4f6e323d864a5",
+            "digestEvidence": "https://api.github.com/repos/oven-sh/bun/releases/tags/bun-v1.4.4"
+          },
+          "member": "bun-windows-x64/bun.exe",
+          "size": 115281496,
+          "sha256": "cb1d8e6564e655e49d30cead359750a1cbbd12f42651caa4b62244d7bd93c244"
+        },
+        "gitlinks": [],
+        "noticeListsLegacySubmoduleRecipe": false,
+        "nativeDependencyRecipes": [
+          {
+            "id": "boringssl",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/boringssl.ts",
+            "recipeSha256": "11fd3fc19c070a601ee6bc20a2f7b51a9d655e76002da9770366df25abb86484",
+            "repository": "https://github.com/oven-sh/boringssl",
+            "recipeRef": "41bf9b59c2ebf277a7aa427e1ecad5cc80dd4d4f",
+            "commit": "41bf9b59c2ebf277a7aa427e1ecad5cc80dd4d4f"
+          },
+          {
+            "id": "brotli",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/brotli.ts",
+            "recipeSha256": "bd62d6e4eae1a81ef25bf4452c0ae7a69641bf3c23d6ef24868c2c7f25c7e90b",
+            "repository": "https://github.com/google/brotli",
+            "recipeRef": "db24a98aed38a16de78cc05ca15cdd8dc2a0d92d",
+            "commit": "db24a98aed38a16de78cc05ca15cdd8dc2a0d92d"
+          },
+          {
+            "id": "cares",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/cares.ts",
+            "recipeSha256": "8d2b52e89024e8d0759ed5e201614052088b5631d53f4cd040552175d1f7fd45",
+            "repository": "https://github.com/c-ares/c-ares",
+            "recipeRef": "c7a3138dcfe3bb0eaaf10c0c24c36dc66dc790ab",
+            "commit": "c7a3138dcfe3bb0eaaf10c0c24c36dc66dc790ab"
+          },
+          {
+            "id": "hdrhistogram",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/hdrhistogram.ts",
+            "recipeSha256": "08a08cb15471ab292d90dc5e9a9fde3dc8788c0b07cd40db63dd4fc608d493aa",
+            "repository": "https://github.com/HdrHistogram/HdrHistogram_c",
+            "recipeRef": "18c7a324383dded1451d15621cd018b0048057d0",
+            "commit": "18c7a324383dded1451d15621cd018b0048057d0"
+          },
+          {
+            "id": "highway",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/highway.ts",
+            "recipeSha256": "d927250af6e6032abe8ae802dad687726af249d9053a0b59ade34c3ccce236b7",
+            "repository": "https://github.com/google/highway",
+            "recipeRef": "2607d3b5b0113992fe84d3848859eae13b3b52c1",
+            "commit": "2607d3b5b0113992fe84d3848859eae13b3b52c1"
+          },
+          {
+            "id": "libarchive",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/libarchive.ts",
+            "recipeSha256": "ff538a68aad100332d8a0f5290160a3ca662f7ab262d35198ab0981aff6aa5eb",
+            "repository": "https://github.com/libarchive/libarchive",
+            "recipeRef": "27cbc7827172698143e440801fc0ba39ccb4f1f5",
+            "commit": "27cbc7827172698143e440801fc0ba39ccb4f1f5"
+          },
+          {
+            "id": "libdeflate",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/libdeflate.ts",
+            "recipeSha256": "9ea4a0dbbcb2d130d9fcf27ececbcec74e5cf8142a1c4f52c42e11dfd744199b",
+            "repository": "https://github.com/ebiggers/libdeflate",
+            "recipeRef": "92e6a0db9fa848d742f9eb286c92afc60f2c3dda",
+            "commit": "92e6a0db9fa848d742f9eb286c92afc60f2c3dda"
+          },
+          {
+            "id": "libjpeg-turbo",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/libjpeg-turbo.ts",
+            "recipeSha256": "76d302804fcf3049e48e0bff6447ba926698b4ba028b3db3209d33a0a04a643f",
+            "repository": "https://github.com/libjpeg-turbo/libjpeg-turbo",
+            "recipeRef": "c85e6b905bf237038faa936dab160ebfc5da0344",
+            "commit": "c85e6b905bf237038faa936dab160ebfc5da0344"
+          },
+          {
+            "id": "libspng",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/libspng.ts",
+            "recipeSha256": "edbee47fa24adef03bb7d47f56e9224000f2eebf4ffc7de6c617f4d0033ab371",
+            "repository": "https://github.com/randy408/libspng",
+            "recipeRef": "fb768002d4288590083a476af628e51c3f1d47cd",
+            "commit": "fb768002d4288590083a476af628e51c3f1d47cd"
+          },
+          {
+            "id": "libuv",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/libuv.ts",
+            "recipeSha256": "41a30294437a2dcb4dc0fef635aa2625afea4ae87ae12a682f46f52fa84234c0",
+            "repository": "https://github.com/oven-sh/libuv",
+            "recipeRef": "8023581113b276e7c1aee3f82da57ca0893faab1",
+            "commit": "8023581113b276e7c1aee3f82da57ca0893faab1"
+          },
+          {
+            "id": "libwebp",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/libwebp.ts",
+            "recipeSha256": "2de96d4330dc32e2dcbc9cdfc7d290fd6c90aedf33dc3734213ce61bb446a1d4",
+            "repository": "https://github.com/webmproject/libwebp",
+            "recipeRef": "b7e29b9d75bd31422b00c2a446d49d7af06c328d",
+            "commit": "b7e29b9d75bd31422b00c2a446d49d7af06c328d"
+          },
+          {
+            "id": "lolhtml",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/lolhtml.ts",
+            "recipeSha256": "55a65f08c7a011ab197d4a267fae28e6999d8ee9f86a9288bae3b306de33a4a2",
+            "repository": "https://github.com/oven-sh/lol-html",
+            "recipeRef": "725ce499aa9b71e38b7a2d0a9fbb6d7294a4079e",
+            "commit": "725ce499aa9b71e38b7a2d0a9fbb6d7294a4079e"
+          },
+          {
+            "id": "lshpack",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/lshpack.ts",
+            "recipeSha256": "30168e49838fbd392981196ec5682267859d66682338e758c88fa0bffdb35de0",
+            "repository": "https://github.com/litespeedtech/ls-hpack",
+            "recipeRef": "cf0f70dd10b352194c97448eb5d00b4aa484f531",
+            "commit": "cf0f70dd10b352194c97448eb5d00b4aa484f531"
+          },
+          {
+            "id": "lsqpack",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/lsqpack.ts",
+            "recipeSha256": "58cbf200068f219629b473dfc0cc2c446263d42fc21a135d68527eda3c201866",
+            "repository": "https://github.com/litespeedtech/ls-qpack",
+            "recipeRef": "91567706c41c0d97ab8dc576873ecd472d7869fa",
+            "commit": "91567706c41c0d97ab8dc576873ecd472d7869fa"
+          },
+          {
+            "id": "lsquic",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/lsquic.ts",
+            "recipeSha256": "0bb682f933c54e4789a6f6a3213cbfecba9f0b890ce8a209ab12632993c5006b",
+            "repository": "https://github.com/litespeedtech/lsquic",
+            "recipeRef": "f812ceb9529e26717df78c6064a2ff648b949f3e",
+            "commit": "f812ceb9529e26717df78c6064a2ff648b949f3e"
+          },
+          {
+            "id": "mimalloc",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/mimalloc.ts",
+            "recipeSha256": "c922c73db7648f6278f8e379469d00855f086b0fe1884616a7f70d0a870403d4",
+            "repository": "https://github.com/oven-sh/mimalloc",
+            "recipeRef": "92ef6587c57b262f6e6abf513f7776a2f8d12aeb",
+            "commit": "92ef6587c57b262f6e6abf513f7776a2f8d12aeb"
+          },
+          {
+            "id": "nodejs-headers",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/nodejs-headers.ts",
+            "recipeSha256": "e123202b30dd339872225d6ce7da3ba3344f4d9548c1d1252770228b8fc63fa4",
+            "sourceKind": "prebuilt-headers-see-recipe"
+          },
+          {
+            "id": "picohttpparser",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/picohttpparser.ts",
+            "recipeSha256": "82dee1151e8190ff6b7df8aa552291394d02aebc16310fc190e655de7894b322",
+            "repository": "https://github.com/h2o/picohttpparser",
+            "recipeRef": "f4d94b48b31e0abae029ebeafcfd9ca0680ede58",
+            "commit": "f4d94b48b31e0abae029ebeafcfd9ca0680ede58"
+          },
+          {
+            "id": "rust-argon2",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/rust-argon2.ts",
+            "recipeSha256": "d06bdcb18737fd4c2ac4e0f4d276b5723f924dde527859d1df080315e8e4692a",
+            "repository": "https://github.com/sru-systems/rust-argon2",
+            "recipeRef": "ed81866f163f0c7026aa6fd8388adf37242eb32a",
+            "commit": "ed81866f163f0c7026aa6fd8388adf37242eb32a"
+          },
+          {
+            "id": "sqlite",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/sqlite.ts",
+            "recipeSha256": "891b70a4f59523069c872924f213e9e45977c2713acbe41df8a65656278c8e57",
+            "sourceKind": "in-tree"
+          },
+          {
+            "id": "tinycc",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/tinycc.ts",
+            "recipeSha256": "7d3f78461f57b09707f09e79864a18f2b2a385cac5cb76a2d09dccaa62ff474e",
+            "repository": "https://github.com/oven-sh/tinycc",
+            "recipeRef": "05f0fafaa3be31e31d7b4b5c17dc60f62c991171",
+            "commit": "05f0fafaa3be31e31d7b4b5c17dc60f62c991171"
+          },
+          {
+            "id": "webkit",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/webkit.ts",
+            "recipeSha256": "e801ac2b2c0b83767a10e4bf673addda60ff1c4e64d1246c0e442ce22b3c5059",
+            "sourceKind": "separate-fork-see-webkit"
+          },
+          {
+            "id": "zlib",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/zlib.ts",
+            "recipeSha256": "1d240589025ed3a9af56310d35702b1d165013d88ee9afc4815e67f834fb8e8f",
+            "repository": "https://github.com/zlib-ng/zlib-ng",
+            "recipeRef": "12731092979c6d07f42da27da673a9f6c7b13586",
+            "commit": "12731092979c6d07f42da27da673a9f6c7b13586"
+          },
+          {
+            "id": "zstd",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/zstd.ts",
+            "recipeSha256": "654a3f1618f5fc5f8a090b801d926d6b342d1c691c05a0ad6b01f69405977c2c",
+            "repository": "https://github.com/facebook/zstd",
+            "recipeRef": "f8745da6ff1ad1e7bab384bd1f9d742439278e99",
+            "commit": "f8745da6ff1ad1e7bab384bd1f9d742439278e99"
+          }
+        ]
+      },
+      "webkit": {
+        "repo": "https://github.com/oven-sh/WebKit",
+        "commit": "d6375c72affe0f70222cdcb45012b10f0bf3a9d5",
+        "archiveUrl": "https://codeload.github.com/oven-sh/WebKit/tar.gz/d6375c72affe0f70222cdcb45012b10f0bf3a9d5",
+        "archiveDigest": null,
+        "status": "not-retrieved",
+        "tree": "26b64acb953715409b4b484443baec30789eee75",
+        "autobuildTagRef": "https://api.github.com/repos/oven-sh/WebKit/git/ref/tags/autobuild-d6375c72affe0f70222cdcb45012b10f0bf3a9d5",
+        "lane": "bun-webkit-windows-amd64-lto",
+        "configuration": {
+          "port": "JSCOnly",
+          "staticJsc": true,
+          "buildType": "Release",
+          "arch": "amd64",
+          "cpuFloor": "nehalem",
+          "lto": "thin",
+          "asan": false,
+          "windowsCrossSdk": "xwin 0.9.0 + Microsoft SDK/CRT acquisition (not redistributability-reviewed)",
+          "linuxWebkitBase": null
+        },
+        "prebuilt": {
+          "fileName": "bun-webkit-windows-amd64-lto.tar.gz",
+          "url": "https://github.com/oven-sh/WebKit/releases/download/autobuild-d6375c72affe0f70222cdcb45012b10f0bf3a9d5/bun-webkit-windows-amd64-lto.tar.gz",
+          "size": 674134073,
+          "sha256": "0fec831e1a86009b0c6a2948d51293df8519921b3ccf397fbd218f51f8e6f148",
+          "digestEvidence": "https://api.github.com/repos/oven-sh/WebKit/releases/tags/autobuild-d6375c72affe0f70222cdcb45012b10f0bf3a9d5",
+          "localPath": "upstream/bun-webkit-windows-amd64-lto.tar.gz",
+          "status": "archive-digest-verified",
+          "isCorrespondingSource": false
+        },
+        "icu": {
+          "version": "78.3",
+          "archive": {
+            "fileName": "icu4c-78.3-sources.tgz",
+            "url": "https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz",
+            "size": 27977255,
+            "sha256": "3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0",
+            "digestEvidence": "https://api.github.com/repos/unicode-org/icu/releases/tags/release-78.3",
+            "localPath": "upstream/icu4c-78.3-sources.tgz",
+            "status": "archive-digest-verified"
+          }
+        }
+      },
+      "tinycc": {
+        "repo": "https://github.com/oven-sh/tinycc",
+        "commit": "05f0fafaa3be31e31d7b4b5c17dc60f62c991171",
+        "archiveUrl": "https://codeload.github.com/oven-sh/tinycc/tar.gz/05f0fafaa3be31e31d7b4b5c17dc60f62c991171",
+        "archiveDigest": "50750680312923a59fdd36ae41f7091d8e35e51909d0e0b25b0b33ea9534bc08",
+        "archiveSize": 1036641,
+        "status": "locally-verified-source-archive",
+        "commitEvidence": {
+          "url": "https://api.github.com/repos/oven-sh/tinycc/commits/05f0fafaa3be31e31d7b4b5c17dc60f62c991171",
+          "tree": "a04dd2cfd0f9d9ad96c3bd4e20db3f0bedbcb8e1",
+          "githubSignatureStatus": "valid"
+        },
+        "observedBinaryMarker": "tcc 05f0fafa",
+        "license": "LGPL-2.1 (upstream COPYING)",
+        "selectedByReleaseRecipe": true,
+        "patchRecipe": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/patches/tinycc/tcc.h.patch"
+      },
+      "evidence": [
+        {
+          "id": "bun-notice",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/LICENSE.md",
+          "sha256": "362fe32c954ec829240bd7429c53d705eef08c6bfa45ffc2d02005f857cba4dd",
+          "localPath": "licenses/Bun.txt"
+        },
+        {
+          "id": "bun-release-lane",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/.buildkite/ci.ts",
+          "sha256": "4d9ed02c4285ad9a1355bb476aad6b4b70bf7e63a7e43c3a8ee4f3e5cfb24d14"
+        },
+        {
+          "id": "bun-build-profiles",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/profiles.ts",
+          "sha256": "c52ea8d1265df866bb2bcac83e9878324eb22603f866fbf2c5ad3f7db8d8590a"
+        },
+        {
+          "id": "bun-build-config",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/config.ts",
+          "sha256": "8d2912cc8527ab39dd0ab649262c1dcee3ad44648e49657aeaec94e8488c7e71"
+        },
+        {
+          "id": "bun-webkit-recipe",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/webkit.ts",
+          "sha256": "e801ac2b2c0b83767a10e4bf673addda60ff1c4e64d1246c0e442ce22b3c5059"
+        },
+        {
+          "id": "bun-webkit-sync",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/sync-webkit-source.ts",
+          "sha256": "fa87ad684f06b3fc6f4b917bbd729b83eddf1aa9ab1d6b3359253e5141ce6b43"
+        },
+        {
+          "id": "bun-native-dependency-list",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/deps/index.ts",
+          "sha256": "3f9f9d3efb199ba81939df57a0a7f6a018f6f5e896c2a96c25abfc07e2006108"
+        },
+        {
+          "id": "bun-link-recipe",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/bun.ts",
+          "sha256": "dad682f0e2ab801fd5a32cd7a09f125e2b700491a6cf1b6dff55cd5777bf5bf3"
+        },
+        {
+          "id": "bun-js-lock",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/bun.lock",
+          "sha256": "d212e788d345c0b8db561d9884114d918ded0ade1e818eea3f9647b005c8be17"
+        },
+        {
+          "id": "bun-tools",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/tools.ts",
+          "sha256": "2b52468ea4f2d94a23125c6242f8b9368c93dc6beca9f9fc3e46c90b8e383c71"
+        },
+        {
+          "id": "bun-ci-image-pins",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/scripts/build/ci-images/spec.ts",
+          "sha256": "7e020dd8e7f523963892801451b2ca0da84ea3eceb7a8c87d4895f102c6d414a"
+        },
+        {
+          "id": "bun-cargo-lock",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/Cargo.lock",
+          "sha256": "e50fc1503af23002906856add618fb9b921a94573c9905d6b2d06a7851096860"
+        },
+        {
+          "id": "webkit-icu-pin",
+          "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/icu/source.json",
+          "sha256": "e36325676eca93b29751793fbdbc13846a24c775e1e137da5d35956e46158365"
+        },
+        {
+          "id": "webkit-release-lanes",
+          "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/.github/scripts/lanes.mjs",
+          "sha256": "d409ddacf9721602a63292b6b7f1292ba95a7e9a2e96dd0fa862c241ef0f4250"
+        },
+        {
+          "id": "webkit-ci",
+          "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/.github/workflows/ci.yml",
+          "sha256": "ebc5b9b213947e9346994bcf0e709f45e7b646347d6a09c5c2f199d86f19284c"
+        },
+        {
+          "id": "webkit-dockerfile",
+          "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/Dockerfile.windows",
+          "sha256": "208b210aff5ed4668fac7a2885db9b748888fdc268b859e9dbac7b97bef25f45"
+        },
+        {
+          "id": "webkit-jsc-license",
+          "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/Source/JavaScriptCore/COPYING.LIB",
+          "sha256": "5094ecb9c9dcd0eadc34f3c11511d9b5535063032bc150164ecd1a5d5a445547",
+          "localPath": "licenses/WebKit-JSC-COPYING.LIB"
+        },
+        {
+          "id": "tinycc-license",
+          "url": "https://raw.githubusercontent.com/oven-sh/tinycc/05f0fafaa3be31e31d7b4b5c17dc60f62c991171/COPYING",
+          "sha256": "512d2d21b6b3384ba64781abb0208a1b87740bc31e2df48e2b206ddb7e4d5779",
+          "localPath": "licenses/TinyCC-COPYING"
+        },
+        {
+          "id": "tinycc-bun-patch",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/38afee6c84fcf48c0edb2466aa4b27d287a59c30/patches/tinycc/tcc.h.patch",
+          "sha256": "5233fc1dd66f8738a8656b220d4bc3713a83594124dac6a12837ed5a9c277254"
+        }
+      ],
+      "missingRelinkInputs": [
+        "Bun CI Rust/C++ COFF and ThinLTO objects and dependency archives, final LLD response file/link manifest, SDK/CRT identifiers and permitted acquisition recipe (or a working source-based equivalent).",
+        "Patched WebKit/JSC corresponding source and per-lane generated/build inputs, complete dependency source closure for Bun and TinyCC (including generated configuration), and hashes of the assembled corresponding-source bundle.",
+        "Matching WebKit prebuilt lib/input inventory (not corresponding source), ICU source, and dependencies actually used by the release lane.",
+        "Per-component and polyfill notices, per-file WebKit licenses, and TinyCC §6 delivery materials separately from JSC LGPL 2.0 §6.",
+        "Final Domiro source revision, build command and embedded executable digest per distributed archive, plus clean modified-JSC/TinyCC relink, Domiro recompilation and delivery smoke evidence.",
+        "Distribution plan and terms approved by responsible licensing reviewer."
+      ]
+    },
+    "linux-x64": {
+      "bun": {
+        "version": "1.3.13",
+        "revisionOutput": "1.3.13+bf2e2cecf",
+        "repo": "https://github.com/oven-sh/bun",
+        "commit": "bf2e2cecf27e800962b1e7f03d66278f9d5d2e79",
+        "archiveUrl": "https://codeload.github.com/oven-sh/bun/tar.gz/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79",
+        "archiveDigest": "7131ac0079127ef303002c3933ffc76a627d57433c67806b74b5626160a396c7",
+        "archiveSize": 54009997,
+        "status": "locally-verified-source-archive",
+        "commitEvidence": {
+          "url": "https://api.github.com/repos/oven-sh/bun/commits/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79",
+          "tree": "2395d25560c234e9b80c804d6a5dfa65f48a0f46",
+          "githubSignatureStatus": "valid"
+        },
+        "releaseTagUrl": "https://api.github.com/repos/oven-sh/bun/git/ref/tags/bun-v1.3.13",
+        "build": {
+          "profiles": [
+            "ci-cpp-only",
+            "ci-zig-only",
+            "ci-link-only"
+          ],
+          "target": "x86_64-linux-gnu",
+          "baseline": false,
+          "asan": false,
+          "assertions": false,
+          "canary": false,
+          "lto": true,
+          "webkit": "prebuilt",
+          "driver": "scripts/build.ts",
+          "llvm": "21.1.8",
+          "configurationEvidence": "Linux x64 normal stable glibc CI release lane; C++ and final linking native, Zig object built in its separate lane."
+        },
+        "binary": {
+          "archive": {
+            "fileName": "bun-linux-x64.zip",
+            "url": "https://github.com/oven-sh/bun/releases/download/bun-v1.3.13/bun-linux-x64.zip",
+            "size": 39125828,
+            "sha256": "79c0771fa8b92c33aae41e15a0e0d307ea99d0e2f00317c71c6c53237a78e25a",
+            "digestEvidence": "https://api.github.com/repos/oven-sh/bun/releases/tags/bun-v1.3.13"
+          },
+          "member": "bun-linux-x64/bun",
+          "size": 101814712,
+          "sha256": "b29d78892abd5a9398e0700f0cb602f725089602ed1a5082d681c7257b2bf4d0"
+        },
+        "gitlinks": [],
+        "noticeListsLegacySubmoduleRecipe": true,
+        "nativeDependencyRecipes": [
+          {
+            "id": "boringssl",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/boringssl.ts",
+            "recipeSha256": "5424400529555ef0c2a9bc03d28b6d94cfe7e75310c59b5a56eee6b37a059714",
+            "repository": "https://github.com/oven-sh/boringssl",
+            "recipeRef": "0c5fce43b7ed5eb6001487ee48ac65766f5ddcd1",
+            "commit": "0c5fce43b7ed5eb6001487ee48ac65766f5ddcd1"
+          },
+          {
+            "id": "brotli",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/brotli.ts",
+            "recipeSha256": "86d1209bd87d1bbb939989f032529137253c32db14be5f949356d139d10dbb2b",
+            "repository": "https://github.com/google/brotli",
+            "recipeRef": "v1.1.0",
+            "commit": "ed738e842d2fbdf2d6459e39267a633c4a9b2f5d",
+            "refEvidence": "https://api.github.com/repos/google/brotli/git/ref/tags/v1.1.0"
+          },
+          {
+            "id": "cares",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/cares.ts",
+            "recipeSha256": "8000ff8064d2c7e12123137ddb3b069bf9be61e07b0c4b2b5f42e962f230fbd1",
+            "repository": "https://github.com/c-ares/c-ares",
+            "recipeRef": "3ac47ee46edd8ea40370222f91613fc16c434853",
+            "commit": "3ac47ee46edd8ea40370222f91613fc16c434853"
+          },
+          {
+            "id": "hdrhistogram",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/hdrhistogram.ts",
+            "recipeSha256": "503e5ee5a7146330d444146fb5efd5fb426e8d6153a27941a93d189173224bdd",
+            "repository": "https://github.com/HdrHistogram/HdrHistogram_c",
+            "recipeRef": "be60a9987ee48d0abf0d7b6a175bad8d6c1585d1",
+            "commit": "be60a9987ee48d0abf0d7b6a175bad8d6c1585d1"
+          },
+          {
+            "id": "highway",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/highway.ts",
+            "recipeSha256": "a7b19a06c8a729022941fb94c337634b9ccc51af976dc5721252e599eabff698",
+            "repository": "https://github.com/google/highway",
+            "recipeRef": "ac0d5d297b13ab1b89f48484fc7911082d76a93f",
+            "commit": "ac0d5d297b13ab1b89f48484fc7911082d76a93f"
+          },
+          {
+            "id": "libarchive",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/libarchive.ts",
+            "recipeSha256": "a04da6f1327c8b5255c3959d8ec8abccfdcaa3bfb5f4889a48679b42d691dd11",
+            "repository": "https://github.com/libarchive/libarchive",
+            "recipeRef": "ded82291ab41d5e355831b96b0e1ff49e24d8939",
+            "commit": "ded82291ab41d5e355831b96b0e1ff49e24d8939"
+          },
+          {
+            "id": "libdeflate",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/libdeflate.ts",
+            "recipeSha256": "54efbd9768be8f37c14742b94a0d7ebb99e4b83b30c0375d852a174143b9706a",
+            "repository": "https://github.com/ebiggers/libdeflate",
+            "recipeRef": "c8c56a20f8f621e6a966b716b31f1dedab6a41e3",
+            "commit": "c8c56a20f8f621e6a966b716b31f1dedab6a41e3"
+          },
+          {
+            "id": "libuv",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/libuv.ts",
+            "recipeSha256": "3bcc4bf948d886f4e6c9a7e652efd401dba0d4c427afa5bf34a8106ffaae5a2c",
+            "repository": "https://github.com/libuv/libuv",
+            "recipeRef": "f3ce527ea940d926c40878ba5de219640c362811",
+            "commit": "f3ce527ea940d926c40878ba5de219640c362811"
+          },
+          {
+            "id": "lolhtml",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/lolhtml.ts",
+            "recipeSha256": "63c8e1314d0fb31220c8ec63d33bbbb4559822a26d1653175ade67e4d38cf897",
+            "repository": "https://github.com/cloudflare/lol-html",
+            "recipeRef": "77127cd2b8545998756e8d64e36ee2313c4bb312",
+            "commit": "77127cd2b8545998756e8d64e36ee2313c4bb312"
+          },
+          {
+            "id": "lshpack",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/lshpack.ts",
+            "recipeSha256": "2aef6b3c5352d70a466c5b180a2071df218d4fa46a954302c464b85746bed35c",
+            "repository": "https://github.com/litespeedtech/ls-hpack",
+            "recipeRef": "8905c024b6d052f083a3d11d0a169b3c2735c8a1",
+            "commit": "8905c024b6d052f083a3d11d0a169b3c2735c8a1"
+          },
+          {
+            "id": "mimalloc",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/mimalloc.ts",
+            "recipeSha256": "fdb69fec6c8bf261cbccdbceafdd6548fe372f586a3346335d4ef3bcf9a114bc",
+            "repository": "https://github.com/oven-sh/mimalloc",
+            "recipeRef": "57029fb1f193e633462e76af745599e1dbfd4b58",
+            "commit": "57029fb1f193e633462e76af745599e1dbfd4b58"
+          },
+          {
+            "id": "nodejs-headers",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/nodejs-headers.ts",
+            "recipeSha256": "73ff54857b3cfc0dc6ea88be5142e8d7aa490d672fbff7898396f1fddb2d6c13",
+            "sourceKind": "prebuilt-headers-see-recipe"
+          },
+          {
+            "id": "picohttpparser",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/picohttpparser.ts",
+            "recipeSha256": "12c3d58955bcecf4084078ab63f35b68cca5b60e568c7241085cd8207a4eb5b6",
+            "repository": "https://github.com/h2o/picohttpparser",
+            "recipeRef": "066d2b1e9ab820703db0837a7255d92d30f0c9f5",
+            "commit": "066d2b1e9ab820703db0837a7255d92d30f0c9f5"
+          },
+          {
+            "id": "sqlite",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/sqlite.ts",
+            "recipeSha256": "7de1732761e46ecd92f7b4edc8d8e7dcd2960bba9ba54c2689d533ceae0ecee8",
+            "sourceKind": "in-tree"
+          },
+          {
+            "id": "tinycc",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/tinycc.ts",
+            "recipeSha256": "ef34ad6fa4efafa39178081f1861235eb1fb5e8eb71811829d9148841533ed78",
+            "repository": "https://github.com/oven-sh/tinycc",
+            "recipeRef": "12882eee073cfe5c7621bcfadf679e1372d4537b",
+            "commit": "12882eee073cfe5c7621bcfadf679e1372d4537b"
+          },
+          {
+            "id": "webkit",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/webkit.ts",
+            "recipeSha256": "ed0220a05c944d46c3c8a920d79046c4bab90a15b212dcbab6f62d4ae7f79089",
+            "sourceKind": "separate-fork-see-webkit"
+          },
+          {
+            "id": "zlib",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/zlib.ts",
+            "recipeSha256": "51ae7c099e3703747c980c30c008a527140357d0d06ae5a0d7c548581178b001",
+            "repository": "https://github.com/zlib-ng/zlib-ng",
+            "recipeRef": "12731092979c6d07f42da27da673a9f6c7b13586",
+            "commit": "12731092979c6d07f42da27da673a9f6c7b13586"
+          },
+          {
+            "id": "zstd",
+            "recipeUrl": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/zstd.ts",
+            "recipeSha256": "7577b03519323b953e5f99ad656f7e647f1114e59c7871132268020225c4dc11",
+            "repository": "https://github.com/facebook/zstd",
+            "recipeRef": "f8745da6ff1ad1e7bab384bd1f9d742439278e99",
+            "commit": "f8745da6ff1ad1e7bab384bd1f9d742439278e99"
+          }
+        ]
+      },
+      "variants": {
+        "baseline": {
+          "build": {
+            "baseline": true,
+            "additionalFlag": "--baseline=on"
+          },
+          "bunBinary": {
+            "archive": {
+              "fileName": "bun-linux-x64-baseline.zip",
+              "url": "https://github.com/oven-sh/bun/releases/download/bun-v1.3.13/bun-linux-x64-baseline.zip",
+              "size": 38801759,
+              "sha256": "9d8a24292a7068090205daac0a5a223f5f69736f5287e37bf88d3b4031edc750",
+              "digestEvidence": "https://api.github.com/repos/oven-sh/bun/releases/tags/bun-v1.3.13"
+            },
+            "member": "bun-linux-x64-baseline/bun",
+            "size": 100897208,
+            "sha256": "9bab98ce2341995f03ee11f8095bd4965b6216c12834523f0824aac26d579235"
+          },
+          "webkitLane": "bun-webkit-linux-amd64-baseline-lto",
+          "webkitConfiguration": {
+            "cpuFloor": "nehalem"
+          },
+          "webkitPrebuilt": {
+            "fileName": "bun-webkit-linux-amd64-baseline-lto.tar.gz",
+            "url": "https://github.com/oven-sh/WebKit/releases/download/autobuild-4d5e75ebd84a14edbc7ae264245dcd77fe597c10/bun-webkit-linux-amd64-baseline-lto.tar.gz",
+            "size": 521936033,
+            "sha256": "af3a5d6d5d71e7a4ea97807b06c64701ad9c0a770f6c40d6f0faa65494354470",
+            "digestEvidence": "https://api.github.com/repos/oven-sh/WebKit/releases/tags/autobuild-4d5e75ebd84a14edbc7ae264245dcd77fe597c10",
+            "localPath": "upstream/bun-webkit-linux-amd64-baseline-lto.tar.gz",
+            "status": "archive-digest-verified",
+            "isCorrespondingSource": false
+          },
+          "observedIn": "domiro-offline-acceptance:verified /usr/local/bin/bun; Dockerfile copies oven/bun:1.3.13-debian@sha256:e95356cb8e1de62ad69ab3bd3584ba947013d27650a226804d2fc0af4e17dac2",
+          "selectionEvidence": {
+            "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/dockerhub/debian/Dockerfile",
+            "sha256": "5443dccfc5fb980f04f3d886a31eb4e1decdb67d4c88509642e0b8ce8523f25e"
+          }
+        }
+      },
+      "webkit": {
+        "repo": "https://github.com/oven-sh/WebKit",
+        "commit": "4d5e75ebd84a14edbc7ae264245dcd77fe597c10",
+        "archiveUrl": "https://codeload.github.com/oven-sh/WebKit/tar.gz/4d5e75ebd84a14edbc7ae264245dcd77fe597c10",
+        "archiveDigest": null,
+        "status": "not-retrieved",
+        "tree": "b4a54492e4428fa5ec26cccb157657f75283b810",
+        "autobuildTagRef": "https://api.github.com/repos/oven-sh/WebKit/git/ref/tags/autobuild-4d5e75ebd84a14edbc7ae264245dcd77fe597c10",
+        "lane": "bun-webkit-linux-amd64-lto",
+        "configuration": {
+          "port": "JSCOnly",
+          "staticJsc": true,
+          "buildType": "Release",
+          "arch": "amd64",
+          "cpuFloor": "haswell",
+          "lto": "full",
+          "asan": false,
+          "windowsCrossSdk": null,
+          "linuxWebkitBase": "ubuntu:20.04 (Dockerfile tag; historical base digest not recovered)"
+        },
+        "prebuilt": {
+          "fileName": "bun-webkit-linux-amd64-lto.tar.gz",
+          "url": "https://github.com/oven-sh/WebKit/releases/download/autobuild-4d5e75ebd84a14edbc7ae264245dcd77fe597c10/bun-webkit-linux-amd64-lto.tar.gz",
+          "size": 523028098,
+          "sha256": "dee609f45f694921b042f808a6625990646499e6ca526b12428984f05d20529e",
+          "digestEvidence": "https://api.github.com/repos/oven-sh/WebKit/releases/tags/autobuild-4d5e75ebd84a14edbc7ae264245dcd77fe597c10",
+          "localPath": "upstream/bun-webkit-linux-amd64-lto.tar.gz",
+          "status": "archive-digest-verified",
+          "isCorrespondingSource": false
+        },
+        "icu": {
+          "version": "75.1",
+          "archive": {
+            "fileName": "icu4c-75_1-src.tgz",
+            "url": "https://github.com/unicode-org/icu/releases/download/release-75-1/icu4c-75_1-src.tgz",
+            "size": 26568378,
+            "sha512": "70ea842f0d5f1f6c6b65696ac71d96848c4873f4d794bebc40fd87af2ad4ef064c61a786bf7bc430ce4713ec6deabb8cc1a8cc0212eab148cee2d498a3683e45",
+            "digestEvidence": "https://github.com/unicode-org/icu/releases/download/release-75-1/SHASUM512.txt",
+            "localPath": "upstream/icu4c-75_1-src.tgz",
+            "status": "archive-digest-verified"
+          }
+        }
+      },
+      "tinycc": {
+        "repo": "https://github.com/oven-sh/tinycc",
+        "commit": "12882eee073cfe5c7621bcfadf679e1372d4537b",
+        "archiveUrl": "https://codeload.github.com/oven-sh/tinycc/tar.gz/12882eee073cfe5c7621bcfadf679e1372d4537b",
+        "archiveDigest": "6b50485fcbbfa90a99c56e8e2b6a92014dcd34377d5edb23e1938dc9ec96f0aa",
+        "archiveSize": 998268,
+        "status": "locally-verified-source-archive",
+        "commitEvidence": {
+          "url": "https://api.github.com/repos/oven-sh/tinycc/commits/12882eee073cfe5c7621bcfadf679e1372d4537b",
+          "tree": "648f0688e85f1a1db68aca90f7e3dc6bb204c6b9",
+          "githubSignatureStatus": "unsigned"
+        },
+        "observedBinaryMarker": "tcc 12882eee",
+        "license": "LGPL-2.1 (upstream COPYING)",
+        "selectedByReleaseRecipe": true,
+        "patchRecipe": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/patches/tinycc/tcc.h.patch"
+      },
+      "evidence": [
+        {
+          "id": "bun-notice",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/LICENSE.md",
+          "sha256": "b0e163c004bffb092b08f657a1f6e65b6af64cf62765230717a0ed48a3e562de",
+          "localPath": "licenses/Bun.txt"
+        },
+        {
+          "id": "bun-release-lane",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/.buildkite/ci.mjs",
+          "sha256": "bee70f7aefe27a477d37e8459b28111d947ff9363ededf1b025a58cd14e7a52b"
+        },
+        {
+          "id": "bun-build-profiles",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/profiles.ts",
+          "sha256": "e9964360274c6b4aea5534add1ac04b1da617aac423fe2d41074be18ad02f126"
+        },
+        {
+          "id": "bun-build-config",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/config.ts",
+          "sha256": "0552881c5ccd4032f2cfabb8b69cbf0da0ce4cd12c450035813ee107803cd517"
+        },
+        {
+          "id": "bun-webkit-recipe",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/webkit.ts",
+          "sha256": "ed0220a05c944d46c3c8a920d79046c4bab90a15b212dcbab6f62d4ae7f79089"
+        },
+        {
+          "id": "bun-webkit-sync",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/sync-webkit-source.ts",
+          "sha256": "a1cc892d75cb8872908d05c5955f12e7615e8b0b0f7a901d44c823e17391d622"
+        },
+        {
+          "id": "bun-native-dependency-list",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/deps/index.ts",
+          "sha256": "9e0f6b93d805f289144bc7795a734912a7ddd691ab38b6b788699a4b396c8e4f"
+        },
+        {
+          "id": "bun-link-recipe",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/bun.ts",
+          "sha256": "5a8cb1e2f8428ea1ba24818b4b5ba7527b95a3e222fee8a359d58d1f97f5f0a0"
+        },
+        {
+          "id": "bun-js-lock",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/bun.lock",
+          "sha256": "c2b2b9f35811aa0a7ad59d8a0b60f6c847348a72afb70ba425beea988a2e4446"
+        },
+        {
+          "id": "bun-tools",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/scripts/build/tools.ts",
+          "sha256": "04f78a58550655a92e56a1156ad6b731038abd039a4b8aba462d1127ffe2828a"
+        },
+        {
+          "id": "bun-buildkite-image",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/.buildkite/Dockerfile",
+          "sha256": "9e6fbe44983ee0da4b8c70a533761c99cb25e69fe9583659cd81befab73da7a0"
+        },
+        {
+          "id": "webkit-release-lanes",
+          "url": "https://raw.githubusercontent.com/oven-sh/WebKit/4d5e75ebd84a14edbc7ae264245dcd77fe597c10/.github/workflows/build-reusable.yml",
+          "sha256": "2606565ed3b7b95f5c94cdb18abd900f8c887d969a9d82c65288de503b2a5e3f"
+        },
+        {
+          "id": "webkit-ci",
+          "url": "https://raw.githubusercontent.com/oven-sh/WebKit/4d5e75ebd84a14edbc7ae264245dcd77fe597c10/.github/workflows/build.yml",
+          "sha256": "c44b4f94ae44030ede5d606327cd3b4841c09b8cbe3ad85567ee444952be2c6e"
+        },
+        {
+          "id": "icu-checksum-list",
+          "url": "https://github.com/unicode-org/icu/releases/download/release-75-1/SHASUM512.txt",
+          "sha256": "86163527dd45166a1e4d681c60b0b2c7a1a0175efcc52202e6bd58f0c97689b6"
+        },
+        {
+          "id": "webkit-dockerfile",
+          "url": "https://raw.githubusercontent.com/oven-sh/WebKit/4d5e75ebd84a14edbc7ae264245dcd77fe597c10/Dockerfile",
+          "sha256": "18997ec2e03e6ac77ab51288da3084c32c450552c9cfbbf3223a123c5ae07ffa"
+        },
+        {
+          "id": "webkit-jsc-license",
+          "url": "https://raw.githubusercontent.com/oven-sh/WebKit/4d5e75ebd84a14edbc7ae264245dcd77fe597c10/Source/JavaScriptCore/COPYING.LIB",
+          "sha256": "5094ecb9c9dcd0eadc34f3c11511d9b5535063032bc150164ecd1a5d5a445547",
+          "localPath": "licenses/WebKit-JSC-COPYING.LIB"
+        },
+        {
+          "id": "tinycc-license",
+          "url": "https://raw.githubusercontent.com/oven-sh/tinycc/12882eee073cfe5c7621bcfadf679e1372d4537b/COPYING",
+          "sha256": "512d2d21b6b3384ba64781abb0208a1b87740bc31e2df48e2b206ddb7e4d5779",
+          "localPath": "licenses/TinyCC-COPYING"
+        },
+        {
+          "id": "tinycc-bun-patch",
+          "url": "https://raw.githubusercontent.com/oven-sh/bun/bf2e2cecf27e800962b1e7f03d66278f9d5d2e79/patches/tinycc/tcc.h.patch",
+          "sha256": "5233fc1dd66f8738a8656b220d4bc3713a83594124dac6a12837ed5a9c277254"
+        }
+      ],
+      "missingRelinkInputs": [
+        "Bun CI libbun-profile.a, bun-zig.o, deps/<name>/lib<name>.a and final Ninja/link command, plus exact release build image/toolchain/sysroot identifiers (or a working source-based equivalent).",
+        "Patched WebKit/JSC corresponding source and per-lane generated/build inputs, complete dependency source closure for Bun and TinyCC (including generated configuration), and hashes of the assembled corresponding-source bundle.",
+        "Matching WebKit prebuilt lib/input inventory (not corresponding source), ICU source, and dependencies actually used by the release lane.",
+        "Per-component and polyfill notices, per-file WebKit licenses, and TinyCC §6 delivery materials separately from JSC LGPL 2.0 §6.",
+        "Final Domiro source revision, build command and embedded executable digest per distributed archive, plus clean modified-JSC/TinyCC relink, Domiro recompilation and delivery smoke evidence.",
+        "Distribution plan and terms approved by responsible licensing reviewer."
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format": "domiro.behavior.input/1",
+  "releaseId": "controlled-movement-release",
+  "scene": {"models": [{"id": "pet", "position": [0, 0, 0]}]},
+  "behaviors": [{
+    "model": "pet",
+    "label": "move.js",
+    "source": "self => (scene, dt) => { const [[x, y, z]] = scene.readPositions([self]); scene.writePositions([[self, x + 4 * dt, y, z]]); }",
+    "refs": []
+  }],
+  "fixedStep": {"dt": 0.25, "steps": 2}
+}

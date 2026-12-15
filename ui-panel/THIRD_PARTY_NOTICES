@@ -1,0 +1,10 @@
+Original panel code: MIT, see ../LICENSE.
+The CMake targets reuse the existing nlohmann/json header. Include its MIT
+notice (../runtime-host/vendor/nlohmann-json.LICENSE) when distributing the
+panel or a product that statically includes it.
+
+For the statically linked Taffy adapter, see ../ui-layout/THIRD_PARTY_NOTICES.
+The Linux executable dynamically links GTK 3 (LGPL-2.1-or-later) and the host's
+GTK stack. If redistributing those platform libraries, retain their respective
+licenses/notices and comply with their distribution terms. No GTK source or
+binaries are vendored. Windows uses system Win32/common controls and IME APIs.

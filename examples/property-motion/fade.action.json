@@ -1,0 +1,5 @@
+{
+  "format": "domiro.action/1",
+  "id": "fade",
+  "plan": {"lane": "foreground", "channels": [], "root": {"op": "emit", "marker": "play"}}
+}

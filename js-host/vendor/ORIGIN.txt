@@ -1,0 +1,11 @@
+QuickJS-ng v0.18.0 (upstream QuickJS fork, not Bellard QuickJS bytecode-compatible)
+Release: https://github.com/quickjs-ng/quickjs/releases/tag/v0.18.0
+Commit: d7215b0ad3fc2c562e8317fd9bca058fd4863804
+Source archive: https://codeload.github.com/quickjs-ng/quickjs/tar.gz/d7215b0ad3fc2c562e8317fd9bca058fd4863804
+Archive SHA-256: a49defe70cbcae9226d9fac025af116e87ebae2440dcff1ca3c80b79e1cdef0b
+
+quickjs-ng/ contains unmodified core sources and headers from that archive.
+Generated builtin and Unicode headers are upstream source inputs. No binaries,
+CLI/compiler sources, quickjs-libc, or tests from upstream are vendored.
+See quickjs-ng/LICENSE and the copyright notices in each upstream source.
+Keep these notices with distributions that include the runtime.

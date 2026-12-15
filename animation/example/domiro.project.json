@@ -1,0 +1,4 @@
+{
+  "format": "domiro.project/1",
+  "application": {"id": "domiro.curl-sample", "entryScene": "tail.scene.json"}
+}

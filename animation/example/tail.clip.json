@@ -1,0 +1,9 @@
+{
+  "format": "domiro.clip/1",
+  "rig": "tail",
+  "duration": 2,
+  "tracks": [
+    {"joint": "mid", "rotation": [{"time": 0, "value": [0, 0, 0, 1]}, {"time": 2, "value": [0, 0, 1, 0]}]}
+  ],
+  "morphWeights": {"curl": [{"time": 0, "value": 0}, {"time": 2, "value": 1}]}
+}

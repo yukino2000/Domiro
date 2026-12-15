@@ -1,0 +1,15 @@
+{
+  "format": "domiro.project/1",
+  "application": {"id": "domiro.example.authored-sky", "entryScene": "sky.scene.json"},
+  "display": {"surfaces": [{"id": "main", "viewport": "desktop", "layer": "regular", "extent": {"mode": "fixed", "unit": "dip", "width": 192, "height": 96}}]},
+  "cameras": [{"id": "view", "projection": "perspective", "eye": [0, 0, 5], "target": [0, 0, 0], "up": [0, 1, 0], "fovYDegrees": 60}],
+  "viewports": [{"id": "desktop", "camera": "view"}],
+  "actions": {"sources": ["change.action.json"]},
+  "mcp": {"tools": [{"name": "change", "action": "change", "description": "Animate the sky without changing the foreground.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}}]},
+  "presentation": {"bindings": [{"action": "change", "marker": "play", "op": "property.play", "clip": "change"}]},
+  "shaderGlobals": {"radiance_gain": {"type": "float", "value": 0.35}},
+  "profiles": {"temporal": {"rendering": {"temporalAA": true, "msaa": 4}}},
+  "propertyClips": [{"id": "change", "duration": 2, "tracks": [{"target": {"sky": "environment", "property": "uniforms.level"}, "keys": [
+    {"time": 0, "value": 0.04}, {"time": 2, "value": 0.8}
+  ]}]}]
+}

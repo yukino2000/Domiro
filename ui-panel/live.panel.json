@@ -1,0 +1,20 @@
+{
+  "id": "feed", "title": "Domiro Live Feed",
+  "theme": {
+    "version": 1, "gap": 8,
+    "defaults": {"text": {"height": 28}, "textInput": {"height": 32}, "button": {"height": 32}},
+    "styles": {"accent": {"color": "#245994", "fontSize": 19}, "log": {"color": "#364662", "fontSize": 15}}
+  },
+  "root": {
+    "id": "editor", "type": "panel", "style": {"fontSize": 16},
+    "children": [
+      {"id": "status", "type": "text", "label": "Feed connected", "styleName": "accent", "style": {"fontSize": 18}},
+      {"id": "feed", "type": "scrollList", "style": {"grow": 1, "basis": 0}, "scroll": {"followEnd": true},
+        "templates": {"line": {"id": "line", "type": "text", "label": "Record", "styleName": "log", "style": {"height": 24}}}},
+      {"id": "controls", "type": "row", "style": {"height": 36}, "children": [
+        {"id": "note", "type": "textInput", "label": "Write or compose while the feed updates", "style": {"grow": 1, "basis": 0}},
+        {"id": "accept", "type": "button", "label": "Accept", "style": {"width": 84, "shrink": 0}}
+      ]}
+    ]
+  }
+}

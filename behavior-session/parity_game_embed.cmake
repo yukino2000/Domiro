@@ -1,0 +1,6 @@
+file(READ "${SOURCE}" source)
+foreach(lang IN ITEMS C CPP)
+    file(SHA256 "${MODULE_${lang}}" ${lang}_sha)
+    get_filename_component(${lang}_name "${MODULE_${lang}}" NAME)
+endforeach()
+file(WRITE "${OUTPUT}" "#pragma once\nnamespace parity_fixture {\ninline constexpr char source[] = R\"fixture(${source})fixture\";\ninline constexpr char c_name[] = \"${C_name}\", c_sha[] = \"${C_sha}\";\ninline constexpr char cpp_name[] = \"${CPP_name}\", cpp_sha[] = \"${CPP_sha}\";\n}\n")

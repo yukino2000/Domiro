@@ -1,0 +1,25 @@
+{
+  "format": "domiro.scene/1",
+  "instances": [{"id": "occluder", "model": "blocker.model.json"}],
+  "particles": [
+    {"id": "left", "shader": "rising.gdshader", "amount": 2, "lifetime": 1, "position": [-0.7, -0.75, 0], "size": 0.24, "seed": 42},
+    {"id": "right", "shader": "rising.shader", "amount": 1, "lifetime": 1, "position": [0.7, -0.75, 0], "size": 0.24, "oneShot": true, "uniforms": {"tint": [0, 0, 1]}},
+    {"id": "sphere", "shader": "contact.gdshader", "amount": 1, "lifetime": 1, "position": [-1.08, 0.67, 0], "size": 0.08, "oneShot": true, "collisionRadius": 0.04,
+      "colliders": [{"shape": "sphere", "position": [-1.30, 0.67, 0], "radius": 0.12, "scale": [1, 1, 3]}]},
+    {"id": "boxInside", "shader": "contact.gdshader", "amount": 1, "lifetime": 1, "position": [-0.50, 0.67, 0], "size": 0.08, "oneShot": true, "collisionRadius": 0.04,
+      "colliders": [{"shape": "box", "position": [-0.53, 0.51, 0], "rotation": [0, 0, 0.70710678, 0.70710678], "halfExtents": [0.1, 0.13, 0.11], "scale": [2, 1, 2]}],
+      "uniforms": {"expected_normal": [0, 1, 0], "expected_depth": 0.08}},
+    {"id": "boxOutside", "shader": "contact.gdshader", "amount": 1, "lifetime": 1, "position": [0.05, 0.67, 0], "size": 0.08, "oneShot": true, "collisionRadius": 0.02,
+      "colliders": [{"shape": "box", "position": [0.02, 0.44, 0], "rotation": [0, 0, 0.70710678, 0.70710678], "halfExtents": [0.1, 0.13, 0.11], "scale": [2, 1, 2]}],
+      "uniforms": {"expected_normal": [0, 1, 0], "expected_depth": 0.01, "basis_scale": [0.5, 2, 3.5]}},
+    {"id": "moving", "shader": "contact.gdshader", "amount": 1, "lifetime": 1, "position": [0.95, 0.67, 0], "size": 0.08, "oneShot": true, "collisionRadius": 0.025,
+      "colliders": [{"shape": "sphere", "position": [1.20, 0.67, 0], "radius": 0.10}],
+      "uniforms": {"expected_normal": [-1, 0, 0], "expected_depth": 0, "moving": true}},
+    {"id": "overlap", "shader": "contact.gdshader", "amount": 1, "lifetime": 1, "position": [-0.90, 0.34, 0], "size": 0.08, "oneShot": true, "collisionRadius": 0,
+      "colliders": [{"shape": "sphere", "position": [-1.00, 0.34, 0], "radius": 0.14}, {"shape": "sphere", "position": [-0.90, 0.24, 0], "radius": 0.14}],
+      "uniforms": {"expected_normal": [0.70710678, 0.70710678, 0], "expected_depth": 0.05656854}},
+    {"id": "grazing", "shader": "contact.gdshader", "amount": 1, "lifetime": 1, "position": [-0.40, 0.34, 0], "size": 0.08, "oneShot": true, "collisionRadius": 0.0095,
+      "colliders": [{"shape": "sphere", "position": [-0.20, 0.34, 0], "radius": 0.19}],
+      "uniforms": {"expected_normal": [-1, 0, 0], "expected_depth": -0.0005}}
+  ]
+}

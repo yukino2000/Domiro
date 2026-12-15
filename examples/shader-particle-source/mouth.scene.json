@@ -1,0 +1,13 @@
+{
+  "format":"domiro.scene/1",
+  "instances":[
+    {"id":"mouth","model":"mouth.model.json","transform":{"translation":[-0.9,0,0]}},
+    {"id":"rest","model":"mouth.model.json","transform":{"translation":[0.9,0,0]}}
+  ],
+  "particles":[
+    {"id":"zero","shader":"inherit.gdshader","amount":4,"lifetime":1,"size":0.065,"position":[0,0.64,0],"scale":[0.9,1,1],"source":{"instance":"mouth","mesh":"mouth.mesh.json","joint":"jaw"},"uniforms":{"inheritance":0}},
+    {"id":"half","shader":"inherit.shader","amount":4,"lifetime":1,"size":0.065,"position":[0,0.30,0],"scale":[0.9,1,1],"source":{"instance":"mouth","mesh":"mouth.mesh.json","joint":"jaw"},"uniforms":{"inheritance":0.5}},
+    {"id":"full","shader":"inherit.gdshader","amount":4,"lifetime":1,"size":0.065,"position":[0,-0.04,0],"scale":[0.9,1,1],"source":{"instance":"mouth","mesh":"mouth.mesh.json","joint":"jaw"},"uniforms":{"inheritance":1}},
+    {"id":"disjoint","shader":"inherit.shader","amount":4,"lifetime":1,"size":0.065,"position":[0,0.30,0],"scale":[0.9,1,1],"source":{"instance":"rest","mesh":"mouth.mesh.json","joint":"jaw"},"uniforms":{"inheritance":1,"stationary":true}}
+  ]
+}

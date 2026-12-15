@@ -1,0 +1,7 @@
+dist
+/ui-panel/build
+/packaging/.sdk-check
+**/target
+.git
+.yuimi
+**/node_modules

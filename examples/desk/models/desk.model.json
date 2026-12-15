@@ -1,0 +1,6 @@
+{
+  "format": "domiro.model/1",
+  "meshes": [
+    "meshes/desk.mesh.json"
+  ]
+}

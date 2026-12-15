@@ -1,0 +1,20 @@
+{
+  "format": "domiro.project/1",
+  "application": {"id": "domiro.example.discrete-uniform", "entryScene": "swatches.scene.json"},
+  "display": {"surfaces": [{"id":"main", "viewport":"desktop", "layer":"regular", "extent":{"mode":"fixed","unit":"dip","width":192,"height":96}}]},
+  "cameras": [{"id":"view", "projection":"orthographic", "eye":[0,0,5], "target":[0,0,0], "up":[0,1,0], "orthoHeight":2}],
+  "viewports": [{"id":"desktop", "camera":"view"}],
+  "actions": {"sources": ["change.action.json"]},
+  "mcp": {"tools": [{"name":"change", "action":"change", "description":"Step exact typed parameters on three swatches.", "inputSchema":{"type":"object","additionalProperties":false}}]},
+  "presentation": {"bindings": [{"action":"change", "marker":"play", "op":"property.play", "clip":"change"}]},
+  "shaderGlobals": {"show_blue":{"type":"bool","value":true}, "blue_code":{"type":"int","value":16777216}},
+  "materialUniformOverrides": [{"instance":"fixed", "material":"swatch.material.json", "uniforms":{"show_green":false,"green_code":16777217}}],
+  "propertyClips": [{"id":"change", "duration":2, "tracks":[
+    {"target":{"material":"swatch.material.json","property":"uniforms.show_red"},"keys":[{"time":0,"value":true},{"time":1.5,"value":false}]},
+    {"target":{"material":"swatch.material.json","property":"uniforms.red_code"},"interpolation":"step","keys":[{"time":0,"value":16777216},{"time":0.75,"value":16777217}]},
+    {"target":{"material":"swatch.material.json","instance":"animated","property":"uniforms.show_green"},"keys":[{"time":0,"value":true},{"time":1.5,"value":false}]},
+    {"target":{"material":"swatch.material.json","instance":"animated","property":"uniforms.green_code"},"keys":[{"time":0,"value":16777216},{"time":0.75,"value":16777217}]},
+    {"target":{"shaderGlobal":"show_blue","property":"value"},"keys":[{"time":0,"value":true},{"time":1.5,"value":false},{"time":1.75,"value":true}]},
+    {"target":{"shaderGlobal":"blue_code","property":"value"},"keys":[{"time":0,"value":16777216},{"time":0.75,"value":16777217},{"time":1.75,"value":-2147483648}]}
+  ]}]
+}

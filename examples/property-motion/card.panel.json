@@ -1,0 +1,14 @@
+{
+  "id": "card",
+  "title": "Property motion",
+  "root": {"id": "body", "type": "column", "style": {"padding": 14, "gap": 8}, "children": [
+    {"id": "heading", "type": "text", "label": "One card, two paths", "style": {"height": 30, "fontSize": 20}},
+    {"id": "draft", "type": "textInput", "label": "Type a draft between clips", "style": {"height": 32}},
+    {"id": "controls", "type": "row", "style": {"height": 34, "gap": 6}, "children": [
+      {"id": "arc", "type": "button", "label": "Arc", "style": {"height": 30, "grow": 1}},
+      {"id": "zigzag", "type": "button", "label": "Zigzag", "style": {"height": 30, "grow": 1}},
+      {"id": "fade", "type": "button", "label": "Fade", "style": {"height": 30, "grow": 1}},
+      {"id": "reset", "type": "button", "label": "Reset", "style": {"height": 30, "grow": 1}}
+    ]}
+  ]}
+}

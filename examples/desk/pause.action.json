@@ -1,0 +1,6 @@
+{
+  "format": "domiro.action/1",
+  "id": "pause",
+  "op": "wait",
+  "durationMs": 1200
+}

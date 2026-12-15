@@ -1,0 +1,41 @@
+{
+  "id": "control",
+  "title": "Canvas Item Controls",
+  "root": {
+    "id": "root",
+    "type": "panel",
+    "style": {
+      "padding": 8,
+      "backgroundColor": "#202020"
+    },
+    "children": [
+      {
+        "id": "surface",
+        "type": "row",
+        "style": {
+          "height": 60,
+          "backgroundColor": "#ffffff"
+        },
+        "children": [
+          {
+            "id": "draft",
+            "type": "textInput",
+            "label": "Edit me",
+            "style": {
+              "width": 75,
+              "height": 28
+            }
+          }
+        ]
+      },
+      {
+        "id": "controlPatch",
+        "type": "row",
+        "style": {
+          "height": 40,
+          "backgroundColor": "#264567"
+        }
+      }
+    ]
+  }
+}

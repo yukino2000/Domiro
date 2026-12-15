@@ -1,0 +1,138 @@
+Native panel authoring and updates
+
+panel.schema.json describes the JSON structure. The native parser also enforces
+scope-local unique IDs, resolved styles, depth and byte limits.
+Theme precedence (low to high): adapter default, theme.gap for containers,
+theme.defaults[type], theme.styles[styleName], explicit node style. Font and
+foreground inherit only when not specified by one of these node layers.
+Layout uses Taffy; native controls own text rendering and input. Win32 push
+button foreground remains system-controlled.
+
+This schema is for native panels, not HTML Web Surfaces. `webSurfaces` is a
+separate Windows x64 desktop project feature. Its CEF host shares CPU frames
+that Player uploads as scene textures; page DOM and `window.domiro.postMessage`
+are not part of this schema. For the asynchronous page-to-Run event contract
+see `docs/events.md`. Native panel intents remain local and follow the separate
+authorization rules below.
+
+`scrollList` clips ordinary `children` and may contain nested scroll lists.
+`scroll.enabled` defaults true, independently of `scroll.bar` (`auto`,
+`always`, or `hidden`). Hiding the bar does not disable scrolling. Axis
+defaults `vertical`; `horizontal` lays out a row, while `both` lays out a
+column and permits overflow in both axes. `scroll.followEnd` defaults false;
+when enabled it follows the primary axis only if already at the end.
+Name an optional ordinary subtree under `templates` (up to 32 per viewport).
+IDs are local to each template; templates cannot declare further templates.
+Keyed runtime insertion appends the declared subtree; inserting an existing key
+and the same template is idempotent. Removing it destroys its controls and
+invalidates mounted identities. Runtime patches address named descendant
+text fields independently; they cannot install a new template or handler.
+
+`text` with `selectable: true` uses native wrap, selection and copy,
+independently of whether it sits in a scroll viewport. If its height is
+omitted, it takes the measured natural height. Markup is literal. It accepts
+TAB, LF, CR and CRLF; other C0 controls, C1, DEL and malformed UTF-8 are
+rejected. Limits: 64 KiB UTF-8 per selectable node, 1 MiB across mounted
+selectable nodes, 1,024 mounted nodes per panel, 256 KiB authoring source.
+
+Native controls emit local, metadata-only intents: `entry.change` for an
+actual committed edit, `entry.submit` for Enter, and `button.press` for
+native button activation. Active IME composition takes precedence over Enter.
+Win32 `textInput` with `multiline: true` inserts a line break on Shift+Enter;
+single-line Shift+Enter submits with reverse direction (for local search).
+Both adapters expose committed entry text only through explicit node reads.
+An authorized script can write or clear an entry explicitly; writes never
+emit another intent. Native submit and press never clear the draft.
+`can_write_node_text` checks the same target, composition, text and capacity
+rules as a single write without changing the control. It does not reserve
+aggregate selectable-text capacity for subsequent writes.
+
+`AppendNodeText` adds a UTF-8 suffix to an existing selectable node;
+it never creates a child. Rejected text batches do not modify the model.
+Native operations find a literal match within one mounted subtree, select it,
+and scroll its ancestors independently. No input node is implicitly wired to
+search. Like Godot's RichTextLabel `add_text`, appending is plain text and
+does not parse or produce formatting directives.
+
+The C++ contract is in panel.hpp and popup.hpp. Build with `cmake -S ui-panel
+-B ui-panel/build -DCMAKE_BUILD_TYPE=Release` and `cmake --build ui-panel/build
+--config Release`, then run `domiro-live-panel ui-panel/live.panel.json` from
+the build output. The sample produces a local feed every 180 ms and never
+publishes a Run event or includes draft text in diagnostics. Native hosts must
+bind the exact authorized popup and marshal mutation batches to the UI thread;
+there is no automatic JavaScript or IPC bridge.
+
+Independent popups use the standard frame by default. On Windows,
+`mount_popup(..., width, height, true)` removes non-client decorations without
+changing the requested client size. The perimeter retains Windows resize
+hits; blank space and display-only labels in the first 48 DIP drag the popup.
+Interactive controls remain client input targets. Alt+F4 hides the existing
+popup, retaining its controls and draft. GTK rejects this option; anchored
+panels do not take it.
+
+`Popup::apply_transform(PanelTransform)` consumes one sampled property pose
+on Win32 and never starts a private animation clock. Relative position is
+measured in DIP from the rest top-left. Travel position is normalized in
+the available workspace after subtracting the transformed axis-aligned
+bounds, per axis. Scale is positive and independent on each axis; clockwise
+degrees and scale pivot about the panel center. A pose does not show or hide
+the panel. Upright unit-scale values put the original native HWND at the
+resolved position; the final sample does not reset to rest automatically.
+
+On Windows each nonroot node can declare `transform` with `position` (two
+relative DIP coordinates), `scale` (two positive factors), and `rotation`
+(clockwise degrees). Default values are `[0,0]`, `[1,1]`, and `0`. Node
+transforms run after layout, pivot at the node's box center, and propagate
+to descendants without changing sibling layout. Node travel is unsupported.
+`Popup::apply_node_transform(id, pose, animating)` samples an existing node;
+coordinates are within ±16384 DIP, scale is in (0,8], and rotation is
+within ±360000°. Affine captures larger than 4096 pixels on either axis
+are rejected.
+
+`transformMode` is `"live"` by default. Translated controls are repositioned
+as normal HWNDs. For scale and rotation, the input plane inverse-maps mouse
+coordinates into the same native control and re-renders current content.
+`"snapshot"` applies only while that node is animating: the adapter captures
+the subtree including descendants' current transforms, freezes its appearance
+and fences its input, while leaving unaffected siblings live. When sampling
+ends, the retained pose becomes interactive again; draft and selected range
+stay on the native editor, and prior focus is restored if not moved elsewhere.
+An ancestor snapshot owns the complete subtree. These node options require
+Windows; transforms on the root use the panel-level declaration instead.
+
+Runtime SetPresence accepts visible, hidden, collapsed and unmounted for
+declared leaf buttons only. Hidden keeps its layout space but
+cannot receive focus or activation. Collapsed releases its slot and gaps
+without discarding the button. Unmounted destroys the native button and
+disconnects its callbacks; returning to a mounted state creates a fresh
+button in the same authored position. Input widgets are not
+presence targets. A batch validates before touching widgets and the last
+SetPresence for a target in that batch determines its resulting state.
+
+For viewport-local presentation use anchor.hpp. Mount the panel once against
+a regular input-enabled parent; call place() on the UI thread without changing
+focus. Rectangles use Win32 DIP or GTK logical pixels. Windows requires a
+non-layered canvas; GTK requires a GtkWindow whose main child is a GtkOverlay
+with the scene as its main child, and never moves a Wayland toplevel globally.
+Check anchor_unsupported() before mounting. Wallpaper, passive or click-through
+hosts are unsupported. The host owns trajectory scheduling and placement.
+
+For the Windows desktop overlay input plane, use `mount_embedded_win32`
+instead. It mounts actual child controls and supplies premultiplied BGRA
+in host-client physical coordinates for the overlay's existing upload.
+The unobscured input plane remains click-through at zero alpha. The host
+composites transformed panel pixels without creating an independent popup.
+The layered transport samples the captured panel texture on a hardware
+D3D11 device, then reads back only the active transformed rectangle
+for `UpdateLayeredWindow` compatibility. The engine composites embedded
+panel pixels into the final output, without a separate OS visual plane.
+This does not alter the application's scene render backend.
+
+Combined native reading regression: configure with
+`-DDOMIRO_PANEL_RUNTIME_TESTS=ON`, build, then run
+`ctest --test-dir <build> -R native-panel-reading --output-on-failure`
+(under `xvfb-run -a` on Linux). The counter exists only in this build and
+counts Taffy computes, not native paint or composition work. Win32 tests
+with synthetic native IME notifications. To exercise actual GTK Unicode
+preedit using xdotool on a private X11 display:
+`GDK_BACKEND=x11 GTK_IM_MODULE=gtk-im-context-simple DOMIRO_TEST_PRIVATE_X11=1 xvfb-run -a <build>/domiro-panel-reading-test --real-x11`.

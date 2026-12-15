@@ -1,0 +1,205 @@
+Domiro behavior process protocol
+===============================
+
+For script diagnostics the CLI resolves domiro-behavior from the verified
+authoring extension (`js`, or `web` for a project with Web Surfaces) and
+supplies already-read source from the canonical project.
+Invoke without a shell: domiro-behavior --stdin-v1. Write one UTF-8 JSON object,
+then close stdin. Source labels are diagnostic strings, never opened as files.
+This local executable is not an authorization service or security sandbox.
+
+Input format "domiro.behavior.input/1" has the fields in fixtures/move.json:
+releaseId; scene.models (id, position [x,y,z]); behaviors (model, label, source,
+refs array of model IDs); fixedStep (positive finite dt, integer steps 0..120).
+Each live model may have one behavior. Bodies are JavaScript source expressions
+returning factories as documented in js_host.h. --stdin-v1 accepts only source,
+not bytecode. No imports, file/process APIs, native library or async behavior
+calls. Input limit 2 MiB; source limit 128 KiB per binding. A zero-step run
+mounts and takes the initial snapshot.
+
+One UTF-8 JSON line is emitted: format "domiro.behavior.result/1", ok, releaseId,
+stepsCompleted, snapshot [{id,position}], effects [{step,model,before,after}],
+timing {coldUs,stepUs}, and error {code,phase,source,message} on failure. Effects
+are net committed model changes per one-based step, not the internal write log.
+If a step fails, snapshot/effects contain the last committed state, and stepUs
+includes the failed attempt. Exit 0 success, 1 runtime failure, 2 invalid input
+or usage. --version reads no source and emits the driver and protocol IDs,
+the engine version (QuickJS-ng 0.18.0), and buildFingerprint.
+
+The immutable inputs are the caller's releaseId, authored scene/bindings and the
+compiled host executable. releaseId is association, not proof of authorization.
+Mutable positions, closures, counts and timings belong to this run only: the
+driver neither writes back the release nor persists a snapshot. coldUs measures
+validation, VM initialization, compile/evaluate and binding; stepUs measures
+only scheduled calls including host commit, excluding JSON and snapshot diff.
+These integer microsecond observations are diagnostic, not a benchmark or hash
+input. An ongoing native RunHost can link domiro_behavior_run and hold a
+same-thread domiro::behavior::Run across scheduled steps; no per-frame process
+or second VM is involved. Release compilation never happens in Run::step.
+
+The CLI itself is a separate JavaScript bundle run by user-installed Node.js
+22.16+ or Bun. Build the compiler and behavior runtime with
+`bun scripts/build-native.ts js-host` on Windows or Linux x64. Both compile
+the vendored QuickJS-ng core; no browser SDK is needed for this build.
+
+Optional in-process behavior component
+--------------------------------------
+`bin/engines.json` declares authoring extensions with a per-file size and
+SHA-256. `js` supplies the compiler and behavior component. Windows x64
+desktop `web` adds an adapter, a stock CEF binary SDK host and the required
+CEF binaries and resources (see docs/guides/build.md). Exported apps include
+the verified runtime files and notices, not the compiler or the CLI. Player
+and Host use the packaged component through its C ABI without static engine
+imports. They do not fetch extensions or use the author's extension cache.
+Without behavior or Web Surfaces there is no component to load; an empty
+JS binding set does not create a behavior VM. Keep the VM on its Run thread.
+
+On desktop only, one CEF host per Run handles multiple offscreen pages. Page
+pixels arrive in CPU memory and Player uploads them as scene textures. The
+page message bridge is asynchronous and one-way (page to Run), separate
+from behavior VM state. No Web Surface means no CEF host.
+
+Before step, the native input stage may publish and reserve a model's
+world-space translation by stable instance ID using capture_position. JS
+reads that translation in the tick snapshot. Any script batch attempting
+to write that model throws; the native capture position survives any JS
+failure. The reservation expires after dispatch; renew while captured.
+After step read the committed state through position and publish to the
+renderer. This interface does not schedule presentation or create any IPC.
+
+--compile-v1 consumes the same input schema but does not execute source or
+schedule steps. It emits domiro.behavior.bytecode/1, releaseId,
+buildFingerprint and bindings [{model,label,sourceSha256,bytecodeSha256,
+bytecodeHex}], with the serialized QuickJS-ng bytecode encoded as hex.
+Compiler and runtime must have matching fingerprints. The runtime verifies
+the expected build and SHA-256 of both exact source and cache bytes before
+decoding; these checks do not establish provenance. Never accept authored
+bytecode or self-described metadata. The low-level paired interface rejects a
+mismatch. Exported applications instead carry verified source; the optional
+authenticated per-user cache uses stencil-cache-v1/<digest>.stencil and falls
+back to source if missing, incompatible or invalid. Do not ship local cache
+files with applications. No raw bytecode input mode exists in the CLI.
+
+Trusted scene events and effects
+--------------------------------
+A binding optionally adds capabilities {events:[type,...],actions:[name,...]}.
+Both lists are required if present; each allows up to 16 unique exact names
+of at most 128 bytes, with no NUL or '*'. These lists grant no public ingress.
+The parent may call SceneBehavior::enqueue(model,type,projectedData) only for
+exact bound models and approved project-owned events. Pass explicitly mapped
+submitted fields or native scheduled data, never draft or ambient inputs.
+
+A factory may return {onEvent, fixedUpdate}, with either callback optional
+unless events are granted (onEvent required). onEvent(scene,{type,data}) is
+called FIFO before fixedUpdate(scene,dt) on the next tick. Both may stage
+scene.callAction(name,args) only for actions granted to that binding. These
+are plain data objects with at most 16 own string keys and scalar values
+(null, boolean, finite number, or strings up to 512 bytes; no NUL). Getters,
+symbols, proxies and nested values are not accepted. Per Run, the VM queues
+up to 16 events and 16 undrained effects. A failed tick publishes no staged
+positions or effect commands; it consumes that tick's event batch and does
+not roll back JS closure state or already-committed ticks.
+
+Call SceneBehavior::takeEffects() after advance even if no position changed;
+dispatch each {model,action,args} through the existing declared-action path
+outside any protected UI callback. Validate tool schemas and instance targets
+there. Effects do not directly call panels, publish events or expose drafts.
+The tagged ABI v1 tail allows legacy position-only clients to use the module.
+
+Position policy is optional within capabilities: positions:"read" keeps
+readPositions and declared events/actions available while denying the entire
+writePositions call (including writes to referenced models). Omitting positions
+preserves legacy write access. Policy follows the active binding, not its
+targets, and is retained on same-name reactivation. Source and paired bytecode
+use the same policy. A release requiring read-only positions must mount through
+the checked ABI v1 position-policy entry; a shorter component table is rejected
+before any behavior code runs. SceneBehavior::supportsReadonlyPositions()
+reports support on the already-loaded component, not in static inspection.
+
+Verified model lifecycle (native owner thread only)
+--------------------------------------------------
+After an authenticated mount, SceneBehavior::supportsLifecycle() checks the
+loaded ABI tail. Do not load the component just to perform static validation.
+Call deactivateModel/reactivateModel by exact declared ID between advances,
+outside UI Commit/Emit. positions() retains the ordered model inventory;
+render or route only models for which modelActive(id) is true.
+
+Deactivation unregisters callbacks and purges pending events/effects for the
+old occurrence. Reactivation starts at the authored translation and uses only
+the previously verified source, references and capabilities. Reference-only
+models can be restored without creating a fake callback. A scripted model
+whose referenced model is dormant cannot reactivate, except for its own
+self-reference. Existing incoming script handles remain stale, never retargeted.
+
+For deferred native deliveries, capture occurrence(id) on the owner thread and
+use enqueue(token, type, data) or reject the delivery with isCurrent(token).
+Before consuming drained effects, recheck isCurrent(effect), especially after
+any lifecycle transition. Tokens are private to a Run and occurrence, never
+public message data. This adapter cannot retract actions already dispatched.
+
+Mixed fixed step (trusted native embedding only)
+------------------------------------------------
+SceneBehavior(verified, paired, true) requires the mixed-step ABI tail on the
+installed component before creating a VM or calling authored factories. Static
+inspection must not load the component. The owner builds stable inventory-index
+links from authenticated native writer declarations, and seeds only those rows
+from the last committed native state, before either scheduler advances. A
+present seed is finite world-space translation. A null seed hides the mirror
+without rebinding handles; script reads of it raise ReferenceError. A real
+deactivate/remount still invalidates old generations. Native ownership prevents
+JS writes to the mirror independent of the binding's read-only policy.
+
+The owner checks canStep() before advancing either side; fixedStep() uses the
+configured fixed interval and does not touch the elapsed-time accumulator. Its
+dirty result excludes host seeds. samplePosition(index) returns no position
+for inactive rows. Buffered effects are drained only after a successful paired
+tick; discardEffects() drops undelivered output on coordinator failure. No
+script API, manifest field, or IPC operation is added by this adapter.
+
+B03 position workload (development only)
+---------------------------------------
+Configure js-host with -DDOMIRO_BUILD_BEHAVIOR_COST=ON. Build target
+domiro-behavior-cost-report in Release.
+Report: <build>/behavior-session/cost/Release/observations.json.
+The checked-in cost_workload.json is the only compiler input; the report
+executable accepts no bytecode files. CMake embeds the matching local
+compile-only artifact and digests of the fixed C/C++ fixture binaries.
+
+Run modes in separate processes. Direct, C/C++ frame ABI, and QuickJS-ng
+source (batched/per-item) and paired bytecode modes all check each tick's
+positions and two committed translation effects. Only the fixture's JS modes
+have a named-action probe; compare it outside the measured steps. Static runs
+from a directory without the optional component; it loads no VM. Optional
+native-release and js-release modes check package integrity and workload
+parity; js-release requires the exact workload source. The standard report
+exercises project-owned local fixtures without exercising packaging.
+
+One first mount per process and 12 same-process repeat mounts; no OS-cache reset.
+Warm up 128 fixed steps; report nearest-rank p50/p99 of 2,000 samples per mode.
+An empty clock-pair series estimates timer overhead, not subtracted. A second
+pass collects aggregate process CPU without per-step clock calls. Idle CPU is a
+300 ms sleep without any scheduled work; system CPU includes unrelated activity.
+RSS/working set includes shared pages and differs from private bytes. Raw values
+are one-machine observations, not stable differences, full-frame measurements,
+cross-hardware comparisons or rendering/UI/IPC benchmarks. Historical results
+retain their original engine and build; do not use old-engine values as a
+QuickJS-ng baseline.
+
+B02 match parity (development only)
+-----------------------------------
+Configure js-host with -DDOMIRO_BUILD_BEHAVIOR_GAME_PARITY=ON. Build
+domiro-game-parity-report in Release; it writes
+<build>/behavior-session/game/Release/trajectory.json.
+The optional CTest case domiro_behavior.game_parity runs the same fixture.
+
+Two pets independently pursue the ball; a referee resolves contested
+kickoffs, follows the carrier, scores at the opposing goal, and restarts
+play. Seeds 2 and 3 reverse the first tie winner. Native C/C++ frame modules
+and QuickJS-ng SceneBehavior compare every active fixed tick and model positions
+at each delivery boundary, with 60 Hz, 144 Hz and irregular elapsed chunks
+including zero elapsed. The 96-step fixture checks two interleaved Runs,
+the exact four goals, no native writes/JS audit effects after regulation,
+and no extra simulation tick from elapsed-zero delivery. Registered
+callbacks still run on scheduled post-game steps and return without writes.
+This is a headless simulation/session check, not desktop refresh, package
+authorization or whole Run process-lifetime verification.

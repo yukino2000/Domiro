@@ -1,0 +1,15 @@
+{
+  "format": "domiro.scene/1",
+  "instances": [],
+  "particles": [
+    {"id": "grandchild", "shader": "grandchild.gdshader", "amount": 1, "lifetime": 0.10, "size": 0.10, "emitting": false},
+    {"id": "child", "shader": "child.gdshader", "amount": 1, "lifetime": 0.20, "position": [-1.0, 0.68, 0], "size": 0.10, "emitting": false, "subEmitter": "grandchild"},
+    {"id": "parent", "shader": "parent.shader", "amount": 1, "lifetime": 1, "position": [-0.90, -0.45, 0], "size": 0.09, "oneShot": true, "subEmitter": "child",
+      "collisionRadius": 0.025, "colliders": [{"shape": "sphere", "position": [-0.65, -0.45, 0], "radius": 0.10}], "uniforms": {"expects_link": true}},
+    {"id": "unlinked", "shader": "parent.shader", "amount": 1, "lifetime": 1, "position": [0.70, -0.45, 0], "size": 0.09, "oneShot": true,
+      "collisionRadius": 0.025, "colliders": [{"shape": "sphere", "position": [0.95, -0.45, 0], "radius": 0.10}]},
+    {"id": "orphan", "shader": "child.gdshader", "amount": 1, "lifetime": 0.20, "position": [1.18, 0.68, 0], "size": 0.10, "emitting": false},
+    {"id": "tail", "shader": "tail.gdshader", "amount": 1, "lifetime": 1, "size": 0.09, "position": [-1.30, -0.68, 0], "oneShot": true, "subEmitter": "tailChild"},
+    {"id": "tailChild", "shader": "grandchild.gdshader", "amount": 1, "lifetime": 0.20, "size": 0.10, "emitting": false}
+  ]
+}

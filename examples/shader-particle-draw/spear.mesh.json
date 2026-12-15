@@ -1,0 +1,9 @@
+{
+  "format":"domiro.mesh/1",
+  "vertices":[{"id":"a","position":[0,-0.13,0]},{"id":"b","position":[0.24,-0.13,0.20]},{"id":"c","position":[0.24,0.13,0.20]},{"id":"d","position":[0,0.13,0]},{"id":"tip","position":[0.50,0,0.05]}],
+  "faces":[
+    {"id":"baseA","material":"texture.material.json","corners":[{"vertex":"a","uv":[0,0]},{"vertex":"b","uv":[1,0]},{"vertex":"c","uv":[1,1]}]},
+    {"id":"baseB","material":"texture.material.json","corners":[{"vertex":"a","uv":[0,0]},{"vertex":"c","uv":[1,1]},{"vertex":"d","uv":[0,1]}]},
+    {"id":"tip","material":"tip.material.json","corners":[{"vertex":"b","uv":[0,0]},{"vertex":"tip","uv":[1,0.5]},{"vertex":"c","uv":[0,1]}]}
+  ]
+}

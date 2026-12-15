@@ -1,0 +1,8 @@
+{
+  "format": "domiro.action/1",
+  "id": "zigzag",
+  "plan": {"lane": "foreground", "channels": [], "root": {"op": "sequence", "children": [
+    {"op": "emit", "marker": "show"},
+    {"op": "emit", "marker": "play"}
+  ]}}
+}

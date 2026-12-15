@@ -1,0 +1,12 @@
+{
+  "format":"domiro.scene/1",
+  "instances":[],
+  "particles":[
+    {"id":"model","shader":"static.gdshader","amount":1,"lifetime":1,"position":[-0.80,0.37,0],"rotation":[0,0,0.70710678,0.70710678],"scale":[1.10,0.70,1],"draw":{"model":"spear.model.json"}},
+    {"id":"modelTwin","shader":"static.gdshader","amount":1,"lifetime":1,"position":[-0.10,0.62,0],"draw":{"model":"spear.model.json"}},
+    {"id":"sprite","shader":"static.gdshader","amount":1,"lifetime":1,"position":[0.94,0.62,0],"size":0.32,"draw":{"image":"stripes.tga"}},
+    {"id":"curve","shader":"curve.shader","amount":1,"lifetime":1,"position":[-1.18,-0.74,0],"size":0.05,"trail":{"length":1.0,"width":0.065}},
+    {"id":"ordinary","shader":"curve.shader","amount":1,"lifetime":1,"position":[0.35,-0.74,0],"size":0.05,"uniforms":{"tint":[1,0,0]}},
+    {"id":"metadata","shader":"metadata.gdshader","amount":1,"lifetime":1,"position":[0,-0.10,0],"size":0.07,"amountRatio":0.5,"interpolateToEnd":0.25}
+  ]
+}
