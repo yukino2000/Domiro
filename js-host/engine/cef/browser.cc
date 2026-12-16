@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: MIT
 #include "surface.h"
 #include "resources.h"
+#include "../include/domiro_web.h"
 #include "include/cef_app.h"
 #include "include/cef_client.h"
 #include "include/cef_request_context.h"
 #if defined(_WIN32)
+#include "loopback_win.h"
 #include "include/cef_sandbox_win.h"
 #else
+#include "loopback_linux.h"
 #include "include/base/cef_compiler_specific.h"
 #include <filesystem>
 #include <unistd.h>
 #endif
 #include "include/cef_task.h"
+#include "include/cef_permission_handler.h"
 #include "include/cef_v8.h"
 #include <algorithm>
 #include <iterator>
@@ -73,10 +77,11 @@ class Post final : public CefV8Handler {
 
 class Page final : public CefClient, public CefLifeSpanHandler, public CefRenderHandler,
                    public CefDisplayHandler, public CefRequestHandler, public CefContextMenuHandler,
-                   public CefDialogHandler, public CefDownloadHandler {
+                   public CefDialogHandler, public CefDownloadHandler, public CefPermissionHandler {
  public:
-  Page(std::unique_ptr<Mapping> mapping, CefRefPtr<Resources> resources, unsigned w, unsigned h)
-      : mapping_(std::move(mapping)), resources_(std::move(resources)), width_(static_cast<int>(w)), height_(static_cast<int>(h)) {}
+  Page(std::unique_ptr<Mapping> mapping, CefRefPtr<Resources> resources, unsigned w, unsigned h, std::string identity)
+      : mapping_(std::move(mapping)), resources_(std::move(resources)), width_(static_cast<int>(w)),
+        height_(static_cast<int>(h)), identity_(std::move(identity)) {}
 
   bool BeginOpen() {
     CefRequestContextSettings settings;
@@ -106,6 +111,7 @@ class Page final : public CefClient, public CefLifeSpanHandler, public CefRender
   bool failed() const { return load(shared().fail) != 0; }
   bool active() const { return browser_ && !closing_ && !closed() && !failed(); }
   void Close() {
+    cancelPrompt();
     pending_ = nullptr;
     if (!browser_ || closing_) return;
     Focus(false);
@@ -209,9 +215,44 @@ class Page final : public CefClient, public CefLifeSpanHandler, public CefRender
   CefRefPtr<CefContextMenuHandler> GetContextMenuHandler() override { return this; }
   CefRefPtr<CefDialogHandler> GetDialogHandler() override { return this; }
   CefRefPtr<CefDownloadHandler> GetDownloadHandler() override { return this; }
+  CefRefPtr<CefPermissionHandler> GetPermissionHandler() override { return this; }
+
+  bool OnShowPermissionPrompt(CefRefPtr<CefBrowser> browser, uint64_t id, const CefString& origin,
+                              uint32_t permissions, CefRefPtr<CefPermissionPromptCallback> callback) override {
+    // Never turn a loopback decision into a LAN, media or combined grant.
+    if (permissions == CEF_PERMISSION_TYPE_LOOPBACK_NETWORK && active() && browser_->IsSame(browser) &&
+        resources_->mayPrompt(origin.ToString()) && !promptCallback_) {
+      if (!loopback_ && prompt_.begin(identity_)) {
+        promptId_ = id;
+        promptCallback_ = callback;
+        return true;
+      }
+      if (loopback_.value_or(false)) {
+        callback->Continue(CEF_PERMISSION_RESULT_ACCEPT);
+        return true;
+      }
+    }
+    callback->Continue(CEF_PERMISSION_RESULT_DENY);
+    return true;
+  }
+  void OnDismissPermissionPrompt(CefRefPtr<CefBrowser>, uint64_t id, cef_permission_request_result_t) override {
+    if (promptCallback_ && promptId_ == id) {
+      promptCallback_ = nullptr;
+      prompt_.cancel();
+    }
+  }
+  void PollPermission() {
+    if (!promptCallback_) return;
+    const auto choice = prompt_.result();
+    if (!choice) return;
+    loopback_ = *choice;
+    auto callback = std::move(promptCallback_);
+    callback->Continue(*choice ? CEF_PERMISSION_RESULT_ACCEPT : CEF_PERMISSION_RESULT_DENY);
+  }
 
   void OnAfterCreated(CefRefPtr<CefBrowser> browser) override { browser_ = browser; }
   void OnBeforeClose(CefRefPtr<CefBrowser>) override {
+    cancelPrompt();
     if (!closing_ && !closed()) Fail();
     browser_ = nullptr;
   }
@@ -229,12 +270,6 @@ class Page final : public CefClient, public CefLifeSpanHandler, public CefRender
                         CefRequestHandler::WindowOpenDisposition disposition, bool) override {
     const auto url = target.ToString();
     return disposition != CEF_WOD_CURRENT_TAB || url.substr(0, url.find('#')) != resources_->url();
-  }
-  CefRefPtr<CefResourceRequestHandler> GetResourceRequestHandler(
-      CefRefPtr<CefBrowser>, CefRefPtr<CefFrame>, CefRefPtr<CefRequest>, bool, bool,
-      const CefString&, bool& disable) override {
-    disable = true;
-    return resources_;
   }
   void OnRenderProcessTerminated(CefRefPtr<CefBrowser>, CefRequestHandler::TerminationStatus,
                                  int, const CefString&) override {
@@ -309,12 +344,23 @@ class Page final : public CefClient, public CefLifeSpanHandler, public CefRender
     leave(s);
   }
  private:
+  void cancelPrompt() {
+    if (!promptCallback_) return;
+    prompt_.cancel();
+    auto callback = std::move(promptCallback_);
+    callback->Continue(CEF_PERMISSION_RESULT_DENY);
+  }
+  LoopbackPrompt prompt_;
+  std::optional<bool> loopback_;
+  uint64_t promptId_{};
+  CefRefPtr<CefPermissionPromptCallback> promptCallback_;
   Shared& shared() const { return *mapping_->data<Shared>(); }
   CefRect ViewRect() const { return CefRect(0, 0, width_, height_); }
   void Fail() { store(shared().fail, 1); }
   const std::unique_ptr<Mapping> mapping_;
   const CefRefPtr<Resources> resources_;
   const int width_, height_;
+  const std::string identity_;
   CefRefPtr<CefRequestContext> pending_;
   CefRefPtr<CefBrowser> browser_;
   bool closing_{}, focused_{}, lostPaint_{};
@@ -348,6 +394,9 @@ class App final : public CefApp, public CefBrowserProcessHandler, public CefRend
     command->AppendSwitch("disable-background-networking");
     command->AppendSwitch("disable-component-update");
     command->AppendSwitch("no-first-run");
+#if defined(__linux__)
+    command->AppendSwitchWithValue("gtk-version", "3");
+#endif
   }
   void OnContextInitialized() override {
     // Defer even an empty shutdown until the CEF message loop is running.
@@ -387,12 +436,21 @@ class App final : public CefApp, public CefBrowserProcessHandler, public CefRend
     auto& s = *mapping->data<Shared>();
     if (load(s.closed)) return;
     const auto* end = static_cast<const char*>(std::memchr(desc.entry, 0, sizeof(desc.entry)));
-    if (!end || !desc.archive) { store(s.fail, 1); return; }
+    if (!end || !desc.archive ||
+        (desc.network != DOMIRO_WEB_OFFLINE && desc.network != DOMIRO_WEB_BROWSER)) {
+      store(s.fail, 1);
+      return;
+    }
     auto& saved = archives_[desc.archive];
     if (!saved) saved = Archive::Open(objectName(name_, L'a', desc.archive), desc.archiveBytes);
-    auto resources = Resources::Open(saved, std::string(desc.entry, end), id);
-    if (!resources) { store(s.fail, 1); return; }
-    auto page = CefRefPtr<Page>(new Page(std::move(mapping), resources, desc.width, desc.height));
+    auto resources = Resources::Open(saved, std::string(desc.entry, end), id, desc.network == DOMIRO_WEB_BROWSER);
+    const auto* last = static_cast<const char*>(std::memchr(desc.identity, 0, sizeof(desc.identity)));
+    if (!resources || !last || last == desc.identity) { store(s.fail, 1); return; }
+    std::string label(desc.identity, last);
+    label += " / ";
+    label.append(desc.entry, end);
+    for (auto& c : label) if (c < 32 || c > 126) c = '?';
+    auto page = CefRefPtr<Page>(new Page(std::move(mapping), resources, desc.width, desc.height, std::move(label)));
     if (page->BeginOpen()) pages_.emplace(id, std::move(page));
   }
   bool Dispatch(const Command& command) {
@@ -430,6 +488,7 @@ class App final : public CefApp, public CefBrowserProcessHandler, public CefRend
         page->Close();
       } else {
         page->AdvanceOpen();
+        page->PollPermission();
       }
       if (page->dead()) it = pages_.erase(it); else ++it;
     }

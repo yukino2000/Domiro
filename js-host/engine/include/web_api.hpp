@@ -2,13 +2,14 @@
 #pragma once
 #include "domiro_web.h"
 
-// The domiro_web_v2 table is independent of the behavior ABI.
+// The domiro_web_v3 table is independent of the behavior ABI.
 // Calls belong to the owner thread. String inputs are NUL-terminated UTF-8.
 struct DomiroWebApi {
     bool (*start)();
     bool (*stop)();
     DomiroWebView* (*create)(const DomiroWebFile* files, size_t count, const char* entry,
-                            uint32_t width, uint32_t height, float scale);
+                            uint32_t width, uint32_t height, float scale, uint32_t network,
+                            const char* identity);
     void (*destroy)(DomiroWebView* view);
     int32_t (*pump)(DomiroWebView* view);
     int32_t (*resize)(DomiroWebView* view, uint32_t width, uint32_t height, float scale);

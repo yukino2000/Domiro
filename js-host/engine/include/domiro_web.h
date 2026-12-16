@@ -7,6 +7,11 @@
 
 typedef struct DomiroWebView DomiroWebView;
 
+enum {
+    DOMIRO_WEB_OFFLINE = 0,
+    DOMIRO_WEB_BROWSER = 1
+};
+
 /* Asset paths are relative to the page directory, with '/' separators. */
 typedef struct {
     const char *path;

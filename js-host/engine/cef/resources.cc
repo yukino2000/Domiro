@@ -1,4 +1,5 @@
 #include "resources.h"
+#include "include/cef_parser.h"
 
 #include <utility>
 
@@ -113,16 +114,39 @@ std::shared_ptr<const Archive> Archive::Open(const std::wstring& name, std::size
 }
 
 CefRefPtr<Resources> Resources::Open(std::shared_ptr<const Archive> archive,
-                                    const std::string& entry, std::uint64_t view) {
+                                    const std::string& entry, std::uint64_t view, bool online) {
     if (!archive || !canonicalPath(entry) || !Find(archive->assets, entry)) return nullptr;
-    return new Resources(std::move(archive), "https://view-" + std::to_string(view) + ".domiro.invalid", entry);
+    return new Resources(std::move(archive), "https://view-" + std::to_string(view) + ".domiro.invalid", entry, online);
 }
 
-Resources::Resources(std::shared_ptr<const Archive> archive, std::string origin, const std::string& entry)
-    : archive_(std::move(archive)), origin_(std::move(origin)), entryUrl_(origin_ + '/' + entry),
+Resources::Resources(std::shared_ptr<const Archive> archive, std::string origin, const std::string& entry, bool online)
+    : archive_(std::move(archive)), origin_(std::move(origin)), entryUrl_(origin_ + '/' + entry), online_(online),
       policy_("default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; "
-              "style-src 'self' 'unsafe-inline' data: blob:; connect-src " + origin_ +
-              " data: blob:; base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'none'") {}
+              "base-uri 'self'; form-action 'self'; object-src 'none'; worker-src 'none'; frame-src 'none'; "
+              "style-src 'self' 'unsafe-inline' data: blob: " +
+              (online ? std::string("https: http:; img-src 'self' data: blob: https: http:; "
+                                   "font-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; "
+                                   "connect-src https: http: wss: ws: data: blob:")
+                      : "; connect-src " + origin_ + " data: blob:")) {}
+
+CefRefPtr<CefResourceRequestHandler> Resources::GetResourceRequestHandler(
+    CefRefPtr<CefBrowser>, CefRefPtr<CefFrame>, CefRefPtr<CefRequest> request,
+    bool navigation, bool download, const CefString&, bool& disable) {
+    // A packaged document owns the bridge. Only hand external subresources
+    // to Chromium, never navigations or any view's virtual package namespace.
+    disable = true;
+    if (!online_ || navigation || download) return this;
+    const auto url = request->GetURL();
+    CefURLParts parts;
+    if (!CefParseURL(url, parts)) return this;
+    const auto scheme = CefString(&parts.scheme).ToString();
+    if (scheme != "https" && scheme != "http" && scheme != "wss" && scheme != "ws") return this;
+    auto host = CefString(&parts.host).ToString();
+    while (!host.empty() && host.back() == '.') host.pop_back();
+    if (host.empty() || host == "domiro.invalid" || host.ends_with(".domiro.invalid")) return this;
+    disable = false;
+    return nullptr;
+}
 
 Resources::ReturnValue Resources::OnBeforeResourceLoad(CefRefPtr<CefBrowser>, CefRefPtr<CefFrame>,
                                                         CefRefPtr<CefRequest> request, CefRefPtr<CefCallback>) {

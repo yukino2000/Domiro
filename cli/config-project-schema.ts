@@ -2,7 +2,7 @@
 // Author grammar only: compiled targets and runtime capability reports are not inputs.
 import type { ConfigField } from './config-metadata';
 import { inputComponentIdPattern, inputComponentRectLimit, surfaceInputTypes, surfaceKeyFamilies, surfaceNamedKeys } from './surface-input';
-import { webSurfaceExtentLimit, webSurfaceIdPattern } from './web-surfaces';
+import { defaultWebSurfaceNetwork, webSurfaceExtentLimit, webSurfaceIdPattern, webSurfaceNetworks } from './web-surfaces';
 import { shaderGlobalNamePattern } from './shader-host-properties';
 
 const field = (type: ConfigField['type'], description: string, details: Omit<ConfigField, 'type' | 'description'> = {}): ConfigField =>
@@ -197,6 +197,9 @@ group('webSurfaces[]',{
   entry:str('专用子目录内的本地 HTML 入口；包含该目录内的普通资源文件，不跟随链接。',{projectRelative:true}),
   width:num('网页视口宽度',{integer:true,minimum:1,maximum:webSurfaceExtentLimit},'px'),
   height:num('网页视口高度',{integer:true,minimum:1,maximum:webSurfaceExtentLimit},'px'),
+  network:field('string','网页运行时的网络策略：browser 允许浏览器按其安全策略联网，offline 禁止联网。入口仍须为本地 HTML。',{
+    platforms:['win32','linux'],allowed:webSurfaceNetworks,default:defaultWebSurfaceNetwork,
+  }),
   canvasItem:str('已声明且不设置 texture 的 CanvasItem；每个目标只能绑定一次。',{ref:'canvasItems[].id'}),
   spatial:field('boolean','允许空间材质采样该网页；须有 material.uniforms.*.webSurface 引用。',{
     platforms:['win32','linux'],allowed:[true],conditions:['与 canvasItem 互斥；不绑定输入组件时仍显示网页。'],

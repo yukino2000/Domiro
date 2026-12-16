@@ -538,8 +538,12 @@ std::set<std::string_view> validateWebTargets(const Json& manifest, const std::s
     std::set<std::string_view> ids, targets, spatial;
     for (const auto& row : *rows) {
         const bool local = row.contains("localDamage");
-        check(row.is_object() && row.size() == 6u + local && row.contains("entry") && row.contains("files") &&
+        const auto network = row.find("network");
+        check(row.is_object() && row.size() == 6u + local + (network != row.end()) &&
+              row.contains("entry") && row.contains("files") &&
               row.contains("canvasItem") != row.contains("spatial"), "invalid web surface row");
+        if (network != row.end())
+            check(*network == "browser" || *network == "offline", "web surface network must be browser or offline");
         const auto& id = text(row.at("id"), 96);
         check(behavior::validWebPageId(id) && ids.insert(id).second, "invalid or duplicate web surface ID");
         if (row.contains("spatial")) {

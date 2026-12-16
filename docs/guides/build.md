@@ -81,13 +81,15 @@ cmake --build ./out/player --config Release --target domiro-player domiro-host d
 | Godot 着色器语言子集 | [从固定上游修订构建私有编译器](../../tooling/godot-shader/README.md)，准备同平台 `glslangValidator`；两者放到编译版 CLI 同目录。制作安装包时登记对应许可和 `shaderTools`。不需要给桌宠用户安装 Godot |
 | GPU 输出 | 需要兼容的系统驱动和所选后端。Vulkan 专属能力不能靠 CPU 静帧验证；先检查每种[着色器宿主](../reference/README.md#渲染与着色器) |
 
-Web Surface 使用目标平台（Windows 或 Linux x64）的预构建 stock CEF 158 二进制 SDK（当前 SDK 头文件版本 `158.0.7+g8900448+chromium-158.0.8127.108`）。Windows 用 MSVC 兼容工具链，Linux 用支持 C++20 的 GCC 和 GNU strip，构建 Domiro 的宿主、适配器和 SDK 自带的 C++ wrapper，不从 Chromium 源码构建浏览器。将路径指向解包后的 SDK 根目录：
+Web Surface 使用目标平台（Windows 或 Linux x64）的预构建 stock CEF 158 二进制 SDK（当前 SDK 头文件版本 `158.0.7+g8900448+chromium-158.0.8127.108`）。Windows 用 MSVC 兼容工具链；Linux 用支持 C++20 的 GCC、GNU strip、pkg-config 和 GTK 3.24+ 开发包（本机服务授权框）。只构建 Domiro 的宿主、适配器和 SDK 自带的 C++ wrapper，不从 Chromium 源码构建浏览器。将路径指向解包后的 SDK 根目录：
 
 ```powershell
 bun scripts/build-native.ts web-host --cef-root <CEF-SDK-根目录>
 ```
 
 也可通过环境变量 `CEF_ROOT` 指定 SDK。默认组件安装目录为 `dist/js-host` 和 `dist/web-host`；可用 `--install-prefix` 指定单一扩展的输出。Windows Web 组件的安装输出还需要另外装配 SDK 的 Release 运行文件与 Resources，完整清单和打包步骤见[安装包说明](../../packaging/README.md#装配打包安装验收)。
+
+支持[网页联网](../events.md#网页联网与本机服务)的源码使用 `domiro_web_v3`。请成套重建 CLI、Player、Host、行为组件与网页宿主并重新生成组件清单，不要用旧版的 `domiro_surface` 或行为组件替换其中单个文件。
 
 以上以 Windows 为主。Linux 桌面还依赖 GTK、X11、Wayland 等平台组件；其窗口、输入与图形支持范围见[平台差异](../maintainers/roadmap.md#linux-后置)，不可直接外推 Windows 的结果。
 

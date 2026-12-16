@@ -100,10 +100,17 @@ test('component inventory enforces integer bounds, declaration order and unique 
     fs.mkdirSync(join(root,'pages'));
     fs.writeFileSync(join(root,'pages','index.html'),'<p>Local page</p>');
     const page = {entry:'pages/index.html',width:140,height:72};
+    const localDamage = {shaderGlobal:'state',equals:[0,0,0,1] as [number,number,number,number]};
     const {surfaces,files} = compileWebSurfaces(root,[
-      {...page,id:'hud',canvasItem:'sprite'}, {...page,id:'screen',spatial:true},
-    ],new Map());
+      {...page,id:'hud',canvasItem:'sprite'}, {...page,id:'screen',spatial:true,network:'offline',localDamage},
+      {...page,id:'other',spatial:true,network:'browser'},
+    ],new Map([['state',{type:'vec4' as const,value:localDamage.equals}]]));
     expect([...files.keys()]).toEqual(['web/0/index.html']);
+    expect(surfaces?.map(row => row.network)).toEqual(['browser','offline','browser']);
+    expect(surfaces?.[1]?.localDamage).toEqual(localDamage);
+    for (const network of [null,false,0,'','Browser','offline ',['browser'],{}])
+      expect(() => compileWebSurfaces(root,[{...page,id:'hud',canvasItem:'sprite',network}],new Map()))
+        .toThrow(/webSurfaces\[0\]\.network/);
     validateWebCanvasTargets(surfaces,new Map([['sprite',{webBindable:true,w:140,h:72}]]));
     const links = [{...body,canvasItem:'sprite'}, {...body,id:'screen-input',webSurface:'screen'}];
     expect(compileInputComponents(links,undefined,surfaces)).toEqual(links);

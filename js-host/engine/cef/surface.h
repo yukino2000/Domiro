@@ -27,7 +27,7 @@ static_assert(__atomic_always_lock_free(sizeof(LONG), nullptr));
 constexpr LONG commandSlots = 256, eventSlots = 32;
 constexpr unsigned maxPayload = 4096;
 constexpr unsigned maxSide = 4096;
-constexpr unsigned protocol = 0x44534F32;
+constexpr unsigned protocol = 0x44534F33;
 
 struct Input {
   enum Type : unsigned { Focus, Pointer, Key, Ime } type;
@@ -42,8 +42,9 @@ struct Input {
 };
 struct ViewDescription {
   std::uint64_t archive;
-  unsigned archiveBytes, width, height;
+  unsigned archiveBytes, width, height, network;
   char entry[1024];
+  char identity[320];
 };
 struct Command {
   enum Type : unsigned { Open, Deliver } type;

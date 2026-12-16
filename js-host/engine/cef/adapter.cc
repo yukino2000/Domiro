@@ -169,7 +169,12 @@ namespace {
 bool start() { if (running) return false; running = true; return true; }
 bool stop() { if (!running) return false; running = false; current.reset(); return true; }
 
-View* create(const DomiroWebFile* files, size_t count, const char* entry, uint32_t w, uint32_t h, float scale) {
+View* create(const DomiroWebFile* files, size_t count, const char* entry, uint32_t w, uint32_t h, float scale,
+             uint32_t network, const char* identity) {
+  if (!identity) return nullptr;
+  const std::string_view label(identity);
+  if (label.empty() || label.size() >= sizeof(ViewDescription::identity)) return nullptr;
+  if (network != DOMIRO_WEB_OFFLINE && network != DOMIRO_WEB_BROWSER) return nullptr;
   if (!running || !w || !h || w > maxSide || h > maxSide || scale != 1 || !entry) return nullptr;
   const std::string_view path(entry);
   if (path.size() >= sizeof(ViewDescription::entry) || !asset_detail::canonicalPath(path)) return nullptr;
@@ -201,7 +206,8 @@ View* create(const DomiroWebFile* files, size_t count, const char* entry, uint32
   Command command{};
   command.type = Command::Open;
   command.view = view->id;
-  command.description = {archive->id, archive->bytes, w, h, {}};
+  command.description = {archive->id, archive->bytes, w, h, network, {}, {}};
+  std::memcpy(command.description.identity, label.data(), label.size());
   std::memcpy(command.description.entry, path.data(), path.size());
   if (!owner->send(command) || (!current && !owner->launch())) return nullptr;
   current = owner;
@@ -287,7 +293,7 @@ int message(View* view, uint8_t* dst, size_t cap) {
 }
 } // namespace
 
-extern "C" DOMIRO_EXPORT const DomiroWebApi* domiro_web_v2() {
+extern "C" DOMIRO_EXPORT const DomiroWebApi* domiro_web_v3() {
   static const DomiroWebApi abi{start, stop, create, [](View* v) { delete v; }, pump,
     [](View* v, unsigned w, unsigned h, float scale) { return v->width == w && v->height == h && scale == 1 ? 0 : -1; },
     [](View* v, uint8_t f) { Input input{}; input.type = Input::Focus; input.kind = f; return v->queue(input); },

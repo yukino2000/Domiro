@@ -8,6 +8,8 @@ import { shaderGlobalNamePattern, type ShaderGlobals } from './shader-host-prope
 
 export const webSurfaceLimit = 8;
 export const webSurfaceExtentLimit = 4096;
+export const webSurfaceNetworks = ['browser', 'offline'] as const;
+export const defaultWebSurfaceNetwork = 'browser';
 const maxFiles = 256;
 const maxDirectories = 256;
 const maxFileSize = 16 * 1024 * 1024;
@@ -18,7 +20,9 @@ type WebFile = { path: string; size: number; sha256: string };
 type LocalDamage = { shaderGlobal: string; equals: [number, number, number, number] };
 type WebTarget = { canvasItem: string; spatial?: never; localDamage?: never } |
   { spatial: true; canvasItem?: never; localDamage?: LocalDamage };
-export type PackedWebSurface = { id: string; entry: string; width: number; height: number; files: WebFile[] } & WebTarget;
+export type PackedWebSurface = {
+  id: string; entry: string; width: number; height: number; network: typeof webSurfaceNetworks[number]; files: WebFile[];
+} & WebTarget;
 
 function portablePart(part: string) {
   return /^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,95}$/.test(part) && !part.endsWith('.') &&
@@ -187,15 +191,17 @@ export function compileWebSurfaces(root: string, value: unknown, globals: Shader
   }
 
   let area = 0;
-  const surfaces: PackedWebSurface[] = value.map((row: unknown, i) => {
+  const surfaces = value.map((row: unknown, i): PackedWebSurface => {
     const at = `webSurfaces[${i}]`;
     if (row === null || typeof row !== 'object' || Array.isArray(row)) failure(at, 'expected a surface object');
     const fields = row as Record<string, unknown>;
     for (const key of Object.keys(fields))
-      if (!['id', 'entry', 'width', 'height', 'canvasItem', 'spatial', 'localDamage'].includes(key)) failure(`${at}.${key}`, 'unsupported field');
+      if (!['id', 'entry', 'width', 'height', 'network', 'canvasItem', 'spatial', 'localDamage'].includes(key)) failure(`${at}.${key}`, 'unsupported field');
     const id = identifier(fields.id, `${at}.id`);
     if (ids.has(id)) failure(`${at}.id`, 'duplicate web surface id');
     ids.add(id);
+    const network = Object.hasOwn(fields, 'network') ? fields.network : defaultWebSurfaceNetwork;
+    if (network !== 'browser' && network !== 'offline') failure(`${at}.network`, 'expected browser or offline');
     let target: WebTarget;
     if (Object.hasOwn(fields, 'spatial')) {
       if (fields.spatial !== true || Object.hasOwn(fields, 'canvasItem'))
@@ -217,7 +223,7 @@ export function compileWebSurfaces(root: string, value: unknown, globals: Shader
     const { prefix, inventory } = bundle(source.directory, `${at}.entry`);
     const entry = `${prefix}/${source.file}`;
     if (!files.has(entry)) failure(`${at}.entry`, 'expected an existing entry file with exact casing');
-    return { id, entry, width, height, ...target, files: inventory };
+    return { id, entry, width, height, network, ...target, files: inventory };
   });
   return { files, surfaces };
 }

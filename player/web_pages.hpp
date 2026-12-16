@@ -38,6 +38,7 @@ private:
         std::size_t index;
         std::string id,entry;
         uint32_t width,height;
+        uint32_t network;
         DomiroWebView* view=nullptr;    // owner thread only
         bool visible=false;             // GUI thread only, enabled at first presentation
         bool mounted=false;             // owner thread only
@@ -97,7 +98,9 @@ private:
         std::vector<DomiroWebFile> files;
         for(const auto& [name,data]:package.files) if(name.compare(0,prefix.size(),prefix)==0)
             files.push_back({name.c_str()+prefix.size(),reinterpret_cast<const uint8_t*>(data.data()),data.size()});
-        page.view=api->create(files.data(),files.size(),page.entry.c_str()+prefix.size(),page.width,page.height,1.f);
+        const auto identity=package.manifest.value("projectId",std::string{})+" / "+page.id;
+        page.view=api->create(files.data(),files.size(),page.entry.c_str()+prefix.size(),
+                              page.width,page.height,1.f,page.network,identity.c_str());
         if(!page.view)throw std::runtime_error("cannot create CEF view: "+page.id);
     }
     void deliver(Command& command) {
@@ -256,11 +259,14 @@ public:
         if(area>16u*1024u*1024u)throw std::runtime_error("total web surface area exceeds 16 Mi pixels");
     }
     WebPages(const Package& pkg,const CanvasScene& canvas,const RenderScene& scene):package(pkg),module(pkg.component){
-        const auto getter=reinterpret_cast<DomiroWebGetter>(module.symbol("domiro_web_v2"));
+        const auto getter=reinterpret_cast<DomiroWebGetter>(module.symbol("domiro_web_v3"));
         if(!getter||!(api=getter()))throw std::runtime_error("missing CEF component ABI");
         for(auto& row:pkg.manifest.at("webSurfaces")){
+            // Legacy manifests predate network access, even when sharing a bundle with a browser page.
+            const auto network=row.find("network");
+            const uint32_t mode=network!=row.end()&&*network=="browser"?DOMIRO_WEB_BROWSER:DOMIRO_WEB_OFFLINE;
             pages.push_back({lookup(canvas,scene,row),row.at("id").get<std::string>(),row.at("entry").get<std::string>(),
-                row.at("width").get<unsigned>(),row.at("height").get<unsigned>()});
+                row.at("width").get<unsigned>(),row.at("height").get<unsigned>(),mode});
         }
         std::promise<void> ready;
         auto result=ready.get_future();

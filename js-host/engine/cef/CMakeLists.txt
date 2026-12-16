@@ -63,6 +63,9 @@ else()
     ADD_LOGICAL_TARGET(domiro_cef_import "${cef_staged}" "${cef_staged}")
     add_executable(domiro_surface browser.cc resources.cc)
     add_dependencies(domiro_surface domiro_cef_linux)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(GTK3 REQUIRED IMPORTED_TARGET gtk+-3.0>=3.24)
+    target_link_libraries(domiro_surface PRIVATE PkgConfig::GTK3)
 
     # Do not inherit the SDK's working-directory search path. Keep its
     # --disable-new-dtags so $ORIGIN takes precedence over LD_LIBRARY_PATH.

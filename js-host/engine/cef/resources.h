@@ -21,22 +21,21 @@ struct Archive {
 class Resources final : public CefResourceRequestHandler, public CefRequestContextHandler {
 public:
     static CefRefPtr<Resources> Open(std::shared_ptr<const Archive> archive,
-                                     const std::string& entry, std::uint64_t view);
+                                     const std::string& entry, std::uint64_t view, bool online);
     const std::string& url() const { return entryUrl_; }
+    bool mayPrompt(const std::string& origin) const {
+        return online_ && (origin == origin_ || origin == origin_ + "/");
+    }
 
     // Both the initialization callback and browser creation run on CEF's UI thread.
     void OnRequestContextInitialized(CefRefPtr<CefRequestContext>) override { ready_ = true; }
     bool ready() const { return ready_; }
 
+    // Route once per request context, including requests without a frame.
     CefRefPtr<CefResourceRequestHandler> GetResourceRequestHandler(
-        CefRefPtr<CefBrowser>, CefRefPtr<CefFrame>, CefRefPtr<CefRequest>,
-        bool, bool, const CefString&, bool& disable) override {
-        disable = true;
-        return this;
-    }
+        CefRefPtr<CefBrowser>, CefRefPtr<CefFrame>, CefRefPtr<CefRequest> request,
+        bool navigation, bool download, const CefString&, bool& disable) override;
 
-    // The browser must set disable_default_handling for every request it routes
-    // here, not just requests whose URL is in the snapshot.
     ReturnValue OnBeforeResourceLoad(CefRefPtr<CefBrowser> browser,
                                      CefRefPtr<CefFrame> frame,
                                      CefRefPtr<CefRequest> request,
@@ -53,11 +52,12 @@ private:
     class Response;
 
     Resources(std::shared_ptr<const Archive> archive, std::string origin,
-              const std::string& entry);
+              const std::string& entry, bool online);
 
     const std::shared_ptr<const Archive> archive_;
     const std::string origin_;
     const std::string entryUrl_;
+    const bool online_;
     const std::string policy_;
     bool ready_{};
 

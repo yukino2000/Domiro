@@ -38,7 +38,7 @@ class WebScope {
     const DomiroWebApi* api;
 public:
     explicit WebScope(const package_verification::BehaviorComponent& image):module(image){
-        auto get=reinterpret_cast<DomiroWebGetter>(module.symbol("domiro_web_v2"));
+        auto get=reinterpret_cast<DomiroWebGetter>(module.symbol("domiro_web_v3"));
         if(!get || !(api=get()) || !api->start())throw std::runtime_error("cannot start fixture CEF");
     }
     ~WebScope(){if(!api->stop())std::terminate();}
