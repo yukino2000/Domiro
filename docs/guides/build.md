@@ -11,7 +11,9 @@
 | 同一版本的两个本地 `.tgz` | 按下节隔离安装，不改全局版本 |
 | 框架仓库源码 | 用 Bun 生成 JavaScript CLI，再用平台工具链构建所需的原生程序（下文以 Windows x64 为例） |
 
-当前仓库的 [package.json](../../package.json) 标为 `private`。本地包仍是候选版本；不要假定公共注册表上同名包就是本仓库的发行版。
+初次使用时，在 Windows x64 或 Linux x64 上运行 `npm install -g domiro` 或 `bun add -g domiro`，再用 `domiro --version` 检查。包管理器通过可选依赖安装对应平台的原生程序，请勿禁用可选依赖。也可以[下载免安装版](https://github.com/yukino2000/Domiro/releases/latest)。
+
+仓库根 [package.json](../../package.json) 是开发工作区，标为 `private`；[npm 上的 domiro](https://www.npmjs.com/package/domiro) 是单独生成的发行入口。使用发行版不需要克隆仓库。
 
 ## 使用已有的本地包
 

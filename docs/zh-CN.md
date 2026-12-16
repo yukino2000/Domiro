@@ -20,9 +20,35 @@ domiro actions call arc --run <run-id>
 - **从桌宠到整个桌面场景。** 悬浮工具、交互壁纸、桌面叠加层都能用同一套框架制作。网页既可以显示在二维画布上，也能成为三维模型的实时纹理。角色绕到网页背后再走到前方，谁挡住谁由场景深度决定。
 - **Agent 离线，桌宠照常运行。** 用工程文件描述场景和动画轨道，需要自定义交互时再写 JS/TS 或 C/C++。打包后的应用可以独立启动，Agent 断开后仍能响应用户操作。
 
-## 试试动态卡片
+## 设计参考
 
-从 [GitHub Releases](https://github.com/yukino2000/Domiro/releases/latest) 下载对应系统的免安装工具包，完整解压，把 `bin` 加入 `PATH`。CLI 需要 Node.js 22.16+ 或 Bun，包内已有 QuickJS 和网页桥接程序。只有使用网页的项目才会在首次构建或预览时下载 CEF。
+Domiro 的场景组织、动画轨道和着色器设计借鉴了 [Godot](https://godotengine.org/)。和移动角色一样，你也可以用动画轨道改变着色器参数。在 Domiro 里，Agent 只需调用一次动作，就能让这段演出在桌面上播放。使用 Domiro 不需要安装 Godot 或打开编辑器。
+
+## 安装
+
+支持 **Windows x64 和 Linux x64**。用以下任一种方式安装 [Domiro](https://www.npmjs.com/package/domiro)，包管理器会自动选择对应平台的原生工具。
+
+```sh
+npm install -g domiro
+```
+
+```sh
+bun add -g domiro
+```
+
+在可写目录中运行以下命令，创建项目并生成第一张图 `my-desk.tga`。这一步不需要 GPU 或 Agent。
+
+```sh
+domiro --version
+domiro init my-desk
+domiro scene render --project my-desk --backend cpu --output my-desk.tga
+```
+
+**免安装版**：从 [GitHub Releases](https://github.com/yukino2000/Domiro/releases/latest) 下载对应系统的工具包，完整解压，把 `bin` 加入 `PATH`。
+
+CLI 需要 Node.js 22.16+ 或 Bun。两种发行方式都包含 QuickJS 和网页桥接程序，只有带网页的项目才会在首次使用时下载 Chromium（CEF）。运行打包好的独立应用不需要安装 CLI、Node.js 或 Bun。
+
+## 试试动态卡片
 
 示例在源码仓库中。在仓库根目录打开 Windows PowerShell：
 

@@ -1,6 +1,7 @@
 <h1 align="center">Domiro</h1>
 <p align="center"><strong>Desktop pets for AI agents, built on a desktop rendering framework.</strong></p>
 <p align="center">
+  <a href="#install">Install</a> ·
   <a href="https://github.com/yukino2000/Domiro/releases/latest">Download</a> ·
   <a href="docs/README.md">Docs</a> ·
   <a href="docs/quickstart.md">Quickstart</a> ·
@@ -28,9 +29,35 @@ The card follows a 1.8-second curve across the desktop. Type a draft and play it
 - **Build more than a pet.** Create desktop overlays, interactive wallpapers, and floating controls. Put a live web page on a 2D canvas or use it as a texture on a 3D surface. In 3D, a character can walk behind the page and step back in front using scene depth.
 - **Keep the app running without the agent.** Describe scenes and animation tracks in files. Add JS/TS or C/C++ for custom behavior. Build a standalone app that keeps responding to the user after the agent disconnects.
 
-### Try the motion card
+### Inspired by Godot
 
-Download the [portable toolkit](https://github.com/yukino2000/Domiro/releases/latest) for Windows or Linux x64. Extract the whole archive and put its `bin` directory on your `PATH`. The CLI uses Node.js 22.16+ or Bun. QuickJS and the web bridge are included; only projects with web surfaces fetch Chromium (CEF) on first use.
+Domiro draws on [Godot](https://godotengine.org/)'s approach to scenes, animation tracks, and shaders. A track can animate a shader parameter just as it can move a character. Domiro brings those ideas to the desktop: an agent can trigger the whole sequence with one action. You don't need to install Godot or open an editor.
+
+## Install
+
+On **Windows or Linux x64**, install [Domiro](https://www.npmjs.com/package/domiro) with **one** of these commands. The package manager selects the native tools for your platform.
+
+```sh
+npm install -g domiro
+```
+
+```sh
+bun add -g domiro
+```
+
+Try it from any writable directory. This creates a project and renders its first frame to `my-desk.tga` without a GPU or an agent:
+
+```sh
+domiro --version
+domiro init my-desk
+domiro scene render --project my-desk --backend cpu --output my-desk.tga
+```
+
+**Prefer a portable download?** Extract the [release archive](https://github.com/yukino2000/Domiro/releases/latest) for your platform and add its `bin` directory to `PATH`.
+
+The CLI runs on Node.js 22.16+ or Bun. Both distributions include QuickJS and the web bridge. Only projects with web surfaces download Chromium (CEF) on first use. People running the standalone apps you build don't need the CLI, Node.js, or Bun.
+
+## Try the motion card
 
 The examples are in the source repository. From its root in Windows PowerShell:
 
