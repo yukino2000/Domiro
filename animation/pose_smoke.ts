@@ -29,7 +29,7 @@ try {
   const inspectPath = join(work, 'compiled.json');
   writeFileSync(inspectPath, compiled);
   const mesh = JSON.parse(compiled.toString()).meshes[0];
-  const args = ['--mesh', inspectPath, '--mesh-path', 'tail.mesh.json', '--rig', join(project, 'tail.rig.json'),
+  const args = ['--mesh', inspectPath, '--mesh-path', 'tail.mesh', '--rig', join(project, 'tail.rig.json'),
     '--skin', join(project, 'tail.skin.json'), '--clip', join(project, 'tail.clip.json')];
   const snapshot = (time: string, ...extra: string[]) => JSON.parse(requireSuccess(pose, ...args, '--time', time, ...extra).toString());
   const rest = snapshot('0');

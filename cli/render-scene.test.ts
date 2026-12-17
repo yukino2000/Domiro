@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { encodeMesh } from './mesh-codec';
 import { compileScenePackage, validatePlayerCapabilities } from './app-pack';
 import { inspectScene } from './assets';
 import { compileRenderScene, type RenderCamera } from './render-scene';
@@ -32,11 +33,12 @@ const mesh = {
 function withScene(run: (root: string, put: (path: string, doc: unknown) => void) => void): void {
   const root = fs.mkdtempSync(join(tmpdir(), 'domiro-render-assets-'));
   try {
-    const put = (path: string, doc: unknown) => fs.writeFileSync(join(root, path), JSON.stringify(doc));
+    const put = (path: string, doc: unknown) =>
+      fs.writeFileSync(join(root, path), path.endsWith('.mesh') ? encodeMesh(doc) : JSON.stringify(doc));
     put('domiro.project.json', {format: 'domiro.project/1', application: {id: 'render.fields', entryScene: 'view.scene.json'}});
     put('view.scene.json', scene);
-    put('shape.model.json', {format: 'domiro.model/1', meshes: ['shape.mesh.json']});
-    put('shape.mesh.json', mesh);
+    put('shape.model.json', {format: 'domiro.model/1', meshes: ['shape.mesh']});
+    put('shape.mesh', mesh);
     put('lit.material.json', {format: 'domiro.material/1', baseTexture: 'albedo.tga', lightmap: 'baked.tga', baseColorFactor: [1, 0.5, 0.25, 1]});
     // Top-left BGRA: base and lightmap intentionally have different bytes.
     const image = Buffer.alloc(22);
@@ -101,11 +103,11 @@ test('retains UV2 and normal seams and preserves triangle offsets across static 
 
 test('rejects incomplete lightmap UVs, mixed normals, invalid light direction and unsupported texture encodings', () => {
   withScene((root, put) => {
-    put('shape.mesh.json', {...mesh, faces: [{...mesh.faces[0], corners: corners.map(({uv2, ...corner}) => corner)}]});
+    put('shape.mesh', {...mesh, faces: [{...mesh.faces[0], corners: corners.map(({uv2, ...corner}) => corner)}]});
     expect(() => inspectScene(root)).toThrow(/lightmapped face requires uv2/);
-    put('shape.mesh.json', {...mesh, faces: [{...mesh.faces[0], corners: [{...corners[0], normal: undefined}, ...corners.slice(1)]}]});
+    put('shape.mesh', {...mesh, faces: [{...mesh.faces[0], corners: [{...corners[0], normal: undefined}, ...corners.slice(1)]}]});
     expect(() => inspectScene(root)).toThrow(/normal must be authored on all corners/);
-    put('shape.mesh.json', mesh);
+    put('shape.mesh', mesh);
     put('view.scene.json', {...scene, lights: [{...scene.lights[0], direction: [0, 0, 0]}]});
     expect(() => inspectScene(root)).toThrow(/nonzero finite direction/);
     put('view.scene.json', scene);
@@ -181,7 +183,7 @@ test('baseSampler selects scene v5 without duplicating texels and composes with 
     const baseSampler = {wrapS: 'repeat', wrapT: 'mirroredRepeat', minFilter: 'nearestMipmapNearest', magFilter: 'linear'};
     put('lit.material.json', plain);
     const legacy = compileRenderScene(root, inspectScene(root))!;
-    put('shape.mesh.json', {...mesh, faces: [mesh.faces[0], {...mesh.faces[1], material: 'alternate.material.json'}]});
+    put('shape.mesh', {...mesh, faces: [mesh.faces[0], {...mesh.faces[1], material: 'alternate.material.json'}]});
     // The two materials refer to the same bytes, but filtering and wrapping are not properties of the asset.
     put('alternate.material.json', {...plain, baseSampler: {...baseSampler, wrapS: 'clampToEdge', magFilter: 'nearest'}});
     put('lit.material.json', {...plain, baseSampler, toonRamp: [{threshold: -1, color: [1, 1, 1]}],
@@ -193,7 +195,7 @@ test('baseSampler selects scene v5 without duplicating texels and composes with 
     expect(lines).toContain('material opaque 1 1 1 1 0 1 BASE_SAMPLER clampToEdge mirroredRepeat nearestMipmapNearest nearest');
     expect(lines).toContain('material opaque 1 1 1 1 0 1 toon 1 -1 1 1 1 frag 1 baseColor outline 0.125 0 0 0 BASE_SAMPLER repeat mirroredRepeat nearestMipmapNearest linear');
     expect(compiled.resources).toEqual(legacy.resources);
-    put('shape.mesh.json', mesh);
+    put('shape.mesh', mesh);
     put('lit.material.json', plain);
     expect(compileRenderScene(root, inspectScene(root))!.content).toBe(legacy.content);
   });
@@ -367,7 +369,7 @@ function readFrame(root: string, name: string): (x?: number, y?: number) => [num
 
 test.if(Boolean(gpu))('native GPU reads zero, one, two differently directed lights, and the eighth light', () => {
   withScene((root, put) => {
-    put('shape.mesh.json', {...mesh, faces: [{id: 'base', corners: corners.map(corner => ({...corner, normal: [0, 0, 1]}))}]});
+    put('shape.mesh', {...mesh, faces: [{id: 'base', corners: corners.map(corner => ({...corner, normal: [0, 0, 1]}))}]});
     const red = {id: 'red', type: 'directional', direction: [0, 0, 1], color: [1, 0, 0], intensity: 0.5};
     const blue = {...red, id: 'blue', direction: [0, 0, -1], color: [0, 0, 1]};
     const green = {...red, id: 'green', color: [0, 1, 0]};
@@ -394,7 +396,7 @@ test.if(Boolean(gpu))('native GPU samples distinct baked light by the independen
     fs.writeFileSync(join(root, 'baked.tga'), baked);
     put('view.scene.json', {...scene, lights: []});
     function render(u: number): number {
-      put('shape.mesh.json', {...mesh, faces: [{...mesh.faces[0], corners: corners.map(corner => ({...corner, uv2: [u, 0.5]}))}]});
+      put('shape.mesh', {...mesh, faces: [{...mesh.faces[0], corners: corners.map(corner => ({...corner, uv2: [u, 0.5]}))}]});
       const [red, , , alpha] = readFrame(root, `frame-${u}`)();
       expect(alpha).toBe(255);
       return red;
@@ -409,7 +411,7 @@ test.if(Boolean(gpu))('editing one authored toon threshold changes only its face
       lights: [{...scene.lights[0], direction: [0.8, 0, 0.6]}]});
     const positions = [[-1.25, -0.75, 0], [-0.25, -0.75, 0], [-0.75, 0.75, 0]];
     const sides = ['left', 'right'];
-    put('shape.mesh.json', {format: 'domiro.mesh/1',
+    put('shape.mesh', {format: 'domiro.mesh/1',
       vertices: sides.flatMap((side, i) => positions.map(([x, y, z], j) => ({id: `${side}-${j}`, position: [x + 1.5*i, y, z]}))),
       faces: sides.map(side => ({id: side, material: `${side}.material.json`,
         corners: corners.map((corner, j) => ({...corner, vertex: `${side}-${j}`, normal: [0, 0, 1]}))})),
@@ -439,7 +441,7 @@ test.if(Boolean(gpu))('renders staged, source-free emissive and lit fragment pac
       const marker = JSON.parse(fs.readFileSync(join(root, 'domiro.project.json'), 'utf8'));
       put('domiro.project.json', {...marker, camera: {...camera, up: [0, 1, 0]}});
       put('view.scene.json', {...scene, lights: []});
-      put('shape.mesh.json', {...mesh, faces: [mesh.faces[0]]});
+      put('shape.mesh', {...mesh, faces: [mesh.faces[0]]});
       const variants = [
         {nodes: [{id: 'glow', op: 'constant', value: [1, 0.25, 0]}], output: 'glow'},
         {nodes: [{id: 'base', op: 'baseColor'}, {id: 'direct', op: 'directLight'},

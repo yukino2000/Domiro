@@ -8,6 +8,8 @@ import { dlopen, ptr, type Pointer } from 'bun:ffi';
 import { buildApp, compileScenePackage, sceneTriangles, validatePlayerCapabilities, validatePlayerManifest, type CompiledScenePackage } from './app-pack';
 import { importGltf } from './import-gltf';
 import { initProject } from './init';
+import { decodeMesh, encodeMesh } from './mesh-codec';
+import type { Mesh } from './mesh-edit';
 import { nativeFrameFormat, readNativeFrameDescriptor } from './native-frame-release';
 import { behaviorComponentFile } from './release-behavior';
 import { makeCardProject } from '../scripts/card-project';
@@ -21,7 +23,9 @@ const schema = { type: 'object', properties: {}, additionalProperties: false };
 const publicTool = { name: 'rest', action: 'desk.wait', inputSchema: schema, description: 'Wait a moment.' };
 const actionPath = 'actions/wait.action.json';
 const waitAction = { format: 'domiro.action/1', id: 'desk.wait', op: 'wait', durationMs: 120 };
-const writeJson = (path: string, value: unknown) => fs.writeFileSync(path, JSON.stringify(value));
+const writeJson = (path: string, value: unknown) =>
+  fs.writeFileSync(path, path.endsWith('.mesh') ? encodeMesh(value) : JSON.stringify(value));
+const readMesh = (path: string) => decodeMesh(fs.readFileSync(path)) as Mesh;
 
 async function fixture(work: (root: string, project: string, output: string) => void | Promise<void>) {
   const root = fs.mkdtempSync(join(tmpdir(), 'domiro-app-test-'));
@@ -54,11 +58,11 @@ test('rigid socket resolves a static mesh occurrence to the exact compiled hand 
     const scene = JSON.parse(fs.readFileSync(scenePath, 'utf8'));
     scene.instances.push({ id: 'lamp', model: 'lamp.model.json', transform: { scale:[2,4,1], translation:[4,8,1] } });
     writeJson(scenePath, scene);
-    writeJson(join(project,'lamp.model.json'), { format:'domiro.model/1', meshes:['lamp.mesh.json'] });
-    writeJson(join(project,'lamp.mesh.json'), { format:'domiro.mesh/1',
+    writeJson(join(project,'lamp.model.json'), { format:'domiro.model/1', meshes:['lamp.mesh'] });
+    writeJson(join(project,'lamp.mesh'), { format:'domiro.mesh/1',
       vertices:[[0,0,0],[.25,0,0],[0,.25,0]].map((position,i)=>({id:`p${i}`,position})),
       faces:[{id:'glass',corners:[0,1,2].map(i=>({vertex:`p${i}`,uv:[0,0]}))}] });
-    const row = { instance:'lamp',mesh:'lamp.mesh.json',source:{instance:'courier',mesh:'arm.mesh.json',joint:'hand'},
+    const row = { instance:'lamp',mesh:'lamp.mesh',source:{instance:'courier',mesh:'arm.mesh',joint:'hand'},
       jointFromModel:[1,0,0,.1,0,1,0,0,0,0,1,0] };
     configure(project, {attachments:[row]});
     const compiled = compileScenePackage(project);
@@ -75,7 +79,7 @@ test('rigid socket resolves a static mesh occurrence to the exact compiled hand 
     });
     expect(() => compileScenePackage(project)).toThrow(/competing transform writer.*lamp/);
     configure(project, {propertyClips:undefined});
-    configure(project, {attachments:[row],interaction:{grabs:[{mode:'static',instance:'lamp',mesh:'lamp.mesh.json',face:'glass'}]}});
+    configure(project, {attachments:[row],interaction:{grabs:[{mode:'static',instance:'lamp',mesh:'lamp.mesh',face:'glass'}]}});
     expect(() => compileScenePackage(project)).toThrow(/static grab/);
   });
 });
@@ -114,7 +118,7 @@ test('hierarchy rejects unsupported transform writers and only rejects shear at 
     configure(project,{propertyClips:rotate('parent')});
     expect(() => compileScenePackage(project)).toThrow(/model transform track cannot target a parent instance/);
     configure(project,{propertyClips:undefined,interaction:{grabs:[
-      {mode:'static',instance:'parent',mesh:'meshes/desk.mesh.json',face:'front'},
+      {mode:'static',instance:'parent',mesh:'meshes/desk.mesh',face:'front'},
     ]}});
     expect(() => compileScenePackage(project)).toThrow(/static grab cannot move parent instance/);
     const [child,other,parent] = instances;
@@ -133,8 +137,8 @@ test('hierarchy rejects unsupported transform writers and only rejects shear at 
     const transformed = sceneTriangles(project).trim().split('\n')[1]!.split(' ').map(Number);
     expect(transformed[0]).toBeCloseTo(2 * Math.SQRT1_2 * (original[0]! - original[1]!), 6);
     expect(transformed[1]).toBeCloseTo(Math.SQRT1_2 * (original[0]! + original[1]!), 6);
-    const meshPath = join(project,'meshes/desk.mesh.json');
-    const mesh = JSON.parse(fs.readFileSync(meshPath,'utf8'));
+    const meshPath = join(project,'meshes/desk.mesh');
+    const mesh = readMesh(meshPath);
     for (const corner of mesh.faces[0].corners) corner.normal = [0,0,1];
     writeJson(meshPath,mesh);
     expect(() => compileScenePackage(project)).toThrow(/authored normals.*sheared world transform/);
@@ -356,8 +360,8 @@ function installPropertyFixture(project: string) {
     translation: [2, 1, -1], rotation: [0, 0, q, q], scale: [2, 3, 4],
   } });
   writeJson(scenePath, scene);
-  const meshPath = join(project, 'meshes/desk.mesh.json');
-  const mesh = JSON.parse(fs.readFileSync(meshPath, 'utf8'));
+  const meshPath = join(project, 'meshes/desk.mesh');
+  const mesh = readMesh(meshPath);
   mesh.faces[0].material = 'static.material.json';
   mesh.faces[1].material = 'fade.material.json';
   writeJson(meshPath, mesh);
@@ -385,11 +389,11 @@ function installTintFixture(project: string) {
   const scene = JSON.parse(fs.readFileSync(scenePath, 'utf8'));
   const modelPath = join(project, scene.instances[0].model);
   const model = JSON.parse(fs.readFileSync(modelPath, 'utf8'));
-  const mesh = JSON.parse(fs.readFileSync(join(project, model.meshes[0]), 'utf8'));
-  const sibling = 'meshes/sibling.mesh.json';
+  const mesh = readMesh(join(project, model.meshes[0]));
+  const sibling = 'meshes/sibling.mesh';
   writeJson(join(project, sibling), { ...mesh, faces: [mesh.faces[0]] });
   writeJson(modelPath, { ...model, meshes: [...model.meshes, sibling] });
-  const otherMesh = 'meshes/other.mesh.json';
+  const otherMesh = 'meshes/other.mesh';
   writeJson(join(project, otherMesh), { ...mesh, faces: [mesh.faces[0]] });
   writeJson(join(project, 'other.model.json'), { ...model, meshes: [otherMesh] });
   scene.instances.push({ id: 'other', model: 'other.model.json' });
@@ -497,7 +501,7 @@ test('property clips reject unresolved routes, conflicting writers and invalid k
     configure(project, { presentation: { bindings: [{ ...binding, marker: 'missing' }] } });
     expect(() => compileScenePackage(project)).toThrow(/exact marker emitted/);
     configure(project, { presentation: { bindings: [binding] }, interaction: { grabs: [
-      { mode: 'static', instance: 'second', mesh: 'meshes/desk.mesh.json', face: 'front' },
+      { mode: 'static', instance: 'second', mesh: 'meshes/desk.mesh', face: 'front' },
     ] } });
     expect(() => compileScenePackage(project)).toThrow(/competing transform writer.*second/);
   });
@@ -930,10 +934,10 @@ test('only the exact deformed mesh with authored normals requires native skinned
     const scene = JSON.parse(fs.readFileSync(join(project, doc.application.entryScene), 'utf8'));
     const modelPath = join(project, scene.instances[0].model);
     const model = JSON.parse(fs.readFileSync(modelPath, 'utf8'));
-    const mesh = JSON.parse(fs.readFileSync(join(project, original.mesh), 'utf8'));
+    const mesh = readMesh(join(project, original.mesh));
     const skin = JSON.parse(fs.readFileSync(join(project, original.skin), 'utf8'));
-    const second = { mesh: 'second.mesh.json', skin: 'second.skin.json' };
-    const staticMesh = 'static.mesh.json';
+    const second = { mesh: 'second.mesh', skin: 'second.skin.json' };
+    const staticMesh = 'static.mesh';
     const authored = structuredClone(mesh);
     for (const corner of authored.faces[0].corners) corner.normal = [1, 0, 0];
     writeJson(join(project, second.mesh), mesh);
@@ -968,7 +972,7 @@ test('authored rig gravity and damping reject values outside the simulation budg
     const [binding] = doc.deformation;
     const { instance } = binding;
     const mesh = binding.skins[0].mesh;
-    const face = JSON.parse(fs.readFileSync(join(project, mesh), 'utf8')).faces[0].id;
+    const face = readMesh(join(project, mesh)).faces[0].id;
     const rig = { instance, mesh, bodies: [{ id: 'body', joint: 'joint-identity', mass: 1, inertia: [1, 1, 1] }], joints: [] };
     const compile = (settings: Record<string, unknown>) => {
       configure(project, { interaction: {
@@ -1003,7 +1007,7 @@ test('an imported deformation shares pose bytes but keeps separate replacement s
     // Source declaration order is not draw order.
     const [deformation] = projectDoc.deformation;
     const mesh = deformation.skins[0].mesh;
-    const meshSource = JSON.parse(fs.readFileSync(join(project, mesh), 'utf8'));
+    const meshSource = readMesh(join(project, mesh));
     const face = meshSource.faces[0].id;
     const panelSource = fs.readFileSync(resolve(import.meta.dir, '../ui-panel/example.panel.json'), 'utf8');
     fs.writeFileSync(join(project, 'editor.panel.json'), panelSource);
@@ -1112,7 +1116,7 @@ function packageRun(root: string, output: string, runtime: 'desktop' | 'headless
 
 function installPoseControls(project: string) {
   const asset = JSON.parse(fs.readFileSync(resolve(import.meta.dir, '../animation/example/graph.pose.json'), 'utf8'));
-  const mesh = 'meshes/arm.mesh.json';
+  const mesh = 'meshes/arm.mesh';
   const model = 'models/desk.model.json';
   // The morph remains editable even when no authored animation has a channel for it.
   for (const clip of Object.values(asset.clips) as Record<string, unknown>[]) delete clip.morphWeights;
@@ -1156,7 +1160,7 @@ function installPoseControls(project: string) {
 test('a rig grant targets one named body mesh, not every skin of the model', async () => {
   await fixture((_root, project, output) => {
     const { mesh, asset, deformation } = installPoseControls(project);
-    const shirt = 'meshes/shirt.mesh.json';
+    const shirt = 'meshes/shirt.mesh';
     fs.copyFileSync(join(project, mesh), join(project, shirt));
     writeJson(join(project,'models/desk.model.json'), { format:'domiro.model/1', meshes:[shirt,mesh] });
     writeJson(join(project,'shirt.skin.json'), { ...asset.skin, mesh:shirt });
@@ -1222,16 +1226,16 @@ test('clip waits resolve compiled timelines and cannot publish awaited markers a
     expect(() => compileScenePackage(project)).toThrow(/duplicate clip marker at the same time/);
 
     // Distinct staged meshes have separate content-addressed pose resources, even with shared clips.
-    const mesh = 'second.mesh.json';
-    fs.copyFileSync(join(project, 'arm.mesh.json'), join(project, mesh));
-    writeJson(join(project, 'arm.model.json'), { format: 'domiro.model/1', meshes: ['arm.mesh.json', mesh] });
+    const mesh = 'second.mesh';
+    fs.copyFileSync(join(project, 'arm.mesh'), join(project, mesh));
+    writeJson(join(project, 'arm.model.json'), { format: 'domiro.model/1', meshes: ['arm.mesh', mesh] });
     const skin = JSON.parse(fs.readFileSync(join(project, 'arm.skin.json'), 'utf8'));
     writeJson(join(project, 'second.skin.json'), { ...skin, mesh });
     const [pose] = authored.deformation;
     configure(project, { deformation: [{ ...pose, skins: [...pose.skins, { mesh, skin: 'second.skin.json' }] }] });
     writeJson(clipPath, clip);
     const packed = compileScenePackage(project);
-    expect(packed.manifest.deformation?.map(row => row.mesh)).toEqual(['arm.mesh.json', mesh]);
+    expect(packed.manifest.deformation?.map(row => row.mesh)).toEqual(['arm.mesh', mesh]);
     expect(packed.manifest.tools).toContainEqual(expect.objectContaining({ plan: expect.objectContaining({
       root: { op: 'sequence', children: [node, emit] },
     }) }));
@@ -1240,9 +1244,9 @@ test('clip waits resolve compiled timelines and cannot publish awaited markers a
 
 function clipTransportProject(root: string) {
   const { project, install, authored } = clipWaitProject(root);
-  const mesh = 'second.mesh.json';
-  fs.copyFileSync(join(project, 'arm.mesh.json'), join(project, mesh));
-  writeJson(join(project, 'arm.model.json'), { format: 'domiro.model/1', meshes: ['arm.mesh.json', mesh] });
+  const mesh = 'second.mesh';
+  fs.copyFileSync(join(project, 'arm.mesh'), join(project, mesh));
+  writeJson(join(project, 'arm.model.json'), { format: 'domiro.model/1', meshes: ['arm.mesh', mesh] });
   const skin = JSON.parse(fs.readFileSync(join(project, 'arm.skin.json'), 'utf8'));
   writeJson(join(project, 'second.skin.json'), { ...skin, mesh });
   const [pose] = authored.deformation;
@@ -1512,7 +1516,7 @@ test('joint chains are validated by a source-free native package', async () => {
     expect(() => buildApp(project, output)).toThrow(/unit-scale rest ancestors/);
     const card = join(root, 'chain-source');
     makeCardProject(card, 'result', 'motion-only');
-    const passive = { ...chain, instance: 'courier', mesh: 'arm.mesh.json' };
+    const passive = { ...chain, instance: 'courier', mesh: 'arm.mesh' };
     configure(card, { actions: undefined, mcp: undefined, presentation: undefined, events: undefined, propertyClips: undefined,
       ui: undefined, jointChains: [passive] });
     const manifest = buildApp(card, output);
@@ -1550,8 +1554,8 @@ test('pose controls reject wrong input schema, non-compiled targets and nonexclu
       configure(project, { presentation: { bindings: [{ ...bindings[row], ...patch }] } });
       expect(() => compileScenePackage(project)).toThrow(diagnostic);
     }
-    const other = 'meshes/plain.mesh.json';
-    const meshDoc = JSON.parse(fs.readFileSync(join(project, mesh), 'utf8'));
+    const other = 'meshes/plain.mesh';
+    const meshDoc = readMesh(join(project, mesh));
     for (const vertex of meshDoc.vertices) delete vertex.morphs;
     writeJson(join(project, other), meshDoc);
     writeJson(join(project, 'models/desk.model.json'), { format: 'domiro.model/1', meshes: [mesh, other] });
@@ -1611,8 +1615,8 @@ test.if(process.platform === 'win32' && process.env.DOMIRO_PANEL_DESKTOP_TEST ==
     await fixture(async (root, project, output) => {
       const { mesh } = installPoseControls(project);
       const meshFile = join(project, mesh);
-      const doc = JSON.parse(fs.readFileSync(meshFile, 'utf8'));
-      doc.vertices.find((vertex: { id: string }) => vertex.id === 'edge').morphs.lift = [-2, 0, 0];
+      const doc = readMesh(meshFile);
+      doc.vertices.find(vertex => vertex.id === 'edge')!.morphs!.lift = [-2, 0, 0];
       writeJson(meshFile, doc);
       configure(project, { camera: {
         projection: 'orthographic', eye: [10.5, 6, 5], target: [10.5, 6, 0], orthoHeight: 6,
@@ -2138,8 +2142,8 @@ test('multi-surface packages preserve primary order and bind cameras and visibil
 
 test('rich render resources affect revision and preserve legacy triangle slots', async () => {
   await fixture((_root, project) => {
-    const meshPath = join(project, 'meshes/desk.mesh.json');
-    const mesh = JSON.parse(fs.readFileSync(meshPath, 'utf8'));
+    const meshPath = join(project, 'meshes/desk.mesh');
+    const mesh = readMesh(meshPath);
     mesh.faces[0].material = 'paint.material.json';
     writeJson(meshPath, mesh);
     writeJson(join(project, 'paint.material.json'), { format: 'domiro.material/1', baseTexture: 'paint.tga' });
@@ -2176,7 +2180,7 @@ test('a grab selects only the authored face but translates the entire chosen occ
     const scene = JSON.parse(fs.readFileSync(scenePath, 'utf8'));
     scene.instances.push({ ...scene.instances[0], id: 'second', transform: { translation: [3, 0, 0] } });
     writeJson(scenePath, scene);
-    const grab = { instance: 'second', mesh: 'meshes/desk.mesh.json', face: 'front', mode: 'static' } as const;
+    const grab = { instance: 'second', mesh: 'meshes/desk.mesh', face: 'front', mode: 'static' } as const;
     configure(project, { interaction: { grabs: [grab] } });
     const compiled = compileScenePackage(project);
     expect(compiled.manifest.interaction?.grabs).toEqual([{ ...grab,
@@ -2205,7 +2209,7 @@ test('monitor wallpaper has no fixed dimensions, movable border, or resize handl
     expect(compileScenePackage(project).manifest.display?.surfaces).toEqual([surface]);
     if (process.platform === 'win32') expect(buildApp(project, output).display?.surfaces).toEqual([surface]);
     configure(project, { interaction: { grabs: [{
-      instance: 'desk-01', mesh: 'meshes/desk.mesh.json', face: 'front', mode: 'static',
+      instance: 'desk-01', mesh: 'meshes/desk.mesh', face: 'front', mode: 'static',
     }] } });
     expect(() => compileScenePackage(project)).toThrow(/wallpaper surfaces do not accept pointer grabs/);
     configure(project, { interaction: undefined });
@@ -2232,7 +2236,7 @@ const isolatedPackProfile = `
 const gripEvent = {
   ...publicEvent, type: 'desk.gripped', publisher: { grab: { instance: 'desk-01', phase: 'pressed' } },
 } satisfies PublicEvent;
-const deskGrab = { instance: 'desk-01', mesh: 'meshes/desk.mesh.json', face: 'front', mode: 'static' };
+const deskGrab = { instance: 'desk-01', mesh: 'meshes/desk.mesh', face: 'front', mode: 'static' };
 
 test('grip publication requires an exact unique instance and phase with static payload', async () => {
   await fixture((_root, project) => {
@@ -2371,7 +2375,7 @@ test('release compilation never runs the behavior and rejects competing transfor
     const compile = (output?: string) => Bun.spawnSync([process.execPath, '--no-env-file', '--eval', script], {
       cwd: root, env: { ...process.env, DOMIRO_PACK_FIXTURE: JSON.stringify({ profile, project, output }) }, timeout: 20_000,
     });
-    const grab = { instance: 'second', mesh: 'meshes/desk.mesh.json', face: 'front', mode: 'static' };
+    const grab = { instance: 'second', mesh: 'meshes/desk.mesh', face: 'front', mode: 'static' };
     const module = { model: 'desk-01', module: 'never-evaluate.js' };
     configure(project, { behaviors: { modules: [{ ...module, refs: ['second'] }] }, interaction: { grabs: [grab] } });
     expect(compile().stderr.toString()).toMatch(/conflicting behavior and grab owners for "second"/);

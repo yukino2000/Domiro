@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { compileScenePackage } from '../cli/app-pack';
@@ -45,7 +46,7 @@ const root=mkdtempSync(join(tmpdir(),'domiro-texture-blit-'));
 const source=join(root,'source');
 try {
   mkdirSync(source);
-  const put=(name: string, data: unknown)=>writeFileSync(join(source,name),JSON.stringify(data));
+  const put=(name: string, data: unknown)=>writeFileSync(join(source,name),fixtureBytes(data));
   const stamp=`shader_type texture_blit;
 render_mode blend_add;
 uniform sampler2D input_a : hint_blit_source0, filter_nearest, repeat_disable;
@@ -78,10 +79,10 @@ void blit() {
     put(`${id}.material.json`,{format:'domiro.material/1',baseTexture:`${id}.tga`,
       baseSampler:{wrapS:'clampToEdge',wrapT:'clampToEdge',minFilter:'nearest',magFilter:'nearest'},
       fragment:{nodes:[{id:'rgb',op:'baseColor'}],output:'rgb'}});
-    put(`${id}.mesh.json`,{format:'domiro.mesh/1',vertices:[{id:'bl',position:[-.58,-.58,0]},{id:'br',position:[.58,-.58,0]},
+    put(`${id}.mesh`,{format:'domiro.mesh/1',vertices:[{id:'bl',position:[-.58,-.58,0]},{id:'br',position:[.58,-.58,0]},
       {id:'tr',position:[.58,.58,0]},{id:'tl',position:[-.58,.58,0]}],faces:[{id:'face',material:`${id}.material.json`,corners:[
         {vertex:'bl',uv:[0,1]},{vertex:'tl',uv:[0,0]},{vertex:'tr',uv:[1,0]},{vertex:'br',uv:[1,1]}]}]});
-    put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh.json`]});
+    put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh`]});
   }
   put('test.scene.json',{format:'domiro.scene/1',instances:cards.map((id,i)=>({id,model:`${id}.model.json`,transform:{translation:[(i-1)*68/48,0,0]}}))});
   put('change.action.json',{format:'domiro.action/1',id:'change',plan:{lane:'foreground',channels:[],root:{op:'emit',marker:'play'}}});

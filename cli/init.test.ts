@@ -2,6 +2,7 @@ import { expect, spyOn, test } from 'bun:test';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { decodeMesh } from './mesh-codec';
 import { initProject } from './init';
 
 function withParent(run: (parent: string) => void): void {
@@ -13,7 +14,8 @@ function withParent(run: (parent: string) => void): void {
   }
 }
 
-const json = <T>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf8'));
+const json = <T>(file: string): T => file.endsWith('.mesh')
+  ? decodeMesh(fs.readFileSync(file)) as T : JSON.parse(fs.readFileSync(file, 'utf8'));
 type Point = [number, number, number];
 
 for (const existing of [false, true]) {
@@ -31,7 +33,7 @@ for (const existing of [false, true]) {
       const scene = json<{ format: string; instances: { id: string; model: string }[] }>(join(root, project.application.entryScene));
       expect(scene).toEqual({ format: 'domiro.scene/1', instances: [{ id: 'desk-01', model: 'models/desk.model.json' }] });
       const model = json<{ format: string; meshes: string[] }>(join(root, scene.instances[0]!.model));
-      expect(model).toEqual({ format: 'domiro.model/1', meshes: ['meshes/desk.mesh.json'] });
+      expect(model).toEqual({ format: 'domiro.model/1', meshes: ['meshes/desk.mesh'] });
       const mesh = json<{
         format: string;
         vertices: { id: string; position: Point }[];

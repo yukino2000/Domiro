@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { encodeMesh } from './mesh-codec';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { compileScenePackage } from './app-pack';
@@ -29,13 +30,14 @@ function fixture(run: (project: string, base: string, put: (file: string, data: 
   try {
     const project = join(base, 'project');
     fs.mkdirSync(project);
-    const put = (file: string, data: unknown) => fs.writeFileSync(join(project, file), JSON.stringify(data));
+    const put = (file: string, data: unknown) =>
+      fs.writeFileSync(join(project, file), file.endsWith('.mesh') ? encodeMesh(data) : JSON.stringify(data));
     put('domiro.project.json', {format: 'domiro.project/1', application: {id: 'shader.test', entryScene: 'view.scene.json'}});
     put('view.scene.json', {format: 'domiro.scene/1', instances: [{id: 'mesh', model: 'shape.model.json'}]});
-    put('shape.model.json', {format: 'domiro.model/1', meshes: ['shape.mesh.json']});
+    put('shape.model.json', {format: 'domiro.model/1', meshes: ['shape.mesh']});
     const vertices = [[0, 0, 0], [1, 0, 0], [0, 1, 0]].map((position, i) => ({id: String(i), position}));
     const corners = vertices.map(({id}) => ({vertex: id, uv: [0, 0], uv2: [0, 0]}));
-    put('shape.mesh.json', {format: 'domiro.mesh/1', vertices, faces: ['a', 'b'].map(id => ({id, material: `${id}.material.json`, corners}))});
+    put('shape.mesh', {format: 'domiro.mesh/1', vertices, faces: ['a', 'b'].map(id => ({id, material: `${id}.material.json`, corners}))});
     put('a.material.json', material);
     put('b.material.json', {...material, shader: 'swatch.shader'});
     for (const suffix of ['.shader', '.gdshader']) fs.writeFileSync(join(project, `swatch${suffix}`), shader);
@@ -283,10 +285,10 @@ test.if(haveGodot && haveGlslang)('packs spatial stencil groups as metadata only
       rejectScene();
     }
     put('view.scene.json', stem);
-    put('dots.mesh.json', {format: 'domiro.mesh/1', primitive: 'points', vertices: [{id: 'p', position: [0, 0, 0]}]});
-    put('shape.model.json', {format: 'domiro.model/1', meshes: ['shape.mesh.json', 'dots.mesh.json']});
+    put('dots.mesh', {format: 'domiro.mesh/1', primitive: 'points', vertices: [{id: 'p', position: [0, 0, 0]}]});
+    put('shape.model.json', {format: 'domiro.model/1', meshes: ['shape.mesh', 'dots.mesh']});
     rejectScene();
-    put('shape.model.json', {format: 'domiro.model/1', meshes: ['shape.mesh.json']});
+    put('shape.model.json', {format: 'domiro.model/1', meshes: ['shape.mesh']});
     put('b.material.json', {format: 'domiro.material/1', toonOutline: {thickness: 0.125, color: [0, 0, 0]}});
     rejectScene();
     put('b.material.json', {...material, shader: 'swatch.shader'});

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
+import { encodeMesh } from './mesh-codec';
 import { triangulate, type Vec2, type Vec3 } from './asset-triangulation';
 import { maxPngBytes, pngToTga } from './import-gltf-image';
 import { compactTga } from './tga-rle';
@@ -1110,11 +1111,11 @@ export function importGltf(inputFile: string, outputDir: string): ImportResult {
           faces += primitive.indices.length / 3;
           deltas += primitive.positions.length * primitive.morphs.length;
           if (vertices > maxVertices || faces > maxFaces || deltas > maxMorphDeltas) fail('output', 'expanded geometry exceeds the vertex, triangle or morph delta budget');
-          const path = `meshes/node-${node}-primitive-${p}.mesh.json`;
+          const path = `meshes/node-${node}-primitive-${p}.mesh`;
           const sourceMaterial = materialFor(primitive);
           if (!sourceMaterial?.doubleSided) hasSingleSided = true;
           if (!sourceMaterial?.asset.fragment) hasCoreMaterial = true;
-          emit(path, bake(primitive, geometryWorld, flipped, at, rig, sourceMaterial?.path));
+          emit(path, encodeMesh(bake(primitive, geometryWorld, flipped, at, rig, sourceMaterial?.path)));
           if (binding && rig) {
             matrices += rig.asset.joints.length;
             if (matrices > maxMorphDeltas) fail('output', 'inverse bind matrix budget exceeded');
@@ -1173,10 +1174,7 @@ export function importGltf(inputFile: string, outputDir: string): ImportResult {
       fs.mkdirSync(join(staging, dir));
     }
     for (const [path, value] of outputs) {
-      // Generated meshes repeat the same nesting for every corner; preserve
-      // all numbers and editable fields without duplicating indentation.
-      const indent = path.endsWith('.mesh.json') ? 0 : 2;
-      fs.writeFileSync(join(staging, path), Buffer.isBuffer(value) ? value : `${JSON.stringify(value, null, indent)}\n`, { flag: 'wx' });
+      fs.writeFileSync(join(staging, path), Buffer.isBuffer(value) ? value : `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' });
     }
     requireFresh();
     if (hasCoreMaterial) warnings.push('Core glTF materials use Domiro base-color lighting, not glTF metallic-roughness shading (even with default PBR factors).');

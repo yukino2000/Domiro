@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
 import os from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname,join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -14,7 +15,7 @@ const out=mkdtempSync(join(os.tmpdir(),'domiro-spatial-fragment-depth-'));
 const source = join(out,'author');
 mkdirSync(source);
 const written:string[]=[];
-const serialize=(v:object|string)=>typeof v==='string'?v:JSON.stringify(v);
+const serialize=(v:object|string)=>typeof v==='string'?v:fixtureBytes(v);
 function put(name:string,v:object|string) {
   const p=join(source,name); writeFileSync(p,serialize(v),{flag:'wx'}); written.push(p);
 }
@@ -39,10 +40,10 @@ function quad(name:string,x:number,y:number,program:string) {
   const stem=`fragment-depth-${name}`;
   put(`${stem}.material.json`,{format:'domiro.material/1',shader:program});
   const p=[[-x,-y,0],[x,-y,0],[x,y,0],[-x,y,0]], uv=[[0,0],[1,0],[1,1],[0,1]];
-  put(`${stem}.mesh.json`,{format:'domiro.mesh/1',vertices:p.map((position,i)=>({id:`v${i}`,position})),
+  put(`${stem}.mesh`,{format:'domiro.mesh/1',vertices:p.map((position,i)=>({id:`v${i}`,position})),
     faces:[[0,1,2],[0,2,3]].map((f,i)=>({id:`t${i}`,material:`${stem}.material.json`,
       corners:f.map(index=>({vertex:`v${index}`,uv:uv[index],normal:[0,0,1]}))}))});
-  put(`${stem}.model.json`,{format:'domiro.model/1',meshes:[`${stem}.mesh.json`]});
+  put(`${stem}.model.json`,{format:'domiro.model/1',meshes:[`${stem}.mesh`]});
 }
 const instance=(id:string,model:string,y:number,z:number)=>({id,model:`fragment-depth-${model}.model.json`,transform:{translation:[0,y,z]}});
 const bg=instance('backing','backing',0,-1);

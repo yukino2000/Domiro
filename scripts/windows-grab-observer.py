@@ -85,7 +85,7 @@ def scenario(root, cli, player, zig):
     marker = project/'domiro.project.json'
     data = json.loads(marker.read_bytes())
     model = 'desk-01'
-    data['interaction'] = {'grabs': [{'instance': model, 'mesh': 'meshes/desk.mesh.json', 'face': 'front', 'mode': 'static'}]}
+    data['interaction'] = {'grabs': [{'instance': model, 'mesh': 'meshes/desk.mesh', 'face': 'front', 'mode': 'static'}]}
     put(marker, data)
     subprocess.run([cli, 'build', '--project', project, '--output', base], check=True, stdout=subprocess.DEVNULL)
     shutil.rmtree(project)

@@ -2,6 +2,7 @@
 // Writes only a temporary author project; GPU execution uses the sealed fixture after source removal.
 import assert from 'node:assert/strict';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -16,7 +17,7 @@ const written: string[]=[];
 const cleanSource=()=> { while(written.length) unlinkSync(written.pop()!); };
 const put=(name: string,value: string|object)=> {
   const path=join(source,name);
-  writeFileSync(path,typeof value==='string'||Buffer.isBuffer(value) ? value : JSON.stringify(value),{flag:'wx'});
+  writeFileSync(path,typeof value==='string'||Buffer.isBuffer(value) ? value : fixtureBytes(value),{flag:'wx'});
   written.push(path);
 };
 const output=mkdtempSync(join(os.tmpdir(),'domiro-spatial-discard-'));
@@ -51,8 +52,8 @@ const addModel=(name: string,triangles: Triangle[])=> {
   const vertices=triangles.flatMap((face,i)=>face.positions.map((position,j)=>({id:`v${i}_${j}`,position})));
   const faces=triangles.map(({u,material},i)=>({id:`f${i}`,...(material ? {material} : {}),
     corners:vertices.slice(i*3,i*3+3).map(({id})=>({vertex:id,uv:[u,.5],normal:[0,0,1]}))}));
-  put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh.json`]});
-  put(`${id}.mesh.json`,{format:'domiro.mesh/1',vertices,faces});
+  put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh`]});
+  put(`${id}.mesh`,{format:'domiro.mesh/1',vertices,faces});
   return `${id}.model.json`;
 };
 const width=256,height=160;

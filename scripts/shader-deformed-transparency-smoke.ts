@@ -2,6 +2,7 @@
 // Writes only a temporary author project; GPU execution uses the sealed fixture after source removal.
 import assert from 'node:assert/strict';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -14,7 +15,7 @@ assert(probe && player && godot && glslang && backends.length &&
 const written: string[] = [];
 const put = (name: string, value: string | object) => {
   const path = join(source, name);
-  writeFileSync(path, typeof value === 'string' ? value : JSON.stringify(value), {flag:'wx'});
+  writeFileSync(path, typeof value === 'string' ? value : fixtureBytes(value), {flag:'wx'});
   written.push(path);
 };
 const cleanSource = () => {
@@ -42,8 +43,8 @@ const addModel = (name: string, pieces: Piece[]) => {
       faces.push({id:`t${faces.length}`,material:`${id}.material.json`,
         corners:triangle.map(i=>({vertex:vertices[offset+i]!.id,uv:[u,0],normal:[0,0,1]}))});
   }
-  put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh.json`]});
-  put(`${id}.mesh.json`,{format:'domiro.mesh/1',vertices,faces});
+  put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh`]});
+  put(`${id}.mesh`,{format:'domiro.mesh/1',vertices,faces});
 };
 const addShader = (name: string, vertex: string, fragment: string) => {
   const id=`dt-${name}`;

@@ -25,8 +25,10 @@ def command(*args):
 def author(folder):
     folder.mkdir()
 
+    import runpy
+    write_asset = runpy.run_path(str(Path(__file__).with_name('fixture_mesh.py')))['write_asset']
     def put(name, doc):
-        (folder / name).write_text(json.dumps(doc), encoding='utf8')
+        write_asset(folder / name, doc)
 
     # Independent markers, each fully weighted to a single real animated bone.
     # The short offset marker on each body exposes its visible orientation.
@@ -47,8 +49,8 @@ def author(folder):
             vertices.append({'id': v, 'position': [x + sx * half, y + sy * half, 0], 'weights': {joint: 1}})
             corners.append({'vertex': v, 'uv': [(sx+1)/2, (sy+1)/2], 'normal': [0, 0, 1]})
         faces.append({'id': face, 'corners': corners, 'material': leaf})
-    put('mesh.json', {'format': 'domiro.mesh/1', 'faces': faces, 'vertices': vertices})
-    put('model.json', {'format': 'domiro.model/1', 'meshes': ['mesh.json']})
+    put('body.mesh', {'format': 'domiro.mesh/1', 'faces': faces, 'vertices': vertices})
+    put('model.json', {'format': 'domiro.model/1', 'meshes': ['body.mesh']})
     put('scene.json', {'format': 'domiro.scene/1', 'instances': [
         {'id': who, 'model': 'model.json', 'transform': {'translation': [x, 0, 0]}}
         for who, x in [('A', -2.1), ('B', 2.1)]]})
@@ -62,7 +64,7 @@ def author(folder):
     for name, parent, (x, y) in bones:
         px, py = rest_model[parent] if parent is not None else (0, 0)
         rest_model[name] = (px + x, py + y)
-    put('skin.json', {'format': 'domiro.skin/1', 'rig': 'character', 'mesh': 'mesh.json',
+    put('skin.json', {'format': 'domiro.skin/1', 'rig': 'character', 'mesh': 'body.mesh',
                       'modelFromRig': matrix(0, 0), 'inverseBind': {name: matrix(-x, -y) for name, (x, y) in rest_model.items()}})
     for name, points in [('idle', [(0, 0, 0), (.6, 0, .25), (1.2, 0, 0)]), ('jump', [(0, -1.25, .15), (1.2, -1.25, .15)])]:
         put(f'{name}.json', {'format': 'domiro.clip/1', 'rig': 'character', 'duration': 1.2,
@@ -73,7 +75,7 @@ def author(folder):
     frame = [0, -math.sqrt(.5), 0, math.sqrt(.5)]
     put('domiro.project.json', {
         'format': 'domiro.project/1', 'application': {'id': 'domiro.t10-grip', 'entryScene': 'scene.json'},
-        'deformation': [{'instance': who, 'rig': 'rig.json', 'skins': [{'mesh': 'mesh.json', 'skin': 'skin.json'}],
+        'deformation': [{'instance': who, 'rig': 'rig.json', 'skins': [{'mesh': 'body.mesh', 'skin': 'skin.json'}],
                          'clips': {'idle': 'idle.json', 'jump': 'jump.json'},
                          'graph': {'initial': 'idle', 'parameters': {}, 'states': {'idle': {'clip': 'idle', 'loop': True}}, 'transitions': []}}
                         for who in ['A', 'B']],
@@ -87,16 +89,16 @@ def author(folder):
                      'up': [0, 1, 0], 'orthoHeight': 7}],
         'viewports': [{'id': 'desktop', 'camera': 'stage'}],
         'interaction': {
-            'grabs': [{'instance': 'A', 'mesh': 'mesh.json', 'face': part, 'mode': 'rig', 'body': part, 'point': [0, 0, 0]}
+            'grabs': [{'instance': 'A', 'mesh': 'body.mesh', 'face': part, 'mode': 'rig', 'body': part, 'point': [0, 0, 0]}
                       for part in ['torso', 'hand']],
-            'rigs': [{'instance': 'A', 'mesh': 'mesh.json', 'gravity': [0, -9.81, 0], 'dampingPerSecond': 9, 'returnSeconds': .55,
+            'rigs': [{'instance': 'A', 'mesh': 'body.mesh', 'gravity': [0, -9.81, 0], 'dampingPerSecond': 9, 'returnSeconds': .55,
                       'bodies': [{'id': joint, 'joint': joint, 'mass': mass, 'inertia': [1, 1, 1]}
                                  for joint, mass in [('torso', 3), ('hand', 1)]],
                       'joints': [{'parent': 'torso', 'child': 'hand', 'parentAnchor': {'rotation': frame},
                                   'childAnchor': {'translation': [-1.2, 0, 0], 'rotation': frame},
                                   'limits': {'linear': [[0, 0]] * 3, 'swing': 0, 'twist': [-1.2, 1.2]}}]}],
         },
-        'jointChains': [{'instance': 'A', 'mesh': 'mesh.json', 'joints': ['scalp', 'tip'], 'maxSwingRadians': .62}],
+        'jointChains': [{'instance': 'A', 'mesh': 'body.mesh', 'joints': ['scalp', 'tip'], 'maxSwingRadians': .62}],
     })
 
 

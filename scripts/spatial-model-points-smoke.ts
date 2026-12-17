@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import os from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname,join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 import {inspectScene} from '../cli/assets';
@@ -10,7 +11,7 @@ const [player,probe,godot,glslang]=process.argv.slice(2);
 assert(player&&probe&&godot&&glslang,'usage: bun scripts/spatial-model-points-smoke.ts PLAYER OWNERSHIP_PROBE GODOT_DIR GLSLANG_DIR');
 const shaderTools={godotDirectory:resolve(godot),glslangDirectory:resolve(glslang)};
 const temp=mkdtempSync(join(os.tmpdir(),'domiro-model-points-')),source=join(temp,'source');
-const put=(name:string,value:object|string)=>writeFileSync(join(source,name),typeof value==='string'?value:JSON.stringify(value));
+const put=(name:string,value:object|string)=>writeFileSync(join(source,name),typeof value==='string'?value:fixtureBytes(value));
 const shader=`shader_type spatial;
 render_mode unshaded;
 void vertex() { POINT_SIZE = VERTEX.x < -1.0 ? 25.0 : 9.0; }
@@ -32,7 +33,7 @@ const tag={format:'domiro.project/1',application:{id:'domiro.conformance.model-p
   cameras:[{id:'camera',projection:'orthographic',eye:[0,0,6],target:[0,0,0],up:[0,1,0],orthoHeight:5}],
   viewports:[{id:'view',camera:'camera'}]};
 function model(id:string,vertices:number[][],points=false) {
-  const material=`${id}.material.json`,mesh=`${id}.mesh.json`,name=`${id}.model.json`;
+  const material=`${id}.material.json`,mesh=`${id}.mesh`,name=`${id}.model.json`;
   if(!points) {
     put(material,{format:'domiro.material/1',shader:`${id}.gdshader`});
     put(`${id}.gdshader`,'shader_type spatial; render_mode unshaded, cull_disabled; void fragment(){ALBEDO=vec3(1.0,0.0,0.0);}');
@@ -68,18 +69,18 @@ try {
   mkdirSync(source);
   put('point.gdshader',shader);
   put('point.material.json',{format:'domiro.material/1',shader:'point.gdshader'});
-  put('posed.mesh.json',pointMesh);
+  put('posed.mesh',pointMesh);
   put('fixture.scene.json',{format:'domiro.scene/1',instances:[model('posed',[],true),
     model('occluder',[[-.77,-.75,1],[-.23,-.75,1],[-.5,-.22,1]]),
     model('control',[[1,-.6,0],[2.4,-.6,0],[1.7,.9,0]]),
     // A covered pixel stays point-owned even when a farther face is drawn later.
     model('far',[[-.62,.87,-1],[-.38,.87,-1],[-.5,1.13,-1]])]});
   put('fixture.rig.json',{format:'domiro.rig/1',id:'fixture',joints:[{id:'root',parent:null}]});
-  put('fixture.skin.json',{format:'domiro.skin/1',rig:'fixture',mesh:'posed.mesh.json',modelFromRig:identity,inverseBind:{root:identity}});
+  put('fixture.skin.json',{format:'domiro.skin/1',rig:'fixture',mesh:'posed.mesh',modelFromRig:identity,inverseBind:{root:identity}});
   put('rise.clip.json',clip([0,0,0],move));
   put('moved.clip.json',clip(move,move));
   const marker=(moved:boolean)=>({...tag,deformation:[{instance:'posed',rig:'fixture.rig.json',
-    skins:[{mesh:'posed.mesh.json',skin:'fixture.skin.json'}],clips:{rise:'rise.clip.json',moved:'moved.clip.json'},
+    skins:[{mesh:'posed.mesh',skin:'fixture.skin.json'}],clips:{rise:'rise.clip.json',moved:'moved.clip.json'},
     ...(moved?{restClip:'moved'}:{})}]});
   put('domiro.project.json',marker(false));
   const inspected=inspectScene(source,undefined,shaderTools).meshes[0];
@@ -88,7 +89,7 @@ try {
   const rest=seal('rest');
   put('domiro.project.json',marker(true));const moved=seal('moved');
   const {primitive:_points,material:_material,...flat}=pointMesh;
-  put('posed.mesh.json',{...flat,faces:faces.map(f=>({...f,material:'point.material.json'}))});
+  put('posed.mesh',{...flat,faces:faces.map(f=>({...f,material:'point.material.json'}))});
   assert.throws(()=>compileScenePackage(source,{shaderTools}),/POINT_SIZE and POINT_COORD require a point mesh/);
   rmSync(source,{recursive:true});assert(!existsSync(source));
   for(const backend of ['vulkan','opengl']) {

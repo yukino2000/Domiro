@@ -2,6 +2,7 @@
 // Exercises directly loaded headless Vulkan fog.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { fixtureBytes } from './fixture-bytes';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import os from 'node:os';
@@ -14,7 +15,7 @@ mkdirSync(evidence);
 const source = join(evidence, 'author');
 mkdirSync(source);
 const sha = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
-const put = (name: string, value: unknown) => writeFileSync(join(source, name), JSON.stringify(value));
+const put = (name: string, value: unknown) => writeFileSync(join(source, name), fixtureBytes(value));
 const project = {
   format: 'domiro.project/1', application: {id: 'proof.fog', entryScene: 'stage.scene.json'},
   display: {surfaces: [{id: 'frame', viewport: 'desk', layer: 'regular', extent: {mode: 'fixed', width: 192, height: 128, unit: 'dip'}}]},
@@ -28,9 +29,9 @@ const project = {
   propertyClips: [{id: 'thin', duration: 2, tracks: [{target: {fogVolume: 'red', property: 'uniforms.fade'}, keys: [{time: 0, value: 1}, {time: 2, value: 0}]}]}],
 };
 put('change.action.json', {format: 'domiro.action/1', id: 'fog.change', plan: {lane: 'foreground', channels: [], root: {op: 'emit', marker: 'go'}}});
-put('stage.model.json', {format: 'domiro.model/1', meshes: ['blocker.mesh.json']});
+put('stage.model.json', {format: 'domiro.model/1', meshes: ['blocker.mesh']});
 const corners = [[-0.35,-0.4,2.5],[0.35,-0.4,2.5],[0.35,0.4,2.5],[-0.35,0.4,2.5]].map((position,i) => ({id: `p${i}`, position}));
-put('blocker.mesh.json', {format: 'domiro.mesh/1', vertices: corners,
+put('blocker.mesh', {format: 'domiro.mesh/1', vertices: corners,
   faces: [{id: 'card', material: 'navy.material.json', corners: corners.map(({id}) => ({vertex: id, uv: [0,0]}))}]});
 put('navy.material.json', {format: 'domiro.material/1', baseColorFactor: [0,0,0.8,1]});
 writeFileSync(join(source, 'red.gdshader'), `shader_type fog;

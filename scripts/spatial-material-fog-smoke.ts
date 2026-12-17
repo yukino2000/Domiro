@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -11,7 +12,7 @@ assert(player && godotDirectory && glslangDirectory && out,
 mkdirSync(out);
 const work=mkdtempSync(join(os.tmpdir(),'domiro-material-fog-')), author=join(work,'author');
 mkdirSync(author);
-const save=(name:string,data:unknown)=>writeFileSync(join(author,name),typeof data==='string'?data:JSON.stringify(data));
+const save=(name:string,data:unknown)=>writeFileSync(join(author,name),typeof data==='string'?data:fixtureBytes(data));
 function seal(id:string){
   const package_=compileScenePackage(author,{shaderTools:{godotDirectory,glslangDirectory}});
   const dir=join(out,id);
@@ -26,9 +27,9 @@ const project={format:'domiro.project/1',application:{id:'domiro.test.material-f
 function quad(id:string,material:string,x:number,y:number,z:number,half=.36){
   const corners=[[-half,-half],[-half,half],[half,half],[half,-half]];
   const verts=corners.map(([a,b],i)=>({id:`p${i}`,position:[a,b,0]}));
-  save(`${id}.mesh.json`,{format:'domiro.mesh/1',vertices:verts,faces:[{id:'q',material:`${material}.material.json`,
+  save(`${id}.mesh`,{format:'domiro.mesh/1',vertices:verts,faces:[{id:'q',material:`${material}.material.json`,
     corners:verts.map(({id},i)=>({vertex:id,normal:[0,0,1],uv:[[0,0],[0,1],[1,1],[1,0]][i]}))}]});
-  save(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh.json`]});
+  save(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh`]});
   return {id,model:`${id}.model.json`,transform:{translation:[x,y,z]}};
 }
 function material(id:string,suffix:string,mode:string,alpha=false){

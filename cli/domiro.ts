@@ -10,6 +10,7 @@ import { buildApp, compileScenePackage, validatePlayerManifest } from './app-pac
 import { splitEdge } from './mesh-edit';
 import { applyMeshOp } from './mesh-authoring';
 import { importGltf } from './import-gltf';
+import { decodeMesh, encodeMesh } from './mesh-codec';
 import { bakeRoomReflection } from './room-reflection-bake';
 import { currentUserProfile } from './trust';
 import { behaviorCommand } from './behavior';
@@ -44,8 +45,9 @@ domiro scene preview [--project <root>] [--profile <name>] [--cache <directory>]
 domiro scene cache --output <cache-directory> [--project <root>] [--profile <name>] [--watch]
 domiro scene render --output <new.tga> [--backend cpu|gpu] [--gpu-backend auto|vulkan|opengl] [--project <root>] [--profile <name>]
 domiro gpu info [--gpu-backend auto|vulkan|opengl]
-domiro mesh split-edge <mesh.json> <vertex-a> <vertex-b> <t> <new-id> [--output <new.json>]
-domiro mesh edit <mesh.json> --op <operation-json> [--output <new.json>]
+domiro mesh inspect <file.mesh>
+domiro mesh split-edge <file.mesh> <vertex-a> <vertex-b> <t> <new-id> [--output <new.mesh>]
+domiro mesh edit <file.mesh> --op <operation-json> [--output <new.mesh>]
 domiro import gltf <input.glb|input.gltf> <new-root>
 domiro build --output <new-app-directory> [--project <root>] [--profile <name>]
 domiro bake reflection --app <app.manifest.json> --origin <x,y,z> --output <new.tga>
@@ -70,6 +72,12 @@ function flags(args:string[], allowed:string[]) {
     values[flag]=value;
   }
   return values;
+}
+function meshResult(data: unknown, output?: string) {
+  if (!output) return data;
+  if (!output.endsWith('.mesh')) throw new UsageError('expected --output <new.mesh>');
+  writeFileSync(output, encodeMesh(data), {flag:'wx'});
+  return {output:resolve(output)};
 }
 async function command(argv:string[]) {
   const [verb,sub,...args]=argv;
@@ -162,18 +170,17 @@ async function command(argv:string[]) {
     prepared?.verifyPublishedRevision(built.directory);
     return runControl(['run',built.directory,'--desktop']);
   }
+  if(verb==='mesh'&&sub==='inspect'&&args.length===1) return decodeMesh(readFileSync(args[0]));
   if(verb==='mesh'&&sub==='edit'&&args.length>=3) {
     const [file,...opts]=args, f=flags(opts,['--op','--output']);
     if(!f['--op']) throw new UsageError('expected --op with a JSON object');
-    const data=applyMeshOp(JSON.parse(readFileSync(file,'utf8')),JSON.parse(f['--op']));
-    if(!f['--output']) return data;
-    writeFileSync(f['--output'],JSON.stringify(data,null,2)+'\n',{flag:'wx'});return {output:resolve(f['--output'])};
+    const data=applyMeshOp(decodeMesh(readFileSync(file)),JSON.parse(f['--op']));
+    return meshResult(data,f['--output']);
   }
   if(verb==='mesh'&&sub==='split-edge'&&args.length>=5) {
     const [file,a,b,t,id,...opts]=args, out=flags(opts,['--output'])['--output'];
-    const data=splitEdge(JSON.parse(readFileSync(file,'utf8')),a,b,Number(t),id);
-    if(!out) return data;
-    writeFileSync(out,JSON.stringify(data,null,2)+'\n',{flag:'wx'}); return {output:resolve(out)};
+    const data=splitEdge(decodeMesh(readFileSync(file)),a,b,Number(t),id);
+    return meshResult(data,out);
   }
   if(verb==='scene'&&['inspect','render'].includes(sub)) {
     const f=flags(args,sub==='inspect'?['--project']:['--project','--profile','--backend','--gpu-backend','--output']), project=f['--project']??'.';

@@ -2,6 +2,7 @@
 // Writes only a temporary author project; GPU execution uses the sealed fixture after source removal.
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -14,7 +15,7 @@ const out=mkdtempSync(join(os.tmpdir(),'domiro-spatial-vertex-channels-'));
 const source = join(out,'author');
 mkdirSync(source);
 const writes:string[]=[];
-const text=(value:object|string)=>typeof value==='string'?value:JSON.stringify(value);
+const text=(value:object|string)=>typeof value==='string'?value:fixtureBytes(value);
 function put(name:string,value:object|string) {
   const path=join(source,name); writeFileSync(path,text(value),{flag:'wx'}); writes.push(path);
 }
@@ -44,14 +45,14 @@ const rigJoints=[{id:'root',parent:null}];
 if (bones) rigJoints.unshift({id:'unrelated',parent:null});
 const joints=bones?[...rigJoints,{id:'tip',parent:'root'}]:rigJoints;
 const skin=(id:string)=>({instance:id,rig:'svc.rig.json',
-  skins:[{mesh:`svc-${id}.mesh.json`,skin:`svc-${id}.skin.json`}],clips:{rise:'svc-rise.clip.json'}});
+  skins:[{mesh:`svc-${id}.mesh`,skin:`svc-${id}.skin.json`}],clips:{rise:'svc-rise.clip.json'}});
 const marker={format:'domiro.project/1', application:{id:bones?'domiro.conformance.mesh-bones':'domiro.conformance.vertex-channels',entryScene:'svc.scene.json'},
   display:{surfaces:[{id:'main',viewport:'view',layer:'regular',extent:{mode:'fixed',unit:'dip',width,height}}]},
   cameras:[{id:'camera',projection:'orthographic',eye:[0,0,5],target:[0,0,0],up:[0,1,0],orthoHeight:4}],
   viewports:[{id:'view',camera:'camera'}],deformation:bones?[skin('tail'),skin('right')]:[skin('tail')]};
 const i4=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 const mat=(id:string)=>`svc-${id}.material.json`;
-const mesh=(id:string)=>`svc-${id}.mesh.json`;
+const mesh=(id:string)=>`svc-${id}.mesh`;
 const model=(id:string)=>`svc-${id}.model.json`;
 function quad(id:string,material:string,painted:boolean,cutout=false) {
   const vertices=[[-.6,-.45],[.6,-.45],[.6,.45],[-.6,.45]].map(([x,y],i)=>({id:`v${i}`,position:[x,y,0],
@@ -92,8 +93,10 @@ try {
     ['custom0',[1e-80,0,0,0],/custom0.*binary32/],
   ] as const) {
     const invalid={...tail,vertices:tail.vertices.map((v,i)=>i===0?{...v,[field]:bad}:v)};
-    writeFileSync(join(source,mesh('tail')),text(invalid));
-    assert.throws(pack,error);
+    assert.throws(()=>{
+      writeFileSync(join(source,mesh('tail')),text(invalid));
+      pack();
+    },error);
   }
   if (bones) {
     const withWeights=(weights:Record<string,number>)=>({...tail,vertices:tail.vertices.map((v,i)=>i===0?{...v,weights}:v)});

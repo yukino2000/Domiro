@@ -2,6 +2,7 @@
 // Writes only a temporary author project; GPU execution uses the sealed fixture after source removal.
 import assert from 'node:assert/strict';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -100,7 +101,7 @@ mkdirSync(source);
 const written: string[]=[];
 const put=(name: string,value: string|object)=> {
   const path=join(source,name);
-  writeFileSync(path,typeof value==='string'?value:JSON.stringify(value),{flag:'wx'});
+  writeFileSync(path,typeof value==='string'?value:fixtureBytes(value),{flag:'wx'});
   written.push(path);
 };
 const cleanSource=()=> { while(written.length) unlinkSync(written.pop()!); };
@@ -133,8 +134,8 @@ try {
     const path=`sv-witness.${extension}`;
     put(path,shader);
     put(`${base}.material.json`,{format:'domiro.material/1',shader:path});
-    put(`${base}.model.json`,{format:'domiro.model/1',meshes:[`${base}.mesh.json`]});
-    put(`${base}.mesh.json`,{format:'domiro.mesh/1',vertices:vertices.map(({position},i)=>({id:`v${i}`,position})),
+    put(`${base}.model.json`,{format:'domiro.model/1',meshes:[`${base}.mesh`]});
+    put(`${base}.mesh`,{format:'domiro.mesh/1',vertices:vertices.map(({position},i)=>({id:`v${i}`,position})),
       faces:[{id:'triangle',material:`${base}.material.json`,corners:order.map(i=>({vertex:`v${i}`,uv:vertices[i].uv,normal:[0,0,1]}))}]});
     instances.push({id:extension,model:`${base}.model.json`,transform:{translation:[translation,0,0]}});
   }
@@ -150,8 +151,8 @@ void fragment() {
 void light() { DIFFUSE_LIGHT += route_light * ATTENUATION; }
 `);
     put(`${base}.material.json`,{format:'domiro.material/1',shader:`${base}.gdshader`});
-    put(`${base}.model.json`,{format:'domiro.model/1',meshes:[`${base}.mesh.json`]});
-    put(`${base}.mesh.json`,{format:'domiro.mesh/1',vertices:litPoints.map((position,i)=>({id:`v${i}`,position})),
+    put(`${base}.model.json`,{format:'domiro.model/1',meshes:[`${base}.mesh`]});
+    put(`${base}.mesh`,{format:'domiro.mesh/1',vertices:litPoints.map((position,i)=>({id:`v${i}`,position})),
       faces:[{id:'lit',material:`${base}.material.json`,corners:[0,1,2].map(i=>({vertex:`v${i}`,uv:[0,0],normal:[0,0,1]}))}]});
     instances.push({id:base,model:`${base}.model.json`,transform:{translation:[x,litY,litZ]}});
   }

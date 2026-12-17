@@ -47,7 +47,8 @@ def owned_pixels(hwnd,width,height,points):
 
 def exercise(root,cli,fragment=False):
     src,app=root/'source',root/'pack';src.mkdir()
-    def write(name,value): (src/name).write_text(json.dumps(value),encoding='utf8')
+    write_asset = runpy.run_path(str(Path(__file__).with_name('fixture_mesh.py')))['write_asset']
+    def write(name, value): write_asset(src / name, value)
     for name,rgba,x in [('door',[0,1,0,1],0),('lamp',[1,0,0,1],-1)]:
         material={'format':'domiro.material/1','baseColorFactor':rgba,'alphaMode':'blend' if name=='lamp' else 'opaque'}
         if fragment:
@@ -58,8 +59,8 @@ def exercise(root,cli,fragment=False):
                 {'id':'factor','op':'constant','value':[1,1,1]},{'id':'color','op':'mix','a':'base','b':'tint','t':'factor'}],'output':'color'}
         write(name+'.mat.json',material)
         corners=[(.1,-.12),(.9,-.12),(.9,.12),(.1,.12)] if name=='door' else [(-.2,-.2),(.2,-.2),(.2,.2),(-.2,.2)]
-        write(name+'.mesh.json',{'format':'domiro.mesh/1','vertices':[{'id':str(i),'position':[a,b,0]} for i,(a,b) in enumerate(corners)],'faces':[{'id':'face','material':name+'.mat.json','corners':[{'vertex':str(i),'uv':[0,0]} for i in range(4)]}]})
-        write(name+'.model.json',{'format':'domiro.model/1','meshes':[name+'.mesh.json']})
+        write(name+'.mesh',{'format':'domiro.mesh/1','vertices':[{'id':str(i),'position':[a,b,0]} for i,(a,b) in enumerate(corners)],'faces':[{'id':'face','material':name+'.mat.json','corners':[{'vertex':str(i),'uv':[0,0]} for i in range(4)]}]})
+        write(name+'.model.json',{'format':'domiro.model/1','meshes':[name+'.mesh']})
     write('stage.json',{'format':'domiro.scene/1','instances':[{'id':s,'model':s+'.model.json','transform':{'translation':[x,0,0]}} for s,x in [('door',0),('lamp',-1)]]})
     write('card.json',{'id':'card','title':'Property position','root':{'id':'body','type':'column','children':[{'type':'textInput','id':'draft','label':'Draft','style':{'height':24}}]}})
     def track(target,begin,end):return {'target':target,'keys':[{'time':0,'value':begin},{'time':.8,'value':end}]}

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname,join,resolve} from 'node:path';
 import os from 'node:os';
 import {compileScenePackage} from '../cli/app-pack';
@@ -35,14 +36,14 @@ const project={format:'domiro.project/1',application:{id:'domiro.conformance.spa
 const names=['blend','cutout','a2c','a2c1','ordinary'];
 function pack(){
   const source=realpathSync.native(mkdirSync(join(out,'author'),{recursive:true}) ?? join(out,'author'));
-  const put=(name:string,data:object|string)=>writeFileSync(join(source,name),typeof data==='string'?data:JSON.stringify(data));
+  const put=(name:string,data:object|string)=>writeFileSync(join(source,name),typeof data==='string'?data:fixtureBytes(data));
   try {
     const quad=(id:string,which:string,hx:number,hy:number,ext:string)=>{
       const pos=[[-hx,-hy,0],[hx,-hy,0],[hx,hy,0],[-hx,hy,0]],uv=[[0,0],[1,0],[1,1],[0,1]];
       if (which) put(`${id}.material.json`,{format:'domiro.material/1',shader:`${which}.${ext}`});
-      put(`${id}.mesh.json`,{format:'domiro.mesh/1',vertices:pos.map((position,i)=>({id:`v${i}`,position})),
+      put(`${id}.mesh`,{format:'domiro.mesh/1',vertices:pos.map((position,i)=>({id:`v${i}`,position})),
         faces:[[0,1,2],[0,2,3]].map((row,i)=>({id:`f${i}`,...(which?{material:`${id}.material.json`}:{}),corners:row.map(k=>({vertex:`v${k}`,normal:[0,0,1],uv:uv[k]}))}))});
-      put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh.json`]});
+      put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh`]});
     };
     for(const [key,body] of Object.entries(contents))for(const ext of ['shader','gdshader'])put(`${key}.${ext}`,body);
     quad('backdrop','backdrop',2.99,1.99,'shader'); quad('stop','stop',.05,1.9,'shader');

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -9,7 +10,7 @@ const [player,godotDirectory,glslangDirectory]=process.argv.slice(2).map(p=>reso
 assert(player&&godotDirectory&&glslangDirectory,
   'usage: bun scripts/spatial-skin-diffusion-smoke.ts PLAYER GODOT_DIR GLSLANG_DIR');
 const work=mkdtempSync(join(os.tmpdir(),'domiro-skin-')), author=join(work,'author');
-const save=(name:string,data:unknown)=>writeFileSync(join(author,name),typeof data==='string'?data:JSON.stringify(data));
+const save=(name:string,data:unknown)=>writeFileSync(join(author,name),typeof data==='string'?data:fixtureBytes(data));
 const width=512, height=256;
 const project={format:'domiro.project/1',application:{id:'domiro.test.skin-diffusion',entryScene:'scene.json'},
   display:{surfaces:[{id:'main',viewport:'view',layer:'regular',extent:{mode:'fixed',unit:'dip',width,height}}]},
@@ -17,9 +18,9 @@ const project={format:'domiro.project/1',application:{id:'domiro.test.skin-diffu
   viewports:[{id:'view',camera:'front'}],rendering:{msaa:1,directionalShadows:true}};
 function model(id:string,hx:number,hy:number,material?:string) {
   const vertices=[[-hx,-hy,0],[-hx,hy,0],[hx,hy,0],[hx,-hy,0]].map((position,i)=>({id:`v${i}`,position}));
-  save(`${id}.mesh.json`,{format:'domiro.mesh/1',vertices,faces:[{id:'quad',...(material?{material:`${material}.material.json`}:{}),
+  save(`${id}.mesh`,{format:'domiro.mesh/1',vertices,faces:[{id:'quad',...(material?{material:`${material}.material.json`}:{}),
     corners:vertices.map(({id:vertex},i)=>({vertex,normal:[0,0,1],uv:[[0,0],[0,1],[1,1],[1,0]][i]}))}]});
-  save(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh.json`]});
+  save(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh`]});
 }
 function pack(id:string, source:string, fog:boolean, suffix='gdshader') {
   save(`skin.${suffix}`,source);

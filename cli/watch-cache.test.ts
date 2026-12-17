@@ -3,6 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { initProject } from './init';
+import { decodeMesh, encodeMesh } from './mesh-codec';
+import type { Mesh } from './mesh-edit';
 import { watchCache, watchSourcePreview } from './watch-cache';
 
 test('desktop watch rejects a cache nested under the source before building', async () => {
@@ -25,7 +27,7 @@ test('watch rejects a broken mesh without switching current, then publishes the 
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12_000);
   try {
     initProject(root);
-    const mesh = join(root, 'meshes', 'desk.mesh.json'), original = JSON.parse(readFileSync(mesh,'utf8'));
+    const mesh = join(root, 'meshes', 'desk.mesh'), original = decodeMesh(readFileSync(mesh)) as Mesh;
     const player = resolve(import.meta.dir, '../dist', process.platform === 'win32' ? 'domiro-player.exe' : 'domiro-player');
     let first: string | undefined;
     const states: string[] = [];
@@ -42,12 +44,12 @@ test('watch rejects a broken mesh without switching current, then publishes the 
         expect(event.state).toBe('rejected');
         expect(event.lastPublished).toBe(first);
         expect(current).toBe(first);
-        writeFileSync(mesh, JSON.stringify(original));
+        writeFileSync(mesh, encodeMesh(original));
       } else if (states.length === 3) {
         expect(event.state).toBe('published');
         expect(current).toBe(first);
         original.vertices.forEach((v:{position:number[]}) => v.position[1] += .25);
-        writeFileSync(mesh, JSON.stringify(original));
+        writeFileSync(mesh, encodeMesh(original));
       } else {
         expect(event.revision).toBe(current);
         expect(current).not.toBe(first);

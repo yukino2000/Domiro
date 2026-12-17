@@ -55,7 +55,7 @@ function run(binary, args, expectedError) {
   return result;
 }
 
-function buildFixture(author, work, app) {
+function buildFixture(author, work, app, { encodeMesh, decodeMesh }) {
   const source = join(work, 'source');
   run(author, ['init', source]);
   const mark = join(source, 'domiro.project.json');
@@ -64,11 +64,11 @@ function buildFixture(author, work, app) {
     extent: { mode: 'fixed', unit: 'dip', width: 80, height: 80 } }] };
   writeJson(mark, config);
   for (const name of readdirSync(source, { recursive: true })) {
-    if (!name.endsWith('.mesh.json')) continue;
+    if (!name.endsWith('.mesh')) continue;
     const mesh = join(source, name);
-    const doc = readJson(mesh);
+    const doc = decodeMesh(readFileSync(mesh));
     for (const face of doc.faces) face.material = 'color.material.json';
-    writeJson(mesh, doc);
+    writeFileSync(mesh, encodeMesh(doc));
   }
   writeJson(join(source, 'color.material.json'), { format: 'domiro.material/1', shader: 'color.gdshader' });
   writeFileSync(join(source, 'color.gdshader'),
@@ -92,10 +92,9 @@ function hasAuthoredGreen(bytes) {
   }
   return false;
 }
-
-function smoke(work, { player, renderer, app, author, backend }) {
+async function smoke(work, { player, renderer, app, author, backend }) {
   const root = join(work, 'app');
-  if (author) buildFixture(realpathSync(author), work, root);
+  if (author) buildFixture(realpathSync(author), work, root, await import('../cli/mesh-codec.ts'));
   else {
     const original = realpathSync(app);
     cpSync(original, root, { recursive: true, dereference: true, filter(path) {
@@ -180,7 +179,7 @@ function smoke(work, { player, renderer, app, author, backend }) {
 const args = argumentsForSmoke();
 const work = mkdtempSync(join(tmpdir(), 'domiro-shader-package-'));
 try {
-  smoke(work, args);
+  await smoke(work, args);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

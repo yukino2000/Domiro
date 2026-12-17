@@ -63,7 +63,7 @@ try {
   await Bun.write(cli, bundled.outputs[0]!);
   for (const [path, id] of [[player,'domiro-player'], [host,'domiro-host'],
     [codegen,'domiro-godot-shader'], [glslang,'glslangValidator']] as const) copyFileSync(path, join(work, id + suffix));
-  for (const name of ['card.model.json','card.mesh.json']) copyFileSync(resolve(import.meta.dir,'../examples/authored-sky',name), join(source,name));
+  for (const name of ['card.model.json','card.mesh']) copyFileSync(resolve(import.meta.dir,'../examples/authored-sky',name), join(source,name));
   json(join(source,'card.material.json'), {format:'domiro.material/1', baseColorFactor:[1,1,1,1]});
   const skyPath = join(source,'ambient.gdshader');
   const scenePath = join(source,'scene.json');

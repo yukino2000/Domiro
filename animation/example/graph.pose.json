@@ -1,7 +1,7 @@
 {
   "format": "domiro.pose/1",
   "mesh": {
-    "path": "arm.mesh.json",
+    "path": "arm.mesh",
     "vertices": [
       {"sourceVertexId":"shoulder","position":[11,4,0],"uv":[0,0],"weights":{"shoulder":1}},
       {"sourceVertexId":"elbow","position":[11,6,0],"uv":[1,0],"weights":{"elbow":1}},
@@ -19,7 +19,7 @@
     ]
   },
   "skin": {
-    "format":"domiro.skin/1", "rig":"arm", "mesh":"arm.mesh.json",
+    "format":"domiro.skin/1", "rig":"arm", "mesh":"arm.mesh",
     "modelFromRig":[1,0,0,10, 0,1,0,0, 0,0,1,0, 0,0,0,1],
     "inverseBind": {
       "body":[0,0.5,0,-1, -0.5,0,0,5.5, 0,0,0.5,0, 0,0,0,1],

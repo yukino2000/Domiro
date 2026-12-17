@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
 import os from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname,join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -17,7 +18,7 @@ mkdirSync(source);
 const files:string[]=[];
 const put=(name:string,value:object|string)=>{
   const path=join(source,name);
-  writeFileSync(path,typeof value==='string'?value:JSON.stringify(value),{flag:'wx'});
+  writeFileSync(path,typeof value==='string'?value:fixtureBytes(value),{flag:'wx'});
   files.push(path);
 };
 const cleanup=()=>{while(files.length) unlinkSync(files.pop()!);};
@@ -26,8 +27,8 @@ function mesh(name:string,text:string,extension:string,points:number[][],faces:n
   const prefix=`stencil-${name}`;
   put(`${prefix}.${extension}`,text);
   put(`${prefix}.material.json`,{format:'domiro.material/1',shader:`${prefix}.${extension}`});
-  put(`${prefix}.model.json`,{format:'domiro.model/1',meshes:[`${prefix}.mesh.json`]});
-  put(`${prefix}.mesh.json`,{format:'domiro.mesh/1',vertices:points.map((position,i)=>({id:`v${i}`,position})),
+  put(`${prefix}.model.json`,{format:'domiro.model/1',meshes:[`${prefix}.mesh`]});
+  put(`${prefix}.mesh`,{format:'domiro.mesh/1',vertices:points.map((position,i)=>({id:`v${i}`,position})),
     faces:faces.map((corners,i)=>({id:`f${i}`,material:`${prefix}.material.json`,
       corners:corners.map(v=>({vertex:`v${v}`,normal:[0,0,1],uv:[0,0]}))}))});
   return {id:name,model:`${prefix}.model.json`,renderLayers:layer,transform:{translation}};

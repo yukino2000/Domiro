@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
 import os from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname,join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -21,7 +22,7 @@ const out=mkdtempSync(join(os.tmpdir(),'domiro-spatial-occlusion-'));
 const source = join(out,'author');
 mkdirSync(source);
 const authored:string[]=[];
-const encode=(value:string|object)=>typeof value==='string'?value:JSON.stringify(value);
+const encode=(value:string|object)=>typeof value==='string'?value:fixtureBytes(value);
 function put(name:string,value:string|object){const p=join(source,name);writeFileSync(p,encode(value),{flag:'wx'});authored.push(p);}
 function change(name:string,value:string|object){const p=join(source,name);assert(authored.includes(p));writeFileSync(p,encode(value));}
 function cleanup(){while(authored.length)unlinkSync(authored.pop()!);}
@@ -33,10 +34,10 @@ function quad(name:string,text:string,w:number,h:number,translation:number[],opt
   put(shader,text);
   put(`${p}.material.json`,{format:'domiro.material/1',shader,...(opts.bits?{stencilBits:true}:{})});
   const z=opts.slope??[0,0], pos=[[-w,-h,z[0]],[w,-h,z[1]],[w,h,z[1]],[-w,h,z[0]]],uv=[[0,0],[1,0],[1,1],[0,1]];
-  put(`${p}.mesh.json`,{format:'domiro.mesh/1',vertices:pos.map((position,i)=>({id:`v${i}`,position})),
+  put(`${p}.mesh`,{format:'domiro.mesh/1',vertices:pos.map((position,i)=>({id:`v${i}`,position})),
     faces:[[0,1,2],[0,2,3]].map((row,i)=>({id:`f${i}`,material:`${p}.material.json`,
       corners:row.map((j)=>({vertex:`v${j}`,normal:[0,0,1],uv:uv[j]}))}))});
-  put(`${p}.model.json`,{format:'domiro.model/1',meshes:[`${p}.mesh.json`]});
+  put(`${p}.model.json`,{format:'domiro.model/1',meshes:[`${p}.mesh`]});
   return {id:name,model:`${p}.model.json`,renderLayers:opts.layer??1,transform:{translation}};
 }
 const project={format:'domiro.project/1',application:{id:'domiro.conformance.occlusion',entryScene:'occ3.scene.json'},

@@ -25,7 +25,7 @@ function run(exe:string, args:string[], error?:RegExp){
 const identity = [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 const n=2400; // Cross the writer's binary block boundary and the one-byte dictionary range.
 const rootJoint='\u{10001}', other='\uE000'; // UTF-8 order differs from UTF-16.
-const mesh = {path:'strip.mesh.json', vertices:Array.from({length:n},(_,i)=>({
+const mesh = {path:'strip.mesh', vertices:Array.from({length:n},(_,i)=>({
   sourceVertexId:`v${i === 3 ? 0 : i}`, position:[i===3?0:i*0.12345678901234567,i%3,0],
   normal:i===3?[0,1,0]:[0,0,1], uv:[i/7,i/9],
   ...(i%11 ? {weights:{[rootJoint]:0.33333333333333337,[other]:0.6666666666666666}} : {weights:{[other]:1}}),

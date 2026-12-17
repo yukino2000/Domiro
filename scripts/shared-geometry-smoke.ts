@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
+import { fixtureBytes } from './fixture-bytes';
 
 const [mode, executable, evidence] = process.argv.slice(2);
 assert(executable && (mode === 'baseline' ? !evidence : mode === 'compare' && evidence),
@@ -22,10 +23,10 @@ const counts = [1, 100] as const;
 const width = 800, height = 800, ortho = 20, repetitions = 11;
 // Every observation starts a new process. OS caches are deliberately not flushed.
 const hash = (a: Uint8Array) => createHash('sha256').update(a).digest('hex');
-const mesh = 'grid.mesh.json', model = 'grid.model.json';
+const mesh = 'grid.mesh', model = 'grid.model.json';
 const xCells = 24, yCells = 22, facesPerMesh = 2*xCells*yCells;
 const vertex = (x: number, y: number) => `v${x}-${y}`;
-const writeJson = (dir: string, name: string, json: unknown) => writeFileSync(join(dir, name), JSON.stringify(json));
+const writeJson = (dir: string, name: string, json: unknown) => writeFileSync(join(dir, name), fixtureBytes(json));
 const material = (n: number) => `band-${n}.material.json`;
 const colors = [[1,.42,.21,1],[.28,.84,.6,1],[.6,.32,1,1]];
 const gridPosition = (i: number) => [(i%10-4.5)*1.9,(Math.floor(i/10)-4.5)*1.9];

@@ -36,7 +36,7 @@ Live 根据单调场景时钟计算粒子步；窗口的重复绘制不额外推
 
 ## 绑定移动发射口
 
-在发射器上设置 `source:{"instance":"pet","mesh":"head.mesh.json","joint":"mouth"}`。该实例与网格须在工程的 `deformation` 中配对，关节必须存在于绑定骨架。此时 `position`、`rotation`（XYZW）、`scale` 相对关节；原点随 CPU 已提交姿态及实例世界位移变化，偏离关节原点的发射口也会随关节转动。GPU 顶点变形不提供关节数据。
+在发射器上设置 `source:{"instance":"pet","mesh":"head.mesh","joint":"mouth"}`。该实例与网格须在工程的 `deformation` 中配对，关节必须存在于绑定骨架。此时 `position`、`rotation`（XYZW）、`scale` 相对关节；原点随 CPU 已提交姿态及实例世界位移变化，偏离关节原点的发射口也会随关节转动。GPU 顶点变形不提供关节数据。
 
 在 `start()` 中显式写 `TRANSFORM = EMISSION_TRANSFORM; VELOCITY = initial_velocity + EMITTER_VELOCITY * inheritance;`，`inheritance` 可由作者设为任意比例。宿主不自动添加速度，也不拖动已发射的粒子。卸载源会停止普通新发射；既有粒子仍在世界中运行。相同场景时间的重画、其他视口或失败提交不会额外消费一个姿态样本。补算错过的步时复用最新已提交快照，不重建逐步关节运动。
 

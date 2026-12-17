@@ -2,6 +2,7 @@
 // Build domiro-displaced-shadow-probe from scripts/shader-shadow-probe.
 // Set DOMIRO_SHADOW_PLAYER to a matching Player for the stock parity check.
 import assert from 'node:assert/strict';
+import { fixtureBytes } from './fixture-bytes';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
@@ -15,7 +16,7 @@ const output = mkdtempSync(join(os.tmpdir(), 'domiro-displaced-shadow-'));
 const source = join(output,'author');
 mkdirSync(source);
 const written: string[] = [];
-const serialize = (value: string | object) => typeof value === 'string' ? value : JSON.stringify(value);
+const serialize = (value: string | object) => typeof value === 'string' ? value : fixtureBytes(value);
 const put = (name: string, value: string | object) => {
   const path = join(source, name);
   writeFileSync(path, serialize(value), {flag:'wx'});
@@ -64,10 +65,10 @@ try {
   put('domiro.project.json',marker);
   put('ds.scene.json',scene(true,4));
   for (const model of ['receiver','shader','plain'])
-    put(`ds-${model}.model.json`,{format:'domiro.model/1',meshes:[`ds-${model}.mesh.json`]});
-  put('ds-receiver.mesh.json',mesh(2.6,1.4));
-  put('ds-shader.mesh.json',mesh(.4,.45,'ds.material.json'));
-  put('ds-plain.mesh.json',mesh(.4,.45));
+    put(`ds-${model}.model.json`,{format:'domiro.model/1',meshes:[`ds-${model}.mesh`]});
+  put('ds-receiver.mesh',mesh(2.6,1.4));
+  put('ds-shader.mesh',mesh(.4,.45,'ds.material.json'));
+  put('ds-plain.mesh',mesh(.4,.45));
   put('ds.material.json',{format:'domiro.material/1',shader:'ds.gdshader'});
   put('ds.gdshader',`shader_type spatial;
 render_mode unshaded, cull_front;

@@ -2,6 +2,7 @@
 // Writes only a temporary author project; GPU execution uses the sealed fixture after source removal.
 import assert from 'node:assert/strict';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -74,7 +75,7 @@ const written: string[]=[];
 const cleanSource=()=> { while(written.length) unlinkSync(written.pop()!); };
 const put=(name: string,value: string|object)=> {
   const path=join(source,name);
-  writeFileSync(path,typeof value==='string'||Buffer.isBuffer(value) ? value : JSON.stringify(value),{flag:'wx'});
+  writeFileSync(path,typeof value==='string'||Buffer.isBuffer(value) ? value : fixtureBytes(value),{flag:'wx'});
   written.push(path);
 };
 const output=mkdtempSync(join(os.tmpdir(),'domiro-spatial-sampler-'));
@@ -123,7 +124,7 @@ void fragment() {
     const base=`ss-${extension}`, materialPath=`${base}.material.json`;
     put(`ss-sampler.${extension}`,shader);
     put(materialPath,material(extension,textures));
-    put(`${base}.model.json`,{format:'domiro.model/1',meshes:[`${base}.mesh.json`]});
+    put(`${base}.model.json`,{format:'domiro.model/1',meshes:[`${base}.mesh`]});
     const vertices: {id:string,position:number[]}[]=[];
     const faces=[];
     for (const {uv,x} of samples) {
@@ -134,7 +135,7 @@ void fragment() {
         faces.push({id:`t${faces.length}`,material:materialPath,
           corners:indices.map(i=>({vertex:vertices[offset+i]!.id,uv,normal:[0,0,1]}))});
     }
-    put(`${base}.mesh.json`,{format:'domiro.mesh/1',vertices,faces});
+    put(`${base}.mesh`,{format:'domiro.mesh/1',vertices,faces});
     instances.push({id:extension,model:`${base}.model.json`});
   }
   put('ss.scene.json',{format:'domiro.scene/1',instances});

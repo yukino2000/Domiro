@@ -53,7 +53,7 @@ def test(root, cli, zig):
     packed['nativeFrame']={'format':'domiro.app.native-frame/1','modules':[{'model':'courier','refs':[],
         'actions':['reframe','observed'],'library':dll.name,'sha256':hashlib.sha256(dll.read_bytes()).hexdigest(),
         'capabilities':{'projection':[{'viewport':'stage','world':True},
-            {'viewport':'stage','instance':'courier','mesh':'hand-card.mesh.json','joint':'hand'}],
+            {'viewport':'stage','instance':'courier','mesh':'hand-card.mesh','joint':'hand'}],
             'uiText':[{'panel':'dispatch','node':'body'}]}}]}
     dll.rename(app/dll.name)
     put(manifest,packed)

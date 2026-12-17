@@ -4,6 +4,10 @@
 
 ## 从场景引用可编辑网格
 
+工程只读取二进制 `.mesh`。从新版仓库根目录执行 `bun cli/domiro.ts mesh inspect <file.mesh>`，可查看下表中的 `domiro.mesh/1` 编辑对象。下文 JSON 片段表示字段结构，不能直接写入 `.mesh`。场景、模型、材质等配置仍用 JSON。`scene inspect` 展示的是派生的休止几何，不替代源网格检查。
+
+**迁移旧工程**：保留原件，在新版仓库根目录运行 `bun scripts/migrate-mesh.ts <旧工程根> --output <新工程根>`。目标须在源目录外、父目录已存在且目标尚不存在。脚本一次性转换旧版 `.mesh.json` 和相应配置引用，不是 CLI 读取旧文件的回退。检查行为源码等处手写的网格路径，再运行 `bun cli/domiro.ts scene inspect --project <新工程根>`。旧 CLI 不能读取新工程。
+
 | 文件 | 作者结构 |
 |---|---|
 | `domiro.scene/1` | `{format,instances,lights?,environment?,bakedGI?,particles?,fogVolumes?}`。每实例 `{id,model,parent?,transform?,renderLayers?,castShadow?,receiveShadow?,bakedGI?,instanceCustom?}`；`model` 是工程相对路径，不是实例 ID。多个实例可复用同一模型；`instanceCustom` 是供 [spatial `INSTANCE_CUSTOM`](shader-spatial.md#顶点通道与实例数据) 读取的四个有限 binary32 分量，省略为零。`parent` 引用同场景实例 ID，根省略；有层级时最多 4096 个实例、父链最多 128 层，拒绝循环。 |
@@ -150,11 +154,11 @@ domiro bake reflection --app $bakeManifest --origin '0,1.5,-2' --output $atlas
 - **形态法线**：目标可包含 `POSITION`、`NORMAL` 或两者。法线目标要求基础 `NORMAL`。作者顶点的 `morphNormals` 使用 `morphs` 里的同名键，每项是三分量增量，不是最终方向；只有法线改变时，对应位置增量为零。先用形态权重混合，再做骨骼变形。包含法线增量的独立姿态文件使用 `domiro.pose/2`；[索引几何成品](cli.md) 使用 `domiro.pose/3`，基础网格与渲染共用。单独检查后者时，给 `domiro-pose --asset <姿态文件>` 追加 `--geometry <同一成品的 scene.tri>`。不要混用不同成品的文件。
 - **顶点色**：`COLOR_0` 为线性 `VEC3` 或 `VEC4`，支持浮点和归一化的无符号 8/16 位整数。RGB 的 Alpha 补 1。导入器只对带颜色的表面开启 `vertexColorAsAlbedo`；共用材质的无色表面不会因此改变。
 - **图片与材质**：非交错 8-bit RGB/RGBA PNG 转为 TGA，保留原尺寸。单文件 ≤8 MiB、单边 ≤8192，所有输入图片解码合计 ≤67,108,864 像素（32 位像素共 256 MiB，不含 mip 与解码暂存）。超限报错，不自动缩图。支持基色因子、基色贴图及部分采样器和 Alpha 模式；不导入完整 PBR 光照、相机或灯。若基色绑定 `TEXCOORD_1`，导入交换两路坐标，使基色仍从 `uv` 采样，`uv2` 不是自动烘焙展开。
-- **磁盘占用**：导入自动对可压缩的纹理使用逐行 RLE，大块同色区域收益最大；网格保持可编辑 JSON，不重复写缩进。打包已有工程时，普通场景 TGA 也会在压缩后更小时使用 RLE（有附加尾部数据、专用反射图集等除外）。不降低分辨率、不量化颜色，不减少解码后的像素和显存用量。成品包含独立播放器和所需资源，不需要分发整个开发目录。旧版运行时不读取类型 10，请使用同版配套工具。
+- **磁盘占用**：所有网格均使用单文件 `.mesh`，按源顶点、面角属性和字段是否存在复用完全相同的角；索引与双精度二进制数组用 Zstd 无损压缩，保留多边形、接缝、权重、形态和编辑 ID。单文件解压上限 128 MiB，顶点、面、面角引用及权重和形态条目合计最多 400 万。导入自动对可压缩的纹理使用逐行 RLE，大块同色区域收益最大。打包已有工程时，普通场景 TGA 也会在压缩后更小时使用 RLE（有附加尾部数据、专用反射图集等除外）。不降低分辨率、不量化颜色，不减少解码后的像素和显存用量。成品包含独立播放器和所需资源，不需要分发整个开发目录。旧版运行时不读取类型 10，请使用同版配套工具。
 - **稀疏数据**：允许上述数据用 `accessor.sparse` 覆盖部分元素。缺省底图为全零，有 `bufferView` 时以原视图为底，索引必须为严格递增且不越界的无符号 8/16/32 位整数。稀疏及无底图数据展开总预算为 64 MiB。
 - **拒绝项**：JPEG、压缩 primitive、切线、多组顶点色及不支持的扩展；仅承认 `KHR_materials_unlit` 扩展。预算与 accessor／图片限制见[导入器](../../cli/import-gltf.ts)和[图片解码](../../cli/import-gltf-image.ts)。
 
-`domiro mesh edit <mesh.json> --op <operation-json> [--output <new.json>]` 对一个网格施加一条操作；省略输出时返回完整 JSON，否则新建输出，不覆盖、不改原网格，也不跨文件修 skin/clip。`mesh split-edge` 是同一种分边的位置参数入口。`op` 与附加字段：
+`domiro mesh edit <file.mesh> --op <operation-json> [--output <new.mesh>]` 对一个网格施加一条操作；`domiro mesh split-edge <file.mesh> <vertex-a> <vertex-b> <t> <new-id> [--output <new.mesh>]` 是同一种分边的位置参数入口。两者省略 `--output` 时只向标准输出打印展开对象供检查；指定后写入新的二进制 `.mesh`，不覆盖、不改原网格，也不跨文件修 skin/clip。`op` 与附加字段：
 
 | 操作 | 字段及要点 |
 |---|---|

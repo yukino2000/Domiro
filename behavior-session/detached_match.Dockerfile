@@ -7,6 +7,7 @@ ARG RUNTIME=domiro-clean-runtime:local
 FROM ${AUTHOR} AS author
 COPY scripts/clean-behavior-author.py /opt/acceptance/
 COPY behavior-session/detached_match_author.py behavior-session/detached_match_recorder.* behavior-session/parity_game.c behavior-session/parity_game_cpp.cpp behavior-session/parity_game.js /opt/acceptance/
+COPY behavior-session/meshes/ /opt/acceptance/meshes/
 COPY --from=toolchain / /opt/toolchain-archives/
 RUN --network=none python3 -B /opt/acceptance/detached_match_author.py /opt/toolchain-archives /tmp/detached-match
 

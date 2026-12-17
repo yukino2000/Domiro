@@ -4,14 +4,16 @@ import {createHash} from 'node:crypto';
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import os from 'node:os';
 import {dirname,join,resolve} from 'node:path';
+import {decodeMesh} from '../cli/mesh-codec';
 import {compileScenePackage} from '../cli/app-pack';
+import { fixtureBytes } from './fixture-bytes';
 
 const [player,probe,godot,glslang]=process.argv.slice(2);
 assert(player&&probe&&godot&&glslang,'usage: bun scripts/spatial-model-wireframe-smoke.ts PLAYER OWNERSHIP_PROBE GODOT_DIR GLSLANG_DIR');
 const options={shaderTools:{godotDirectory:resolve(godot),glslangDirectory:resolve(glslang)}};
 const temp=mkdtempSync(join(os.tmpdir(),'domiro-model-wireframe-')),source=join(temp,'source');
 const sha=(s:Uint8Array|string)=>createHash('sha256').update(s).digest('hex');
-const put=(name:string,value:object|string)=>writeFileSync(join(source,name),typeof value==='string'?value:JSON.stringify(value));
+const put=(name:string,value:object|string)=>writeFileSync(join(source,name),typeof value==='string'?value:fixtureBytes(value));
 const wire=`shader_type spatial;
 render_mode unshaded, wireframe, cull_disabled;
 void vertex(){ VERTEX.z += 0.05; }
@@ -30,7 +32,7 @@ const config={format:'domiro.project/1',application:{id:'domiro.conformance.mode
   viewports:[{id:'view',camera:'camera'}]};
 const face=(indices:number[],material:string,i:number)=>({id:`f${i}`,material,corners:indices.map(n=>({vertex:`v${n}`,uv:[0,0]}))});
 function model(id:string,pixels:number[][],polygons:number[][],shader:string,skin=false) {
-  const material=`${id}.material.json`,mesh=`${id}.mesh.json`,name=`${id}.model.json`;
+  const material=`${id}.material.json`,mesh=`${id}.mesh`,name=`${id}.model.json`;
   put(`${id}.gdshader`,shader);
   put(material,{format:'domiro.material/1',shader:`${id}.gdshader`});
   put(mesh,{format:'domiro.mesh/1',vertices:pixels.map(([x,y],i)=>({id:`v${i}`,
@@ -44,7 +46,7 @@ function seal(name:string) {
   const {files}=compileScenePackage(source,options);
   assert.match(String(files.get('scene.render')), /^DOMIRO_SCENE 14\n/);
   for(const [path,bytes] of files) {
-    assert(!/\.(?:gdshader(?:inc)?|shader|mesh\.json)$/.test(path));
+    assert(!/\.(?:gdshader(?:inc)?|shader|mesh)$/.test(path));
     const file=join(dir,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,bytes,{flag:'wx'});
   }
   const manifest=join(dir,'app.manifest.json');
@@ -70,11 +72,11 @@ try {
   const scene={format:'domiro.scene/1',instances};
   put('fixture.scene.json',scene);
   put('fixture.rig.json',{format:'domiro.rig/1',id:'wire',joints:[{id:'root',parent:null}]});
-  put('fixture.skin.json',{format:'domiro.skin/1',rig:'wire',mesh:'posed.mesh.json',modelFromRig:identity,inverseBind:{root:identity}});
+  put('fixture.skin.json',{format:'domiro.skin/1',rig:'wire',mesh:'posed.mesh',modelFromRig:identity,inverseBind:{root:identity}});
   put('rise.clip.json',clip([0,0,0],move));
   put('moved.clip.json',clip(move,move));
   const marker=(moved:boolean)=>({...config,deformation:[{instance:'posed',rig:'fixture.rig.json',
-    skins:[{mesh:'posed.mesh.json',skin:'fixture.skin.json'}],clips:{rise:'rise.clip.json',moved:'moved.clip.json'},
+    skins:[{mesh:'posed.mesh',skin:'fixture.skin.json'}],clips:{rise:'rise.clip.json',moved:'moved.clip.json'},
     ...(moved?{restClip:'moved'}:{})}]});
   put('domiro.project.json',marker(false));const rest=seal('rest');
   put('domiro.project.json',marker(true));const moved=seal('moved');
@@ -86,8 +88,8 @@ try {
   put('posed.gdshader',wire.replace('VERTEX.z += 0.05','if (IN_SHADOW_PASS) VERTEX.z += 0.05'));
   assert.throws(()=>compileScenePackage(source,options),/wireframe.*IN_SHADOW_PASS/);
   put('posed.gdshader',wire);
-  const mesh=JSON.parse(readFileSync(join(source,'posed.mesh.json'),'utf8'));
-  put('posed.mesh.json',{...mesh,primitive:'points',material:'posed.material.json'});
+  const mesh=decodeMesh(readFileSync(join(source,'posed.mesh')));
+  put('posed.mesh',{...mesh,primitive:'points',material:'posed.material.json'});
   assert.throws(()=>compileScenePackage(source,options),/wireframe requires a triangle mesh, not points/);
   rmSync(source,{recursive:true});assert(!existsSync(source));
   for(const backend of ['vulkan','opengl']) {

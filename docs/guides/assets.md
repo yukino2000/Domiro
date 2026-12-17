@@ -2,6 +2,8 @@
 
 用 Windows PowerShell 把一个 GLB 导入为可编辑工程，换材质、布灯、选镜头，最后导出一帧并构建独立成品。下面的完整练习不需要 Blender、Godot 编辑器、作者脚本或着色器；需要已安装且版本匹配的 `domiro` 和 Player。导入、检查、导出和构建都不打开窗口。
 
+请使用支持 `mesh inspect` 的新版 CLI。若本机安装的版本较旧，从新版仓库根目录运行命令，将下文的 `domiro` 替换为 `bun cli/domiro.ts`，并确保使用配套的原生工具。导入始终生成二进制 `.mesh`，即使只有一个三角形；旧工程见[迁移说明](../reference/assets.md#从场景引用可编辑网格)。
+
 - [生成或选择输入](#1-生成或选择输入)
 - [导入并检查](#2-导入并检查)
 - [更换材质、灯和镜头](#3-更换材质灯和镜头)
@@ -58,7 +60,7 @@ $scene.materials | Select-Object path, baseColorFactor
 
 练习应看到 `node-0`、一个模型、一张网格、一个面、三个源顶点和一个三角形。普通 glTF 材质映射到 Domiro 的基色光照，不保留 glTF 金属粗糙度的渲染效果；不进行 glTF 单面剔除的警告也是预期。和原资产作对照时先检查这些信息，再比较渲染结果。
 
-作者资源的引用顺序是：`domiro.project.json` → `scenes/imported.scene.json` → `models/node-0.model.json` → `meshes/node-0-primitive-0.mesh.json` → `materials/material-0.material.json`。资源路径从**工程根**算起，例如网格中的 `materials/material-0.material.json` 不从 `meshes/` 算起。可把一个模型放进多个实例；用于动画、相机层和交互的是**实例 ID**，不是模型路径。`scene inspect` 展开依赖和网格休止几何；面角的 UV 接缝或不同法线会让渲染顶点数大于源顶点数。同一网格被多次引用时，`counts` 的网格统计按唯一资源汇总，不是绘制次数。
+作者资源的引用顺序是：`domiro.project.json` → `scenes/imported.scene.json` → `models/node-0.model.json` → `meshes/node-0-primitive-0.mesh` → `materials/material-0.material.json`。资源路径从**工程根**算起，例如网格中的 `materials/material-0.material.json` 不从 `meshes/` 算起。可把一个模型放进多个实例；用于动画、相机层和交互的是**实例 ID**，不是模型路径。`scene inspect` 展开依赖和网格休止几何；面角的 UV 接缝或不同法线会让渲染顶点数大于源顶点数。同一网格被多次引用时，`counts` 的网格统计按唯一资源汇总，不是绘制次数。
 
 ## 3. 更换材质、灯和镜头
 
@@ -125,11 +127,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Manifest check failed' }
 **可选操作：分边，不改导入原件。** 在同一个 PowerShell 会话、清理 `$work` 之前，把原三角形的一条边从中点拆开：
 
 ```powershell
-$meshFile = Join-Path $root 'meshes/node-0-primitive-0.mesh.json'
-$splitFile = Join-Path $work 'split.mesh.json'
+$meshFile = Join-Path $root 'meshes/node-0-primitive-0.mesh'
+$splitFile = Join-Path $work 'split.mesh'
 domiro mesh split-edge $meshFile v-0 v-1 0.5 midpoint --output $splitFile
 if ($LASTEXITCODE -ne 0) { throw 'Split failed' }
-(Get-Content -Raw -LiteralPath $splitFile | ConvertFrom-Json).vertices | Where-Object id -eq midpoint
+domiro mesh inspect $splitFile | ConvertFrom-Json | Select-Object -ExpandProperty vertices | Where-Object id -eq midpoint
 ```
 
 新顶点为 `midpoint`，位置 `[0,-0.4,0]`。只是写出一个待审网格；模型并未引用 `$splitFile`。审阅拓扑后，把它放入工程并修改模型的 `meshes` 路径，再运行 `scene inspect`。编辑带骨骼或 morph 的网格后，要一起核对它关联的资源，命令不会跨文件重写它们。

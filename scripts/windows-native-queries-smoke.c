@@ -13,7 +13,7 @@ static DomiroFrameResult DOMIRO_FRAME_CALL create(const DomiroFrameCreate *bindi
 static DomiroFrameResult DOMIRO_FRAME_CALL step(void *state, const DomiroFrameStep *f) {
     int *phase = state;
     if (*phase == 2) return DOMIRO_FRAME_OK;
-    const DomiroFrameProjectionRequest hand = {TEXT("stage"), TEXT("courier"), TEXT("hand-card.mesh.json"), TEXT("hand"), {.15,0,0}};
+    const DomiroFrameProjectionRequest hand = {TEXT("stage"), TEXT("courier"), TEXT("hand-card.mesh"), TEXT("hand"), {.15,0,0}};
     const DomiroFrameProjectionRequest world = {TEXT("stage"), {0}, {0}, {0}, {2.15,0,0}};
     DomiroFrameProjectionRequest other = hand;
     const DomiroFrameText elbow = TEXT("elbow");

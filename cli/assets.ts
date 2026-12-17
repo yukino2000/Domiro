@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { decodeMesh } from './mesh-codec';
 import { triangulate, type TriangleIndices, type Vec2, type Vec3 } from './asset-triangulation';
 import { compileLights, compileMaterial, unitVector, type RenderLight, type RenderMaterial } from './render-materials';
 import { applyShaderUniformOverrides, createShaderInspector, type CompiledShader, type ShaderToolOptions } from './render-shader';
@@ -292,7 +293,7 @@ function readAssetBytes(file: AssetFile): Buffer {
 function readAsset(file: AssetFile, format: string, fields?: readonly string[], bytes = readAssetBytes(file)): Record<string, unknown> {
   let value: unknown;
   try {
-    value = JSON.parse(decoder.decode(bytes));
+    value = format === 'domiro.mesh/1' ? decodeMesh(bytes) : JSON.parse(decoder.decode(bytes));
   } catch (error) {
     fail(file.absolute, message(error));
   }

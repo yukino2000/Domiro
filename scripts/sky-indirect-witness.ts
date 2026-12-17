@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
+import { fixtureBytes } from './fixture-bytes';
 import {compileScenePackage} from '../cli/app-pack';
 import type {ShaderToolOptions} from '../cli/render-shader';
 
 const width=192, height=96;
 const srgb=(x:number)=>Math.round(255*(x<.0031308 ? 12.92*Math.max(x,0) : 1.055*Math.min(1,x)**(1/2.4)-.055));
 const v=(values:number[])=>values.map(n=>n.toFixed(5)).join(',');
-const describe=(base:string,value:unknown)=>writeFileSync(base,JSON.stringify(value));
+const describe=(base:string,value:unknown)=>writeFileSync(base,fixtureBytes(value));
 
 // Returns a verifier to call only after the caller has removed the author directory.
 export function prepareIndirectWitness(source:string, root:string, player:string, shaderTools:ShaderToolOptions) {
@@ -63,9 +64,9 @@ void sky() { COLOR = vec3(0.35 ${direction > 0 ? '+' : '-'} 0.32 * EYEDIR.x, 0.0
   const corners=[[-.32,-.25],[-.32,.25],[.32,.25],[.32,-.25]];
   const uv=[[0,1],[0,0],[1,0],[1,1]];
   const vertices=centers.flatMap(([x,y],i)=>corners.map(([u,w],j)=>({id:`c${i}v${j}`,position:[x+u!,y+w!,0]})));
-  describe(join(source,'indirect.mesh.json'),{format:'domiro.mesh/1',vertices,faces:centers.map((_,i)=>({id:`face${i}`,material:`indirect-${i}.material.json`,
+  describe(join(source,'indirect.mesh'),{format:'domiro.mesh/1',vertices,faces:centers.map((_,i)=>({id:`face${i}`,material:`indirect-${i}.material.json`,
     corners:uv.map((p,j)=>({uv:p,vertex:`c${i}v${j}`,normal:[0,0,1]}))}))});
-  describe(join(source,'indirect.model.json'),{format:'domiro.model/1',meshes:['indirect.mesh.json']});
+  describe(join(source,'indirect.model.json'),{format:'domiro.model/1',meshes:['indirect.mesh']});
   const project={format:'domiro.project/1',application:{id:'domiro.conformance.indirect-inputs',entryScene:'indirect.scene.json'},
     display:{surfaces:[{id:'main',viewport:'view',layer:'regular',extent:{mode:'fixed',unit:'dip',width,height}}]},
     viewports:[{id:'view',camera:'cam'}]};

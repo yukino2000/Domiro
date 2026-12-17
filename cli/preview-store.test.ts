@@ -2,6 +2,8 @@ import {test,expect} from 'bun:test';
 import {existsSync,mkdtempSync,readFileSync,readdirSync,renameSync,unlinkSync,writeFileSync,rmSync} from 'node:fs';
 import {join,resolve} from 'node:path';import {tmpdir} from 'node:os';
 import {initProject} from './init';import {compilePreview} from './preview-store';
+import {decodeMesh,encodeMesh} from './mesh-codec';
+import type {Mesh} from './mesh-edit';
 import {compileScenePackage,validatePlayerCapabilities,validatePlayerManifest} from './app-pack';
 import {makeCardProject} from '../scripts/card-project';
 import {prepareSourcePreview} from './preview-trust';
@@ -9,8 +11,8 @@ import {prepareSourcePreview} from './preview-trust';
 test('a failed rebuild leaves the last renderable revision available; revisions are reusable',()=>{
   const work=mkdtempSync(join(tmpdir(),'domiro-cache-'));try{
     const source=join(work,'desk'),cache=join(work,'cache');initProject(source);
-    const first=compilePreview(source,cache),mesh=join(source,'meshes','desk.mesh.json');const original=readFileSync(mesh,'utf8');
-    const changed=JSON.parse(original);for(const v of changed.vertices)v.position[0]+=2;writeFileSync(mesh,JSON.stringify(changed));
+    const first=compilePreview(source,cache),mesh=join(source,'meshes','desk.mesh');const original=readFileSync(mesh);
+    const changed=decodeMesh(original) as Mesh;for(const v of changed.vertices)v.position[0]+=2;writeFileSync(mesh,encodeMesh(changed));
     const second=compilePreview(source,cache);expect(second.revision).not.toBe(first.revision);const previous=readFileSync(second.scene,'utf8');
     writeFileSync(mesh,'{}');expect(()=>compilePreview(source,cache)).toThrow();expect(JSON.parse(readFileSync(first.manifest,'utf8')).revision).toBe(second.revision);expect(readFileSync(second.scene,'utf8')).toBe(previous);
     writeFileSync(mesh,original);expect(compilePreview(source,cache).scene).toBe(first.scene);
@@ -73,7 +75,7 @@ test('preview publishes joint chains only after the native player attests suppor
     const previous=readFileSync(first.manifest,'utf8');
     const marker=join(source,'domiro.project.json');
     const project=JSON.parse(readFileSync(marker,'utf8'));
-    const chain={instance:'courier',mesh:'arm.mesh.json',joints:['shoulder','elbow','hand']};
+    const chain={instance:'courier',mesh:'arm.mesh',joints:['shoulder','elbow','hand']};
     writeFileSync(marker,JSON.stringify({...project,jointChains:[chain]}));
     const candidate=compileScenePackage(source);
     const stale:typeof validate=(path,manifest)=>{
@@ -88,7 +90,7 @@ test('preview publishes joint chains only after the native player attests suppor
     expect(()=>compilePreview(source,cache,stale,candidate)).toThrow(/does not validate packaged joint chains/);
     expect(readFileSync(first.manifest,'utf8')).toBe(previous);
     expect(readdirSync(join(cache,'revisions'))).toEqual([first.revision]);
-    const empty=join(work,'empty-cache');
+    const empty=join(work,'fresh');
     expect(()=>compilePreview(source,empty,stale,candidate)).toThrow(/does not validate packaged joint chains/);
     expect(existsSync(join(empty,'current.json'))).toBe(false);
     expect(readdirSync(join(empty,'revisions'))).toEqual([]);

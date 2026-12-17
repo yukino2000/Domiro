@@ -110,7 +110,7 @@ test('rejects ambiguous or external authored inputs and mismatched sidecars', ()
       .toThrow(/duplicate skin binding/);
     expect(() => compilePoseAssets(root, scene, [{ ...binding, restClip: 'not-authored' }])).toThrow(/unknown clip name/);
     const skin = join(root, binding.skins[0].skin);
-    fs.writeFileSync(skin, JSON.stringify({ ...JSON.parse(fs.readFileSync(skin, 'utf8')), mesh: 'other.mesh.json' }));
+    fs.writeFileSync(skin, JSON.stringify({ ...JSON.parse(fs.readFileSync(skin, 'utf8')), mesh: 'other.mesh' }));
     expect(() => compilePoseAssets(root, scene, [binding])).toThrow(/expected canonical compiled mesh path/);
   });
 });

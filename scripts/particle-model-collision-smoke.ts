@@ -2,6 +2,7 @@
 // Packs from a temporary author project; the native probe receives only the sealed package.
 import assert from 'node:assert/strict';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -14,10 +15,10 @@ let source='';
 const written=new Set<string>();
 const put=(name:string,value:string|object)=>{
   const path=join(source,name);
-  writeFileSync(path,typeof value==='string'?value:JSON.stringify(value),{flag:written.has(path)?'w':'wx'});
+  writeFileSync(path,typeof value==='string'?value:fixtureBytes(value),{flag:written.has(path)?'w':'wx'});
   written.add(path);
 };
-const mesh='pc-witness.mesh.json', model='pc-witness.model.json', rig='pc-witness.rig.json', skin='pc-witness.skin.json';
+const mesh='pc-witness.mesh', model='pc-witness.model.json', rig='pc-witness.rig.json', skin='pc-witness.skin.json';
 const material='pc-witness.material.json', sceneFile='pc-witness.scene.json', fold='pc-witness.clip.json';
 const proofWidth=320,proofHeight=160;
 const yRotation=[0,Math.SQRT1_2,0,Math.SQRT1_2];

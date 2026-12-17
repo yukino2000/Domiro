@@ -19,8 +19,10 @@ SIZE, HEIGHT, ORTHO = 384, 288, 4.0
 def author(source, variant):
     source.mkdir()
 
+    import runpy
+    write_asset = runpy.run_path(str(Path(__file__).with_name('fixture_mesh.py')))['write_asset']
     def write(file, kind, **fields):
-        (source / file).write_text(json.dumps({'format': f'domiro.{kind}/1', **fields}, indent=2) + '\n', encoding='utf-8')
+        write_asset(source / file, {'format': f'domiro.{kind}/1', **fields})
 
     # Original hand-designed lantern: a skewed six-corner silhouette, two diamond
     # windows and a ring of sub-threshold opacity around each. The UVs are fixed
@@ -52,19 +54,19 @@ def author(source, variant):
         return {'vertex': name, 'uv': uv}
 
     uv = [[0, 0], [1, 0], [1, 1], [0, 1]]
-    write('lantern.mesh.json', 'mesh', vertices=[
+    write('lantern.mesh', 'mesh', vertices=[
         {'id': f'c{i}', 'position': [x, y, 0], 'weights': {'root': 1}}
         for i, (x, y) in enumerate([(-.78, -.46), (.79, -.40), (.86, 1.24), (-.81, 1.22)])],
         faces=[{'id': 'paper', 'material': 'paper.material.json', 'corners': [corner(f'c{i}', uv[i]) for i in range(4)]}])
     # Shared vertex IDs and identical endpoints weld the opposite-facing sides of
     # the *interior* edge at x=0. Both panels are coplanar, not overlapping shells.
-    write('receiver.mesh.json', 'mesh', vertices=[{'id': f'r{i}', 'position': [x, y, 0]} for i, (x, y) in
+    write('receiver.mesh', 'mesh', vertices=[{'id': f'r{i}', 'position': [x, y, 0]} for i, (x, y) in
           enumerate([(-2.53, -1.46), (0, -1.46), (2.53, -1.46), (-2.53, .23), (0, .23), (2.53, .23)])],
           faces=[{'id': name, 'material': f'{name}.material.json',
                   'corners': [corner(f'r{i}', tex) for i, tex in zip(indices, uv)]}
                  for name, indices in [('left', [0, 1, 4, 3]), ('right', [1, 2, 5, 4])]])
     for name in ('lantern', 'receiver'):
-        write(f'{name}.model.json', 'model', meshes=[f'{name}.mesh.json'])
+        write(f'{name}.model.json', 'model', meshes=[f'{name}.mesh'])
     x = .80 if variant.startswith('right') else -.80
     write('stage.scene.json', 'scene', instances=[
         {'id': 'receiver', 'model': 'receiver.model.json'},
@@ -73,13 +75,13 @@ def author(source, variant):
                 {'id': 'fill', 'type': 'directional', 'direction': [.18, .14, 1], 'color': [.65, .79, 1], 'intensity': .25}])
     identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
     write('lantern.rig.json', 'rig', id='lantern', joints=[{'id': 'root', 'parent': None}])
-    write('lantern.skin.json', 'skin', rig='lantern', mesh='lantern.mesh.json', modelFromRig=identity,
+    write('lantern.skin.json', 'skin', rig='lantern', mesh='lantern.mesh', modelFromRig=identity,
           inverseBind={'root': identity})
     write('sway.clip.json', 'clip', rig='lantern', duration=3.2, tracks=[{
         'joint': 'root', 'translation': [{'time': t, 'value': [p, 0, 0]} for t, p in
         [(0, 0), (.60, 0), (1.45, 1.60), (2, 1.60), (2.85, 0), (3.2, 0)]]}])
     deformation = {'instance': 'lantern', 'rig': 'lantern.rig.json', 'skins': [
-        {'mesh': 'lantern.mesh.json', 'skin': 'lantern.skin.json'}], 'clips': {'sway': 'sway.clip.json'}}
+        {'mesh': 'lantern.mesh', 'skin': 'lantern.skin.json'}], 'clips': {'sway': 'sway.clip.json'}}
     if not variant.startswith('static'):
         deformation['graph'] = {'initial': 'idle', 'parameters': {},
                                 'states': {'idle': {'clip': 'sway', 'loop': True}}, 'transitions': []}

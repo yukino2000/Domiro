@@ -77,7 +77,7 @@ void fragment() {
 
 ### 模型顶点点阵
 
-在 `domiro.mesh/1` 写 `"primitive": "points"`，可另写 `"material": "dots.material.json"` 为整个网格选材质；默认 `triangles`，省略时仍填充普通三角面。点网格按源顶点 ID 各提交一次，包括无面引用的顶点。保留的 `faces`、面角 UV 缝和三角化不增加点。点经过原有模型变换、蒙皮和形态变形；默认局部法线为 +Z，初始 UV/UV2 为零。
+在 `.mesh` 的展开编辑对象 `domiro.mesh/1` 中设置 `"primitive": "points"`，可另设 `"material": "dots.material.json"` 为整个网格选材质；默认 `triangles`，省略时仍填充普通三角面。用 `domiro mesh inspect <file.mesh>` 查看字段，不要把 JSON 写进二进制文件。点网格按源顶点 ID 各提交一次，包括无面引用的顶点。保留的 `faces`、面角 UV 缝和三角化不增加点。点经过原有模型变换、蒙皮和形态变形；默认局部法线为 +Z，初始 UV/UV2 为零。
 
 `vertex()` 的 `POINT_SIZE` 初始是 1，单位为物理像素，写值限制为 1–64（NaN 回到 1，硬件决定最终栅格舍入）；Vulkan 的可编程大小需要 `largePoints`。`fragment()` 的 `POINT_COORD` 是真实光栅化点内坐标，左上为 `(0,0)`，不是网格 UV。两者只用于点网格。点参与视图深度和 GPU 所有权，支持不透明或现有受限的 cutout；`discard` 的像素不拥有拾取。点不提供 face 抓取授权、粒子显示网格或碰撞面；没有连线、线框或轮廓行为。
 

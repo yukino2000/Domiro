@@ -29,21 +29,23 @@ def package(cli, folder):
     source, output = folder / 'authored', folder / 'app'
     source.mkdir()
 
+    import runpy
+    write_asset = runpy.run_path(str(Path(__file__).with_name('fixture_mesh.py')))['write_asset']
     def write(leaf, value):
-        (source / leaf).write_text(json.dumps(value), encoding='utf-8')
+        write_asset(source / leaf, value)
 
     identity = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
-    write('square.mesh.json', {'format': 'domiro.mesh/1', 'vertices': [
+    write('square.mesh', {'format': 'domiro.mesh/1', 'vertices': [
         {'id': f'v{i}', 'position': [x, y, 0], 'weights': {'root': 1}}
         for i, (x, y) in enumerate([(-.3, -.3), (.3, -.3), (.3, .3), (-.3, .3)])],
         'faces': [{'id': 'face', 'corners': [{'vertex': f'v{i}', 'uv': [int(i in (1, 2)), int(i in (2, 3))]}
                                              for i in range(4)]}]})
-    write('square.model.json', {'format': 'domiro.model/1', 'meshes': ['square.mesh.json']})
+    write('square.model.json', {'format': 'domiro.model/1', 'meshes': ['square.mesh']})
     write('stage.scene.json', {'format': 'domiro.scene/1', 'instances': [
         {'id': name, 'model': 'square.model.json', 'transform': {'translation': [x, 0, 0]}}
         for name, x in [('a', -2), ('b', 2)]]})
     write('square.rig.json', {'format': 'domiro.rig/1', 'id': 'square', 'joints': [{'id': 'root', 'parent': None}]})
-    write('square.skin.json', {'format': 'domiro.skin/1', 'rig': 'square', 'mesh': 'square.mesh.json',
+    write('square.skin.json', {'format': 'domiro.skin/1', 'rig': 'square', 'mesh': 'square.mesh',
                               'modelFromRig': identity, 'inverseBind': {'root': identity}})
     write('rise.clip.json', {'format': 'domiro.clip/1', 'rig': 'square', 'duration': 3.8,
                             'markers': [{'time': .9, 'name': 'skipped-authored'}, {'time': MARKER, 'name': 'arrival'}],
@@ -69,7 +71,7 @@ def package(cli, folder):
     write('domiro.project.json', {'format': 'domiro.project/1',
           'application': {'id': 'clip-transport-smoke', 'entryScene': 'stage.scene.json'},
           'deformation': [{'instance': 'a', 'rig': 'square.rig.json', 'skins': [
-              {'mesh': 'square.mesh.json', 'skin': 'square.skin.json'}], 'clips': {'rise': 'rise.clip.json'}}],
+              {'mesh': 'square.mesh', 'skin': 'square.skin.json'}], 'clips': {'rise': 'rise.clip.json'}}],
           'display': {'surfaces': [{'id': 'screen', 'viewport': 'stage', 'layer': 'regular',
                                     'extent': {'mode': 'fixed', 'unit': 'dip', 'width': 480, 'height': 300}}]},
           'cameras': [{'id': 'wide', 'projection': 'orthographic', 'eye': [0, 0, 8], 'target': [0, 0, 0],

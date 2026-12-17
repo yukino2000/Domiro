@@ -2,6 +2,7 @@
 // Writes only a temporary author project; GPU execution uses the sealed fixture after source removal.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import { fixtureBytes } from './fixture-bytes';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
@@ -21,7 +22,7 @@ const source = join(output,'author');
 mkdirSync(source);
 const put=(name: string,value: string|object)=> {
   const path=join(source,name);
-  writeFileSync(path,typeof value==='string' ? value : JSON.stringify(value),{flag:'wx'});
+  writeFileSync(path,typeof value==='string' ? value : fixtureBytes(value),{flag:'wx'});
   written.push(path);
 };
 const cleanSource=()=> { while(written.length) unlinkSync(written.pop()!); };
@@ -111,11 +112,11 @@ void fragment() { ALBEDO = PP_RGB(PP_RED, PP_GREEN, 0.0); }
     put(`${base}.material.json`,{format:'domiro.material/1',shader:`pp-color.${extension}`});
     const vertices=[[-.55,-.45,0],[.55,-.45,0],[.55,.45,0],[-.55,.45,0]]
       .map((position,i)=>({id:`v${i}`,position}));
-    put(`${base}.mesh.json`,{format:'domiro.mesh/1',vertices,faces:[[0,1,2],[0,2,3]].map((ids,i)=>({
+    put(`${base}.mesh`,{format:'domiro.mesh/1',vertices,faces:[[0,1,2],[0,2,3]].map((ids,i)=>({
       id:`t${i}`,material:`${base}.material.json`,
       corners:ids.map(j=>({vertex:vertices[j]!.id,uv:[0,0],normal:[0,0,1]})),
     }))});
-    put(`${base}.model.json`,{format:'domiro.model/1',meshes:[`${base}.mesh.json`]});
+    put(`${base}.model.json`,{format:'domiro.model/1',meshes:[`${base}.mesh`]});
     instances.push({id:extension,model:`${base}.model.json`,transform:{translation:[x,0,0]}});
   }
   put('pp.scene.json',{format:'domiro.scene/1',instances});

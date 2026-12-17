@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname,join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -11,7 +12,7 @@ const root=mkdtempSync(join(tmpdir(),'domiro-light-motion-'));
 const source=join(root,'author'), pack=join(root,'packed');
 const width=192,height=96;
 const points=[[32,24],[96,24],[160,24],[32,69],[96,69],[160,69],[160,48]] as const;
-const put=(name:string,data:unknown)=>writeFileSync(join(source,name),JSON.stringify(data));
+const put=(name:string,data:unknown)=>writeFileSync(join(source,name),fixtureBytes(data));
 const start=[-2,.75,.55], end=[2,.75,.55];
 const from=[-2,0,-1.2], to=[2,0,-1.2];
 const props={id:'sweep',duration:2,tracks:[
@@ -50,9 +51,9 @@ function pixels(bytes:Buffer){
 try{
   mkdirSync(source);
   put('view.scene.json',{format:'domiro.scene/1',instances:[{id:'receiver',model:'receiver.model.json'}],lights});
-  put('receiver.model.json',{format:'domiro.model/1',meshes:['receiver.mesh.json']});
+  put('receiver.model.json',{format:'domiro.model/1',meshes:['receiver.mesh']});
   const vertices=[[-2.9,-1.4,0],[-2.9,1.4,0],[2.9,1.4,0],[2.9,-1.4,0]].map((position,i)=>({id:`v${i}`,position}));
-  put('receiver.mesh.json',{format:'domiro.mesh/1',vertices,faces:[{id:'board',material:'receiver.material.json',
+  put('receiver.mesh',{format:'domiro.mesh/1',vertices,faces:[{id:'board',material:'receiver.material.json',
     corners:vertices.map(({id},i)=>({vertex:id,normal:[0,0,1],uv:[[0,1],[0,0],[1,0],[1,1]][i]}))}]});
   put('receiver.material.json',{format:'domiro.material/1',baseColorFactor:[.5,.5,.5,1]});
   put('change.action.json',{format:'domiro.action/1',id:'change',plan:{lane:'foreground',channels:[],root:{op:'emit',marker:'play'}}});

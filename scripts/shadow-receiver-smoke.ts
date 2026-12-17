@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import os from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -10,7 +11,7 @@ assert(player && probe && godot && glslang, 'usage: bun scripts/shadow-receiver-
 const root=mkdtempSync(join(os.tmpdir(),'domiro-shadow-receiver-'));
 const source=join(root,'source');
 const shaderTools={godotDirectory:godot, glslangDirectory:glslang};
-const put=(name:string,value:object)=>writeFileSync(join(source,name),JSON.stringify(value));
+const put=(name:string,value:object)=>writeFileSync(join(source,name),fixtureBytes(value));
 function run(args:string[], reject?:RegExp) {
   const child=Bun.spawnSync(args,{timeout:120_000});
   const report=child.stdout.toString()+child.stderr.toString();
@@ -33,8 +34,8 @@ function model(id:string,hx:number,hy:number,material?:string) {
   const vertices=[[-hx,-hy,0],[hx,-hy,0],[hx,hy,0],[-hx,hy,0]].map((position,i)=>({id:`v${i}`,position}));
   const faces=[[0,1,2],[0,2,3]].map((indices,i)=>({id:`face${i}`, ...(material?{material}:{}),
     corners:indices.map(index=>({vertex:`v${index}`,uv:[0,0],normal:[0,0,1]}))}));
-  put(`${id}.mesh.json`,{format:'domiro.mesh/1',vertices,faces});
-  put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh.json`]});
+  put(`${id}.mesh`,{format:'domiro.mesh/1',vertices,faces});
+  put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh`]});
 }
 type Packed = {release:string; manifestPath:string};
 function pack(name:string,lights:object[],rows:object[]=instances,authored=project):Packed {

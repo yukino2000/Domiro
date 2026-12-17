@@ -2,6 +2,7 @@
 // Writes only a temporary author project; GPU execution uses the sealed fixture after source removal.
 import assert from 'node:assert/strict';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -50,16 +51,16 @@ mkdirSync(source);
 const written: string[]=[];
 const put=(name:string,value:object|string) => {
   const path=join(source,name);
-  writeFileSync(path,typeof value==='string'?value:JSON.stringify(value),{flag:'wx'});
+  writeFileSync(path,typeof value==='string'?value:fixtureBytes(value),{flag:'wx'});
   written.push(path);
 };
 const cleanup=()=>{while(written.length) unlinkSync(written.pop()!);};
 const transfer=(n:number)=>Math.round(255*(n<=.0031308?12.92*n:1.055*n**(1/2.4)-.055));
 function patch(name:string,shader:string,translation:number[], reversed=false, scale?: number[]) {
   put(`sb-${name}.material.json`,{format:'domiro.material/1',shader});
-  put(`sb-${name}.model.json`,{format:'domiro.model/1',meshes:[`sb-${name}.mesh.json`]});
+  put(`sb-${name}.model.json`,{format:'domiro.model/1',meshes:[`sb-${name}.mesh`]});
   const p=[[-.38,-.38,0],[.38,-.38,0],[.38,.38,0],[-.38,.38,0]];
-  put(`sb-${name}.mesh.json`,{format:'domiro.mesh/1',vertices:p.map((position,i)=>({id:`v${i}`,position})),
+  put(`sb-${name}.mesh`,{format:'domiro.mesh/1',vertices:p.map((position,i)=>({id:`v${i}`,position})),
     faces:[reversed?[2,1,0]:[0,1,2],reversed?[3,2,0]:[0,2,3]].map((corners,i)=>({id:`f${i}`,
       material:`sb-${name}.material.json`,corners:corners.map(v=>({vertex:`v${v}`,uv:[0,0],normal:[0,0,1]}))}))});
   return {id:name,model:`sb-${name}.model.json`,transform:{translation,...(scale?{scale}:{})}};

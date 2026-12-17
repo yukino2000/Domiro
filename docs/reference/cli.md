@@ -28,7 +28,8 @@ if ($LASTEXITCODE -ne 0) { throw '成品校验失败' }
 | 新建项目 | `domiro init <new-directory>`；产生入口场景与作者文件。 |
 | 不加载程序地查配置 | `domiro config schema [<key>]`；`config list [--project <root>]`；`config effective [--project <root>] [--profile <name>]`；`config describe <key>` 可用同样两个选项。见[配置查询](project.md)。 |
 | 查初始几何与材质 | `domiro scene inspect [--project <root>]`；JSON，读工程与依赖，取 rest；有 shader 可用随包私有编译器做反射，但不执行着色阶段或应用脚本。无 `--profile`。 |
-| 导入或编辑 | `domiro import gltf <input.glb\|input.gltf> <new-root>`；`domiro mesh edit <mesh.json> --op <operation-json> [--output <new.json>]`；`mesh split-edge <mesh.json> <vertex-a> <vertex-b> <t> <new-id> [--output <new.json>]`。见[资产编辑](assets.md)。 |
+| 导入或检查源网格 | `domiro import gltf <input.glb\|input.gltf> <new-root>`；`domiro mesh inspect <file.mesh>` 展开二进制网格供检查。只支持 `.mesh`；旧工程见[一次性迁移](assets.md#从场景引用可编辑网格)。 |
+| 编辑源网格 | `domiro mesh edit <file.mesh> --op <operation-json> [--output <new.mesh>]`；`domiro mesh split-edge <file.mesh> <vertex-a> <vertex-b> <t> <new-id> [--output <new.mesh>]`。省略输出路径时打印检查对象，指定后新建二进制文件。见[资产编辑](assets.md)。 |
 | 生成预览缓存（不上桌面） | `domiro scene cache --output <cache-directory> [--project <root>] [--profile <name>] [--watch]`。 |
 | 启动源工程预览 | `domiro scene preview [--project <root>] [--profile <name>] [--cache <directory>] [--watch]`；构建并启动桌面 Run，会执行声明的行为和着色器，不是静态检查。 |
 | 导出单帧 | `domiro scene render --output <new.tga> [--project <root>] [--profile <name>] [--backend cpu\|gpu] [--gpu-backend auto\|vulkan\|opengl]`；默认 GPU/auto。作者 shader 需要 GPU；CPU 不接受 `--gpu-backend`，也不能替代材质场景。返回 `native-cpu` 或 `native-gpu`，GPU 另报告 `renderer`。不播放行为脚本，不捕捉系统窗口或原生控件。 |

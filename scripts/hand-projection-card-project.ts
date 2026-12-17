@@ -3,16 +3,17 @@
 // One authored app: animation marker → project committed hand → place native card.
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
+import { fixtureBytes } from './fixture-bytes';
 
 export const handCard = {
   width: 640, height: 460, rest: [36,308,240,124], gap: 12, point: [.15,0,0],
-  viewport: 'stage', instance: 'courier', mesh: 'hand-card.mesh.json', joint: 'hand', markerTime: .7,
+  viewport: 'stage', instance: 'courier', mesh: 'hand-card.mesh', joint: 'hand', markerTime: .7,
   orthoHeight: 4, cameraX: {front: 2, translated: 3},
 } as const;
 
 export function handProjectionCardFiles() {
-  const files = new Map<string,string>();
-  const put = (name: string, value: object) => files.set(name, JSON.stringify(value,null,2)+'\n');
+  const files = new Map<string, string | Buffer>();
+  const put = (name: string, value: object) => files.set(name, fixtureBytes(value));
   const {width,height,rest,gap,point,viewport,instance,mesh,joint,markerTime,orthoHeight,cameraX} = handCard;
   const [x,y,w,h] = rest;
   const panel = 'dispatch';

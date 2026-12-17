@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import os from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname,join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -9,7 +10,7 @@ const [author,probe,frontend,glslang] = process.argv.slice(2).map(x=>resolve(x))
 assert(author,'usage: bun scripts/baked-gi-smoke.ts MATCHED_CLI [MOTION_PROBE [GODOT_DIR GLSLANG_DIR]]');
 const root=mkdtempSync(join(os.tmpdir(),'domiro-gi-proof-')), src=join(root,'author');
 const ext=process.platform==='win32'?'.exe':'';
-const put=(file:string,json:object)=>writeFileSync(join(src,file),JSON.stringify(json));
+const put=(file:string,json:object)=>writeFileSync(join(src,file),fixtureBytes(json));
 function sealCombined(name:string,scene:object) {
   put('domiro.project.json',project);put('scene.json',scene);
   const pkg=compileScenePackage(src,{shaderTools:{godotDirectory:frontend,glslangDirectory:glslang}});
@@ -27,10 +28,10 @@ function run(args:string[],reject?:RegExp) {
   return text;
 }
 function quad(id:string, points:number[][], normal:number[], material?:string, uv2=true) {
-  put(`${id}.mesh.json`,{format:'domiro.mesh/1',vertices:points.map((position,i)=>({id:`v${i}`,position})),
+  put(`${id}.mesh`,{format:'domiro.mesh/1',vertices:points.map((position,i)=>({id:`v${i}`,position})),
     faces:[{id:'q',...(material?{material:`${material}.material.json`}:{}),corners:[[0,1],[1,1],[1,0],[0,0]].map((uv,i)=>({
       vertex:`v${i}`,uv,normal,...(uv2?{uv2:uv}:{})}))}]});
-  put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh.json`]});
+  put(`${id}.model.json`,{format:'domiro.model/1',meshes:[`${id}.mesh`]});
 }
 const project={format:'domiro.project/1',application:{id:'domiro.test.baked-gi',entryScene:'scene.json'},
   display:{surfaces:[{id:'main',viewport:'view',layer:'regular',extent:{mode:'fixed',unit:'dip',width:256,height:192}}]},

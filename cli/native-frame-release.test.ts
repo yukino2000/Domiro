@@ -19,7 +19,7 @@ const event = { type:'pet.signal', scope:'current-user', publisher:{ program:'pe
   description:'Pet signal', payloadSchema:{type:'object'}, visibility:'public' } satisfies NonNullable<Manifest['events']>[number];
 const inventory = {
   events:[event], panels:[{id:'controls'}], viewports:[{id:'main'}],
-  deformation:[{instance:'pet',mesh:'pet.mesh.json'}], propertyClips:[{id:'walk'}], inboundMessages:[{type:'note'}],
+  deformation:[{instance:'pet',mesh:'pet.mesh'}], propertyClips:[{id:'walk'}], inboundMessages:[{type:'note'}],
   webSurfaces:[{id:'page:main'}],
 };
 const tools = [{name:'wait'}];
@@ -27,7 +27,7 @@ const tools = [{name:'wait'}];
 test('native authority validates exact subjects and reserves nonpublic subscriptions', () => {
   const local = {panel:'controls',node:'submit',type:'button.press'} as const;
   const shape: ScopedBehaviorCapabilities = { events:[event.type], localEvents:[local], uiText:[{panel:'controls',node:'root'}],
-    projection:[{viewport:'main',world:true},{viewport:'main',instance:'pet',mesh:'pet.mesh.json',joint:'jaw'}],
+    projection:[{viewport:'main',world:true},{viewport:'main',instance:'pet',mesh:'pet.mesh',joint:'jaw'}],
     frameworkEvents:[{type:'action.completed',action:'wait'},{type:'message.note'},{type:'property.started',clip:'walk'},
       {type:'web.message',page:'page:main'}] };
   const parse = (caps: unknown, packed = inventory) => readNativeFrameDescriptor(descriptor(caps), tools, packed);

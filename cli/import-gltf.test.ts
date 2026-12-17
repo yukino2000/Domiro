@@ -2,6 +2,7 @@ import { expect, spyOn, test } from 'bun:test';
 import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { decodeMesh, encodeMesh } from './mesh-codec';
 import { fixture, asGlb, deformationFixture, testPng, materialFixture, texturedSkinFixture, type Fixture } from '../scripts/imported-gltf-fixture';
 import { compileScenePackage, validatePlayerCapabilities } from './app-pack';
 import { inspectScene } from './assets';
@@ -20,7 +21,8 @@ function withDirectory(run: (root: string) => void): void {
   }
 }
 
-const readJson = (root: string, file: string) => JSON.parse(fs.readFileSync(join(root, file), 'utf8'));
+const readJson = (root: string, file: string) => file.endsWith('.mesh')
+  ? decodeMesh(fs.readFileSync(join(root, file))) : JSON.parse(fs.readFileSync(join(root, file), 'utf8'));
 
 function cartoonFixture() {
   const { doc, binary } = materialFixture();
@@ -175,7 +177,7 @@ test('sparse positions match dense positions and preserve neighboring interleave
     dense.binary.writeFloatLE(2, 40);
     dense.doc.accessors[0].max = [2,1,0];
     fs.writeFileSync(input, asGlb(dense.doc, dense.binary));
-    const path = 'meshes/node-0-primitive-0.mesh.json';
+    const path = 'meshes/node-0-primitive-0.mesh';
     const original = readJson(importGltf(input, join(root, 'dense')).projectRoot, path);
     for (const width of [5121, 5123, 5125] as const) for (const base of [true, false]) {
       const { doc, data } = sparseSquare(width, base);
@@ -233,7 +235,7 @@ test('skin sets share one normalization and cannot reuse a positive joint slot',
     data[109] = 0;
     fs.writeFileSync(input, asGlb(doc, data));
     importGltf(input, out);
-    const mesh = readJson(out, 'meshes/node-0-primitive-0.mesh.json');
+    const mesh = readJson(out, 'meshes/node-0-primitive-0.mesh');
     expect(mesh.vertices[0].weights).toEqual({ 'joint-3': 2/3, 'joint-1': 1/3 });
     expect(mesh.vertices[1].weights).toEqual({ 'joint-1': 1 });
   });
@@ -257,7 +259,7 @@ test('normalized glTF vertex colors preserve linear alpha without duplicating an
       const input = join(root, `${componentType}.glb`), out = join(root, `out-${componentType}`);
       fs.writeFileSync(input, asGlb(colored, data));
       importGltf(input, out);
-      const mesh = readJson(out, 'meshes/node-0-primitive-0.mesh.json');
+      const mesh = readJson(out, 'meshes/node-0-primitive-0.mesh');
       expect(mesh.vertices[0].color).toEqual([1, 12/max, 0, (max-1)/max]);
       expect(fs.readdirSync(join(out, 'materials'))).toEqual([mesh.faces[0].material.split('/')[1]]);
       expect(readJson(out, mesh.faces[0].material)).toMatchObject({alphaMode:'blend', vertexColorAsAlbedo:true});
@@ -274,7 +276,7 @@ test('colored and plain surfaces sharing a base texture get distinct albedo beha
     const input = join(root, 'shared.glb'), out = join(root, 'out');
     fs.writeFileSync(input, asGlb(doc, binary));
     importGltf(input, out);
-    const [plain, painted] = [0, 1].map(i => readJson(out, `meshes/node-0-primitive-${i}.mesh.json`));
+    const [plain, painted] = [0, 1].map(i => readJson(out, `meshes/node-0-primitive-${i}.mesh`));
     expect(painted.vertices[2].color).toEqual([1,1,0,1]);
     const uncolored = readJson(out, plain.faces[0].material);
     expect(uncolored.vertexColorAsAlbedo).toBeUndefined();
@@ -305,11 +307,12 @@ test('sparse normal-only shape retains base normal and transforms deltas with th
     const input = join(root, 'shape.glb'), out = join(root, 'out');
     fs.writeFileSync(input, asGlb(doc, data));
     importGltf(input, out);
-    const mesh = readJson(out, 'meshes/node-0-primitive-0.mesh.json');
+    const mesh = readJson(out, 'meshes/node-0-primitive-0.mesh');
     expect(mesh.vertices[2].morphs).toEqual({'morph-0': [0,0,0]});
-    expect(mesh.vertices[2].morphNormals).toEqual({'morph-0': [-2,0,-1]});
+    // Unlike JSON, the binary source preserves the flipped axis' negative zero.
+    expect(mesh.vertices[2].morphNormals).toEqual({'morph-0': [-2,-0,-1]});
     expect(mesh.vertices[0].morphNormals).toBeUndefined();
-    expect(mesh.faces[0].corners[0].normal).toEqual([0,0,1]);
+    expect(mesh.faces[0].corners[0].normal).toEqual([-0,-0,1]);
   });
 });
 
@@ -423,7 +426,7 @@ test('persists editable binding references with stable scene, mesh and clip IDs'
       instance: 'node-0',
       rig: 'rigs/skin-0.rig.json',
       skins: [0, 1].map(p => ({
-        mesh: `meshes/node-0-primitive-${p}.mesh.json`,
+        mesh: `meshes/node-0-primitive-${p}.mesh`,
         skin: `skins/node-0-primitive-${p}.skin.json`,
       })),
       clips: { rest: 'clips/node-0-rest.clip.json', 'animation-0': 'clips/node-0-animation-0.clip.json' },
@@ -502,7 +505,7 @@ test('compiles fresh pose resources from the authored project without the GLB or
     const project = readJson(output, 'domiro.project.json');
     const { resources, bindings } = compilePoseAssets(output, inspectScene(output), project.deformation);
     expect(bindings.map(({ instance, mesh, clips }) => ({ instance, mesh, clips }))).toEqual([0, 1].map(p => ({
-      instance: 'node-0', mesh: `meshes/node-0-primitive-${p}.mesh.json`, clips: ['animation-0', 'rest'],
+      instance: 'node-0', mesh: `meshes/node-0-primitive-${p}.mesh`, clips: ['animation-0', 'rest'],
     })));
     expect(resources.map(({ path }) => path).sort()).toEqual(bindings.map(({ resource }) => resource).sort());
     for (const { path, content } of resources) {
@@ -672,7 +675,7 @@ test('imports an embedded PNG, mirrored normals, and two independent per-corner 
     expect(original.normal[0]).toBeCloseTo(-1 / Math.sqrt(5), 10);
     expect(original.normal[2]).toBeCloseTo(2 / Math.sqrt(5), 10);
     const edited = splitEdge(mesh, 'v-0', 'v-2', .5, 'mid');
-    fs.writeFileSync(join(output, meshPath), JSON.stringify(edited));
+    fs.writeFileSync(join(output, meshPath), encodeMesh(edited));
     const compiled = inspectScene(output);
     const middle = compiled.meshes[0].vertices.find(vertex => vertex.sourceVertexId === 'mid')!;
     expect(middle.uv).toEqual([.5, .5]);

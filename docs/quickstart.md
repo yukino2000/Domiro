@@ -27,10 +27,12 @@ my-desk/
   domiro.project.json        应用 ID、入口场景
   scenes/desk.scene.json     场景里的实例 desk-01
   models/desk.model.json     模型引用的网格
-  meshes/desk.mesh.json      顶点和面
+  meshes/desk.mesh           二进制网格，保存顶点和面
 ```
 
 路径相对于**工程根**。场景文件里写 `models/desk.model.json`，不是 `../models/desk.model.json`。同一模型可以被多个实例引用；移动一个实例不需要复制网格。
+
+`.mesh` 不是 JSON。使用 `domiro mesh inspect ./my-desk/meshes/desk.mesh` 查看源顶点和面角。若已安装的 CLI 没有此命令，请在新版仓库根目录用 `bun cli/domiro.ts` 代替 `domiro`。已有 JSON 网格工程需[一次性迁移](reference/assets.md#从场景引用可编辑网格)。
 
 检查 `scene inspect` 输出的 `counts`。初始示例有 1 个实例、8 个源顶点、6 个面和 12 个三角形。这里展示的是构建所读的初始几何，不是播放动画后的截图。
 

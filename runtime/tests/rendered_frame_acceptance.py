@@ -13,6 +13,7 @@ from ctypes import wintypes as W
 import json
 import msvcrt
 from pathlib import Path
+import runpy
 import shutil
 import struct
 import subprocess
@@ -21,6 +22,7 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
+write_asset = runpy.run_path(str(ROOT / 'scripts/fixture_mesh.py'))['write_asset']
 
 
 def command(*args):
@@ -34,7 +36,7 @@ def make_package(cli, root, name, lights):
     source.mkdir()
 
     def put(file, data):
-        (source / file).write_text(json.dumps(data), encoding='utf-8')
+        write_asset(source / file, data)
 
     def texture(file, pixels):
         header = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 2, 1, 32, 0x28)
@@ -62,8 +64,8 @@ def make_package(cli, root, name, lights):
             vertices.append({'id': vertex, 'position': [x, y, z]})
             corners.append({'vertex': vertex, 'uv': [uv, .5], 'uv2': [uv2, .5], 'normal': [0, 0, 1]})
         faces.append({'id': label, 'material': label + '.material.json', 'corners': corners})
-    put('shape.mesh.json', {'format': 'domiro.mesh/1', 'vertices': vertices, 'faces': faces})
-    put('shape.model.json', {'format': 'domiro.model/1', 'meshes': ['shape.mesh.json']})
+    put('shape.mesh', {'format': 'domiro.mesh/1', 'vertices': vertices, 'faces': faces})
+    put('shape.model.json', {'format': 'domiro.model/1', 'meshes': ['shape.mesh']})
     put('shape.scene.json', {'format': 'domiro.scene/1', 'instances': [{'id': 'shape', 'model': 'shape.model.json'}], 'lights': lights})
     put('shift.action.json', {'format': 'domiro.action/1', 'id': 'shift', 'plan': {
         'lane': 'foreground', 'channels': [], 'root': {'op': 'emit', 'marker': 'cut'}}})

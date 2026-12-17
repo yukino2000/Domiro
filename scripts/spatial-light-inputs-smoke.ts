@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import os from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname,join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -10,10 +11,10 @@ assert(player&&probe&&godot&&glslang,'usage: bun scripts/spatial-light-inputs-sm
 const shaderTools={godotDirectory:godot,glslangDirectory:glslang};
 const root=mkdtempSync(join(os.tmpdir(),'domiro-light-inputs-'));
 const author=join(root,'author');
-const put=(path:string,data:unknown)=>writeFileSync(join(author,path),typeof data==='string'?data:JSON.stringify(data));
+const put=(path:string,data:unknown)=>writeFileSync(join(author,path),typeof data==='string'?data:fixtureBytes(data));
 function card(id:string,x:number,z:number,half:number){
   const vertices=[[-half,-half],[-half,half],[half,half],[half,-half]].map(([u,v],i)=>({id:`p${i}`,position:[x+u!,v,z]}));
-  const mesh=`${id}.mesh.json`,model=`${id}.model.json`;
+  const mesh=`${id}.mesh`,model=`${id}.model.json`;
   put(model,{format:'domiro.model/1',meshes:[mesh]});
   put(mesh,{format:'domiro.mesh/1',vertices,faces:[{id:'quad',...(id==='caster'?{}:{material:`${id}.material.json`}),
     corners:vertices.map((v,i)=>({vertex:v.id,normal:[0,0,1],uv:[[0,1],[0,0],[1,0],[1,1]][i]}))}]});

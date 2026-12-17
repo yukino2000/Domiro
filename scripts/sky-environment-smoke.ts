@@ -2,6 +2,7 @@
 // Run the sealed Player offscreen against Godot Mobile's scene-linear IBL equations.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import { fixtureBytes } from './fixture-bytes';
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
@@ -93,7 +94,7 @@ function pixel(data: Buffer, x: number, y: number) {
 }
 
 try {
-  const put = (path: string, json: object) => writeFileSync(join(source, path), JSON.stringify(json));
+  const put = (path: string, json: object) => writeFileSync(join(source, path), fixtureBytes(json));
   const names = materials.map((m,i) => {
     const path = `material-${i}`;
     const mode = m.mode ? `render_mode ${m.mode};` : '';
@@ -121,9 +122,9 @@ try {
   }
   const vertices = materials.flatMap(({x,y},i) => [[-.31,-.25],[-.31,.25],[.31,.25],[.31,-.25]].map(([u,v],j) =>
     ({id: `q${i}v${j}`, position: [x+u!,y+v!,0]})));
-  put('cards.mesh.json', {format: 'domiro.mesh/1', vertices, faces: materials.map(({normal},i) => ({id:`quad${i}`,
+  put('cards.mesh', {format: 'domiro.mesh/1', vertices, faces: materials.map(({normal},i) => ({id:`quad${i}`,
     material:`${names[i]}.material.json`, corners:[[0,1],[0,0],[1,0],[1,1]].map((uv,j)=>({vertex:`q${i}v${j}`,normal,uv}))}))});
-  put('cards.model.json', {format: 'domiro.model/1', meshes: ['cards.mesh.json']});
+  put('cards.model.json', {format: 'domiro.model/1', meshes: ['cards.mesh']});
   const cases = [
     {sky:'none', effects:false}, {sky:'constant', effects:false}, {sky:'directional', effects:false},
     {sky:'directional', effects:true},

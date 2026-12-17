@@ -25,8 +25,10 @@ def build(cli, folder):
     source, output = folder / 'authored', folder / 'app'
     source.mkdir()
 
+    import runpy
+    write_asset = runpy.run_path(str(Path(__file__).with_name('fixture_mesh.py')))['write_asset']
     def write(leaf, value):
-        (source / leaf).write_text(json.dumps(value), encoding='utf-8')
+        write_asset(source / leaf, value)
 
     for name, rgba, mode in [('shared', [.8, .8, .8, .5], 'blend'),
                              ('fixed', [.05, .24, .8, 1], 'opaque'),
@@ -49,8 +51,8 @@ def build(cli, folder):
     quad('light', 0, .84, .1, 1.25, -.15)
     quad('shared', -.84, .84, .1, .85, 0)
     quad('fixed', -.84, .84, -.85, -.1, 0)
-    write('quad.mesh.json', {'format': 'domiro.mesh/1', 'vertices': vertices, 'faces': faces})
-    write('pair.model.json', {'format': 'domiro.model/1', 'meshes': ['quad.mesh.json']})
+    write('quad.mesh', {'format': 'domiro.mesh/1', 'vertices': vertices, 'faces': faces})
+    write('pair.model.json', {'format': 'domiro.model/1', 'meshes': ['quad.mesh']})
     write('stage.scene.json', {'format': 'domiro.scene/1', 'instances': [
         {'id': instance, 'model': 'pair.model.json', 'transform': {'translation': [x, 0, 0]}}
         for instance, x in [('a', -1.45), ('b', 1.45)]]})

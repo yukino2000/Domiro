@@ -2,6 +2,7 @@
 // Stock offline Player conformance. No production profile or desktop access.
 import assert from 'node:assert/strict';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -35,7 +36,7 @@ const values=(name:Name)=>({
 });
 const albedo=.20;
 const intensity={positive:.85,negative:.85,across:.85,near:.10} as const;
-const put=(file:string, json:object)=>writeFileSync(join(source,file),JSON.stringify(json));
+const put=(file:string, json:object)=>writeFileSync(join(source,file),fixtureBytes(json));
 const f=(n:number)=>n.toFixed(6);
 
 function buildFixtures() {
@@ -44,10 +45,10 @@ function buildFixtures() {
     // Keep view rays comparable even for backends computing VIEW from the eye position.
     cameras:[{id:'camera',projection:'orthographic',eye:[0,0,1024],target:[0,0,0],up:[0,1,0],orthoHeight:4,far:4096}],
     viewports:[{id:'view',camera:'camera'}]});
-  put('swatches.model.json',{format:'domiro.model/1',meshes:['swatches.mesh.json']});
+  put('swatches.model.json',{format:'domiro.model/1',meshes:['swatches.mesh']});
   const corners=[[-.37,-.37],[-.37,.37],[.37,.37],[.37,-.37]];
   const uvs=[[0,1],[0,0],[1,0],[1,1]];
-  put('swatches.mesh.json',{format:'domiro.mesh/1',vertices:tiles.flatMap(({x,y,path})=>corners.map(([u,v],j)=>
+  put('swatches.mesh',{format:'domiro.mesh/1',vertices:tiles.flatMap(({x,y,path})=>corners.map(([u,v],j)=>
     ({id:`${path}-${j}`,position:[x+u!,y+v!,0]}))),faces:tiles.map(({name,path})=>({id:path,
       material:`${path}.material.json`,corners:uvs.map(([u,v],j)=>({vertex:`${path}-${j}`,normal:[0,0,1],uv:[name==='reflected'?1-u!:u,v]}))}))});
   const tga=Buffer.alloc(18+16*4);

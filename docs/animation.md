@@ -137,7 +137,7 @@ Windows 需要对面板画面做栅格变换时，源画面和输出外接框每
 关节链用骨架当前姿态、刚体姿态（若存在）和重力计算二次运动，不是关键帧，也不是动作。项目根 `jointChains` 与 `interaction.grabs` 分开；只想让饰物自然摆动，不必声明 `interaction`。以下是**合并到项目根的配置片段**：
 
 ```json
-{"jointChains":[{"instance":"ribbon","mesh":"ribbon.mesh.json","joints":["pin","fold","end"],"maxSwingRadians":1.2}]}
+{"jointChains":[{"instance":"ribbon","mesh":"ribbon.mesh","joints":["pin","fold","end"],"maxSwingRadians":1.2}]}
 ```
 
 在 `deformation` 里找到要生效的实例和蒙皮网格，按父到子选连续关节。首关节的位置随动画，求解器只写旋转，不改网格权重。每个工程最多 64 条链；一条链不能跨过中间骨头，不能与其他姿态写者争用同一段。链和祖先的绑定与采样缩放每轴允许偏离 1 至多 `0.0001`，用来容纳导出舍入误差，不会把原骨架重置成单位缩放。
@@ -147,7 +147,7 @@ Windows 需要对面板画面做栅格变换时，源画面和输出外接框每
 ```json
 {
   "jointChains": [{
-    "instance":"actor", "mesh":"locks.mesh.json", "joints":["bang"],
+    "instance":"actor", "mesh":"locks.mesh", "joints":["bang"],
     "tip":[0,0.24,0], "stiffness":340, "dampingPerSecond":14,
     "gravity":[0,-1,0], "maxSwingRadians":0.25
   }]
@@ -173,7 +173,7 @@ Windows 需要对面板画面做栅格变换时，源画面和输出外接框每
 
 ```js
 const anchor = scene.project(
-  {instance: "ribbon", mesh: "ribbon.mesh.json", joint: "end", point: [0, 0, 0]},
+  {instance: "ribbon", mesh: "ribbon.mesh", joint: "end", point: [0, 0, 0]},
   "desktop",
 );
 const origin = scene.project({world: [0, 0, 0]}, "desktop");
@@ -188,7 +188,7 @@ const origin = scene.project({world: [0, 0, 0]}, "desktop");
 ```json
 {
   "behaviors": {"modules": [{"program":"traceTip","module":"traceTip.js","capabilities":{"projection":[
-    {"viewport":"desktop","instance":"ribbon","mesh":"ribbon.mesh.json","joint":"end"},
+    {"viewport":"desktop","instance":"ribbon","mesh":"ribbon.mesh","joint":"end"},
     {"viewport":"desktop","world":true}
   ]}}]},
   "events": {"public": [{
@@ -206,7 +206,7 @@ const origin = scene.project({world: [0, 0, 0]}, "desktop");
   return {fixedUpdate(scene, dt) {
     if ((elapsed += dt) < 0.25) return;
     elapsed = 0;
-    const tip = scene.project({instance:"ribbon", mesh:"ribbon.mesh.json", joint:"end"}, "desktop");
+    const tip = scene.project({instance:"ribbon", mesh:"ribbon.mesh", joint:"end"}, "desktop");
     if (tip?.inside) scene.event.publish("ribbon.tip.v1", {x:tip.x, y:tip.y});
   }};
 }

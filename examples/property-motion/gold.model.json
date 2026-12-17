@@ -1,4 +1,4 @@
 {
   "format": "domiro.model/1",
-  "meshes": ["gold.mesh.json"]
+  "meshes": ["gold.mesh"]
 }

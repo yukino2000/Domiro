@@ -12,7 +12,7 @@ u.ReleaseDC.argtypes=[w.HWND,w.HDC]; g.GetPixel.argtypes=[w.HDC,c.c_int,c.c_int]
 def exercise(root, gravity):
     source=root/'source'; app=root/f'app{gravity}'; sp.run(['bun',card['root']/'scripts/card-project.ts',source,'result'],check=True)
     path=source/'domiro.project.json'; project=json.loads(path.read_text()); project['cameras'][0].update(eye=[0,0,5],target=[0,0,0],orthoHeight=6)
-    project['jointChains']=[{'instance':'courier','mesh':'arm.mesh.json','joints':['shoulder','elbow','hand'],'gravity':[0,gravity,0]}]
+    project['jointChains']=[{'instance':'courier','mesh':'arm.mesh','joints':['shoulder','elbow','hand'],'gravity':[0,gravity,0]}]
     path.write_text(json.dumps(project)); card['command']('build','--project',source,'--output',app); shutil.rmtree(source)
     proc=sp.Popen([app/'domiro-player.exe','--standalone',app/'app.manifest.json']); hwnd=None
     try:

@@ -171,7 +171,8 @@ function validateFace(item: unknown, path: string, vertices: ReadonlyMap<string,
 
 export function readMesh(asset: unknown): { mesh: Mesh; vertices: Map<string, Vertex>; faces: Map<string, Face> } {
   checkJson(asset, 'mesh');
-  const source = record(asset, 'mesh');
+  const raw = record(asset, 'mesh');
+  const source = raw.primitive === 'points' && raw.faces === undefined ? { ...raw, faces: [] } : raw;
   if (source.format !== 'domiro.mesh/1') invalid('mesh.format', 'expected domiro.mesh/1');
   if (Object.hasOwn(source, 'edges')) invalid('mesh.edges', 'explicit edges are not supported');
   const vertices = readVertices(source.vertices);

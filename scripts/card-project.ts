@@ -2,6 +2,7 @@
 // Two authored uses of the same player, action pipeline and native controls.
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
+import { fixtureBytes } from './fixture-bytes';
 
 type CardMode='full'|'motion-only'|'tree-only'|'scoped-cross-session';
 export function makeCardProject(dir:string, variant:'result'|'conversation', mode:CardMode='full') {
@@ -30,7 +31,7 @@ export function makeCardProject(dir:string, variant:'result'|'conversation', mod
       ])
     ]}
   };
-  const file=(leaf:string,value:unknown)=>writeFileSync(join(dir,leaf),JSON.stringify(value,null,2)+'\n');
+  const file=(leaf:string,value:unknown)=>writeFileSync(join(dir,leaf),fixtureBytes(value));
   // The pose marker cues a viewport-local reveal, not live bone tracking.
   // Right-handed XY, camera looks down -Z.
   const joints=['shoulder','elbow','hand'];
@@ -39,18 +40,18 @@ export function makeCardProject(dir:string, variant:'result'|'conversation', mod
     id:`${joints[i]}-${sign===1?'upper':'lower'}`,position:[x,(i===2?0.16:0.11)*sign,0],weights:{[joints[i]]:1}
   })));
   const corners=(ids:string[])=>ids.map((vertex,i)=>({vertex,uv:[[0,0],[1,0],[1,1],[0,1]][i]}));
-  file('arm.mesh.json',{format:'domiro.mesh/1',vertices,faces:segments.slice(0,2).map((i)=>({
+  file('arm.mesh',{format:'domiro.mesh/1',vertices,faces:segments.slice(0,2).map((i)=>({
     id:i?'forearm':'upper-arm',corners:corners([joints[i]+'-lower',joints[i+1]+'-lower',joints[i+1]+'-upper',joints[i]+'-upper'])
   }))});
-  file('arm.model.json',{format:'domiro.model/1',meshes:['arm.mesh.json']});
+  file('arm.model.json',{format:'domiro.model/1',meshes:['arm.mesh']});
   file('arm.scene.json',{format:'domiro.scene/1',instances:[{id:'courier',model:'arm.model.json'}]});
   file('arm.rig.json',{format:'domiro.rig/1',id:'arm',joints:joints.map((id,i)=>({id,parent:i?joints[i-1]:null,rest:{translation:[i?1:0,0,0]}}))});
   const affine=(x:number)=>[1,0,0,x,0,1,0,0,0,0,1,0,0,0,0,1];
-  file('arm.skin.json',{format:'domiro.skin/1',rig:'arm',mesh:'arm.mesh.json',modelFromRig:affine(0),inverseBind:Object.fromEntries(joints.map((id,i)=>[id,affine(-i)]))});
+  file('arm.skin.json',{format:'domiro.skin/1',rig:'arm',mesh:'arm.mesh',modelFromRig:affine(0),inverseBind:Object.fromEntries(joints.map((id,i)=>[id,affine(-i)]))});
   file('offer.clip.json',{format:'domiro.clip/1',rig:'arm',duration:1,markers:[{time:.35,name:'offered'}],tracks:[{joint:'elbow',rotation:[
     {time:0,value:[0,0,0,1]},{time:0.35,value:[0,0,Math.sin(Math.PI/12),Math.cos(Math.PI/12)]},{time:1,value:[0,0,0,1]}
   ]}]});
-  const project={format:'domiro.project/1',application:{entryScene:'arm.scene.json'},deformation:[{instance:'courier',rig:'arm.rig.json',skins:[{mesh:'arm.mesh.json',skin:'arm.skin.json'}],clips:{offer:'offer.clip.json'}}],
+  const project={format:'domiro.project/1',application:{entryScene:'arm.scene.json'},deformation:[{instance:'courier',rig:'arm.rig.json',skins:[{mesh:'arm.mesh',skin:'arm.skin.json'}],clips:{offer:'offer.clip.json'}}],
     cameras:[{id:'stage',projection:'orthographic',eye:[1,0,5],target:[1,0,0],up:[0,1,0],orthoHeight:3}],viewports:[{id:'desktop',camera:'stage'}]};
   file('work.panel.json',panel);
   const name=result?'deliver_result':'open_conversation';

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { decodeMesh, encodeMesh } from './mesh-codec';
 import { inspectScene, transformPosition } from './assets';
 import { initProject } from './init';
 import { splitEdge, type Corner, type Mesh } from './mesh-edit';
@@ -9,7 +10,7 @@ import { splitEdge, type Corner, type Mesh } from './mesh-edit';
 const marker = 'domiro.project.json';
 const scene = 'scenes/entry.scene.json';
 const model = 'models/desk.model.json';
-const mesh = 'meshes/desk.mesh.json';
+const mesh = 'meshes/desk.mesh';
 const project = {format: 'domiro.project/1', application: {id: 'test.desk', entryScene: scene}};
 const sceneDoc = {format: 'domiro.scene/1', instances: [{id: 'desk-01', model}]};
 const modelDoc = {format: 'domiro.model/1', meshes: [mesh]};
@@ -30,7 +31,7 @@ function withProject(run: (fixture: Fixture) => void): void {
   function put(path: string, value: unknown): void {
     const file = join(root, path);
     mkdirSync(dirname(file), {recursive: true});
-    writeFileSync(file, JSON.stringify(value));
+    writeFileSync(file, path.endsWith('.mesh') ? encodeMesh(value) : JSON.stringify(value));
   }
   try {
     put(marker, project);
@@ -90,7 +91,7 @@ test('compiles a tilted concave polygon, shares assets and splits UV seams deter
     put(scene, {...sceneDoc, instances: [
       sceneDoc.instances[0], {id: 'desk-02', model: './models/desk.model.json'}, {id: 'desk-03', model: variant},
     ]});
-    put(variant, {...modelDoc, meshes: ['meshes\\desk.mesh.json']});
+    put(variant, {...modelDoc, meshes: ['meshes\\desk.mesh']});
     // A U shape; a fan around its first corner would cross the notch.
     const xy = [[0, 0], [4, 0], [4, 4], [3, 4], [3, 1], [1, 1], [1, 4], [0, 4], [2, -1]];
     const points = xy.map(([x, y], i) => ({id: `pt${i}`, position: [x, y, x + 2 * y]}));
@@ -157,12 +158,12 @@ test('preserves the UV at a collinear boundary corner', () => {
   });
 });
 
-test('round-trips a split UV seam from initialized project text to rest vertices with deformation data', () => {
+test('round-trips a split UV seam from initialized binary mesh to rest vertices with deformation data', () => {
   const base = mkdtempSync(join(tmpdir(), 'domiro-asset-roundtrip-'));
   try {
     const {projectRoot} = initProject(join(base, 'desk'));
     const file = join(projectRoot, inspectScene(projectRoot).meshes[0].path);
-    const edit: Mesh = JSON.parse(readFileSync(file, 'utf8'));
+    const edit = decodeMesh(readFileSync(file)) as Mesh;
     const a = edit.vertices.find(vertex => vertex.id === 'a')!;
     const b = edit.vertices.find(vertex => vertex.id === 'b')!;
     a.weights = {base: 1, mid: 0, ['__proto__']: 0};
@@ -170,7 +171,7 @@ test('round-trips a split UV seam from initialized project text to rest vertices
     a.morphs = {curl: [0, 2, 0], lift: [0, 0, 2]};
     b.morphs = {curl: [2, 4, 0], bend: [0, -2, 0]};
     const split = splitEdge(edit, 'a', 'b', 0.5, 'middle');
-    writeFileSync(file, JSON.stringify(split));
+    writeFileSync(file, encodeMesh(split));
 
     const inspected = inspectScene(projectRoot);
     expect(inspected.pose).toBe('rest');
@@ -190,7 +191,7 @@ test('round-trips a split UV seam from initialized project text to rest vertices
     }
     expect(compiled.vertices.find(vertex => vertex.sourceVertexId === 'a')?.weights)
       .toEqual({base: 1, mid: 0, ['__proto__']: 0});
-    writeFileSync(file, JSON.stringify({...split, vertices: [...split.vertices].reverse()}));
+    writeFileSync(file, encodeMesh({...split, vertices: [...split.vertices].reverse()}));
     expect(inspectScene(projectRoot)).toEqual(inspected);
   } finally {
     rmSync(base, {recursive: true, force: true});
@@ -227,8 +228,11 @@ test('rejects malformed deformation data, invalid transforms and non-rest-pose i
       [{morphs: {['bad\u0000key']: [0, 0, 0]}}, /morphs key.*control characters/],
     ];
     for (const [attrs, diagnostic] of invalidAttributes) {
-      put(mesh, {...triangle, vertices: [...triangle.vertices, {id: 'unreferenced', position: [0, 0, 0], ...attrs}]});
-      expect(() => inspectScene(root)).toThrow(diagnostic);
+      // Structural errors fail at encode time, semantic ones during scene inspection.
+      expect(() => {
+        put(mesh, {...triangle, vertices: [...triangle.vertices, {id: 'unreferenced', position: [0, 0, 0], ...attrs}]});
+        inspectScene(root);
+      }).toThrow(diagnostic);
     }
     put(mesh, triangle);
     const invalidInstances: [object, RegExp][] = [
@@ -266,14 +270,17 @@ test('rejects invalid project manifests, node IDs, vertex references and corner 
     ];
     const originals = {[marker]: project, [scene]: sceneDoc, [model]: modelDoc, [mesh]: triangle};
     for (const [path, doc, diagnostic] of cases) {
-      put(path, doc);
-      expect(() => inspectScene(root)).toThrow(diagnostic);
+      expect(() => {
+        put(path, doc);
+        inspectScene(root);
+      }).toThrow(diagnostic);
       put(path, originals[path as keyof typeof originals]);
     }
-    writeFileSync(join(root, mesh), JSON.stringify(triangle).replace('[1,0,0]', '[1e400,0,0]'));
-    expect(() => inspectScene(root)).toThrow(/vertices\[1\]\.position.*3 finite numbers/);
+    const overflow = structuredClone(triangle);
+    overflow.vertices[1].position[0] = Infinity;
+    expect(() => put(mesh, overflow)).toThrow(/vertices\[1\]\.position.*3 finite numbers/);
     writeFileSync(join(root, mesh), '{');
-    expect(() => inspectScene(root)).toThrow(/desk\.mesh\.json/);
+    expect(() => inspectScene(root)).toThrow(/desk\.mesh.*Zstd/);
   });
 });
 
@@ -301,19 +308,19 @@ test('rejects missing paths, absolute paths, parent traversal and links out of t
     put(scene, {...sceneDoc, instances: [{id: 'one', model: join(root, model)}]});
     expect(() => inspectScene(root)).toThrow(/instances\[0\]\.model.*project-root-relative/);
     put(scene, sceneDoc);
-    put(model, {...modelDoc, meshes: ['models/desk.mesh.json']});
+    put(model, {...modelDoc, meshes: ['models/desk.mesh']});
     expect(() => inspectScene(root)).toThrow(/meshes\[0\].*cannot resolve/);
 
     // Use a junction on Windows so the check doesn't require symlink privilege.
     const external = join(base, 'project-other');
     mkdirSync(external);
-    writeFileSync(join(external, 'desk.mesh.json'), JSON.stringify(triangle));
+    writeFileSync(join(external, 'desk.mesh'), encodeMesh(triangle));
     symlinkSync(external, join(root, 'escape'), process.platform === 'win32' ? 'junction' : 'dir');
-    put(model, {...modelDoc, meshes: ['escape/desk.mesh.json']});
+    put(model, {...modelDoc, meshes: ['escape/desk.mesh']});
     expect(() => inspectScene(root)).toThrow(/meshes\[0\].*outside the project root/);
 
     symlinkSync(join(root, 'meshes'), join(root, 'alias'), process.platform === 'win32' ? 'junction' : 'dir');
-    put(model, {...modelDoc, meshes: ['alias/desk.mesh.json']});
+    put(model, {...modelDoc, meshes: ['alias/desk.mesh']});
     expect(inspectScene(root).models[0].meshes).toEqual([mesh]);
   });
 });

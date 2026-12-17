@@ -2,6 +2,7 @@
 // Run with matched Player, private Godot frontend and glslang. Never launches
 // an overlay or touches the real user profile. Inputs are unmodified Godot source.
 import assert from 'node:assert/strict';
+import { fixtureBytes } from './fixture-bytes';
 import {createHash} from 'node:crypto';
 import {cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import os, {tmpdir} from 'node:os';
@@ -101,15 +102,15 @@ const root = mkdtempSync(join(tmpdir(), 'domiro-spatial-lighting-'));
 try {
   const source = join(root, 'source');
   mkdirSync(source);
-  const put = (name: string, value: object) => writeFileSync(join(source, name), JSON.stringify(value));
+  const put = (name: string, value: object) => writeFileSync(join(source, name), fixtureBytes(value));
   for (const shader of shaders) cpSync(join(import.meta.dir, 'spatial-lighting-fixtures', `${shader}.gdshader`), join(source, `${shader}.gdshader`));
   put('domiro.project.json', {format: 'domiro.project/1',
     application: {id: 'domiro.conformance.spatial-lighting', entryScene: 'view.scene.json'},
     display: {surfaces: [{id: 'main', viewport: 'view', layer: 'regular', extent: {mode: 'fixed', unit: 'dip', width, height}}]},
     cameras: [{id: 'camera', projection: 'orthographic', eye: [0,0,2], target: [0,0,0], up: [-1,0,0], orthoHeight: 2}],
     viewports: [{id: 'view', camera: 'camera'}]});
-  put('quad.model.json', {format: 'domiro.model/1', meshes: ['quad.mesh.json']});
-  put('quad.mesh.json', {format: 'domiro.mesh/1',
+  put('quad.model.json', {format: 'domiro.model/1', meshes: ['quad.mesh']});
+  put('quad.mesh', {format: 'domiro.mesh/1',
     vertices: [[-.7,-.7,0],[-.7,.7,0],[.7,.7,0],[.7,-.7,0]].map((position, i) => ({id: `v${i}`, position})),
     faces: [{id: 'quad', material: 'surface.material.json', corners: [[0,1],[0,0],[1,0],[1,1]].map((uv, i) =>
       ({vertex: `v${i}`, uv, normal: [0,0,1]}))}]});

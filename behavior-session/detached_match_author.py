@@ -28,22 +28,18 @@ def project(cli, root, kind, seed):
     def put(path, value):
         (root / path).write_text(json.dumps(value) + '\n', encoding='utf-8')
 
-    def model(leaf, dy, half):
-        mesh = f'meshes/{leaf}.mesh.json'
-        points = [(-half, dy-half), (half, dy-half), (half, dy+half), (-half, dy+half)]
-        put(mesh, {'format': 'domiro.mesh/1',
-                   'vertices': [{'id': str(i), 'position': [x, y, 0]} for i, (x, y) in enumerate(points)],
-                   'faces': [{'id': 'square', 'corners': [{'vertex': str(i), 'uv': uv}
-                              for i, uv in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]}]})
+    def model(leaf):
+        mesh = f'meshes/{leaf}.mesh'
+        shutil.copyfile(Path(__file__).parent / mesh, root / mesh)
         file = f'models/{leaf}.model.json'
         put(file, {'format': 'domiro.model/1', 'meshes': [mesh]})
         return file
 
-    board = model('witness', 0, .14)
-    red = model('red-pet', 2, .24)
-    blue = model('blue-pet', 3, .24)
-    ball = model('ball', 4, .16)
-    score = model('score', 5, .17)
+    board = model('witness')
+    red = model('red-pet')
+    blue = model('blue-pet')
+    ball = model('ball')
+    score = model('score')
     instances = []
     for id_, file, pos in [('red', red, [-2, 0, 1]), ('blue', blue, [2, 0, 2]),
                           ('ball', ball, [0, 0, 0]), ('score', score, [0, 0, seed]),

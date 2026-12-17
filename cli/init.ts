@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
+import { encodeMesh } from './mesh-codec';
 
 // Global CLI users have no local npm package for an editor to resolve.
 declare const __DOMIRO_BEHAVIOR_TYPES__: string;
@@ -7,7 +8,7 @@ declare const __DOMIRO_BEHAVIOR_TYPES__: string;
 const projectFile = 'domiro.project.json';
 const sceneFile = 'scenes/desk.scene.json';
 const modelFile = 'models/desk.model.json';
-const meshFile = 'meshes/desk.mesh.json';
+const meshFile = 'meshes/desk.mesh';
 
 const scene = {
   format: 'domiro.scene/1',
@@ -60,7 +61,7 @@ export function initProject(directory: string): { projectRoot: string; projectId
     write(projectFile, { format: 'domiro.project/1', application: { id: projectId, entryScene: sceneFile } });
     write(sceneFile, scene);
     write(modelFile, model);
-    write(meshFile, mesh);
+    fs.writeFileSync(join(staging, meshFile), encodeMesh(mesh), { flag: 'wx' });
     const declarations = typeof __DOMIRO_BEHAVIOR_TYPES__ === 'string'
       ? __DOMIRO_BEHAVIOR_TYPES__
       : fs.readFileSync(new URL('../packaging/behavior.d.ts', import.meta.url), 'utf8');

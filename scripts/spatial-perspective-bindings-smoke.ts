@@ -2,6 +2,7 @@
 // Uses a temporary author project or replays an existing sealed fixture.
 import assert from 'node:assert/strict';
 import {mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -65,10 +66,10 @@ if (!sealed) mkdirSync(source);
 const written:string[]=[];
 const put=(name:string,value:string|object) => {
   const path=join(source,name);
-  writeFileSync(path,typeof value==='string'?value:JSON.stringify(value),{flag:'wx'});
+  writeFileSync(path,typeof value==='string'?value:fixtureBytes(value),{flag:'wx'});
   written.push(path);
 };
-const rewrite=(name:string,value:string|object) => writeFileSync(join(source,name),typeof value==='string'?value:JSON.stringify(value));
+const rewrite=(name:string,value:string|object) => writeFileSync(join(source,name),typeof value==='string'?value:fixtureBytes(value));
 const cleanup=()=>{while(written.length)unlinkSync(written.pop()!);};
 const focal=height/(2*Math.tan(fov*Math.PI/360));
 const center=(x:number,y:number,depth:number)=>[Math.floor(width/2+focal*x/depth),Math.floor(height/2-focal*y/depth)] as const;
@@ -105,7 +106,7 @@ try {
 function preparePackage() {
   put('domiro.project.json',marker);
   const quad=(id:string,shader:string,xy:number[],depth:number,half=.26,scale?:number[])=> {
-    const base=`spb-${id}`, mat=`${base}.material.json`, mesh=`${base}.mesh.json`;
+    const base=`spb-${id}`, mat=`${base}.material.json`, mesh=`${base}.mesh`;
     put(mat,{format:'domiro.material/1',shader});
     put(`${base}.model.json`,{format:'domiro.model/1',meshes:[mesh]});
     const uv=[[0,1],[1,1],[1,0],[0,0]];

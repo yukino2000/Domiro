@@ -2,6 +2,7 @@
 // bun scripts/morph-normal-smoke.ts PLAYER POSE [OLD_PLAYER]
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {compileScenePackage,validatePlayerCapabilities} from '../cli/app-pack';
@@ -13,7 +14,7 @@ assert(player && pose && process.argv.length <= 5,'usage: bun scripts/morph-norm
 const root = mkdtempSync(join(tmpdir(),'domiro-morph-normal-'));
 const source = join(root,'author');
 const width=192, height=128;
-const put=(file:string,data:unknown)=>writeFileSync(join(source,file),JSON.stringify(data));
+const put=(file:string,data:unknown)=>writeFileSync(join(source,file),fixtureBytes(data));
 const positions:Vec3[]=[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0]];
 const vertices:Mesh['vertices']=positions.map((position,i)=>({id:`v${i}`,position,weights:{root:1},
   morphs:{tilt:[0,0,0]},morphNormals:{tilt:[1,0,-1.25]}}));
@@ -28,7 +29,7 @@ const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 const project={format:'domiro.project/1',application:{id:'domiro.conformance.morph-normal',entryScene:'scene.json'},
   display:{surfaces:[{id:'main',viewport:'view',layer:'regular',extent:{mode:'fixed',unit:'dip',width,height}}]},
   cameras:[{id:'stage',projection:'orthographic',eye:[0,0,5],target:[0,0,0],up:[0,1,0],orthoHeight:3}],
-  viewports:[{id:'view',camera:'stage'}],deformation:[{instance:'patch',rig:'rig.json',skins:[{mesh:'patch.mesh.json',skin:'skin.json'}],
+  viewports:[{id:'view',camera:'stage'}],deformation:[{instance:'patch',rig:'rig.json',skins:[{mesh:'patch.mesh',skin:'skin.json'}],
     clips:{rest:'rest.json'},restClip:'rest'}]};
 function run(exe:string,args:string[],error?:RegExp){
   const result=Bun.spawnSync([exe,...args],{timeout:30000,windowsHide:true});
@@ -48,15 +49,15 @@ try {
   put('domiro.project.json',project);
   put('scene.json',{format:'domiro.scene/1',instances:[{id:'patch',model:'patch.model.json'}],
     lights:[{id:'front',type:'directional',direction:[0,0,1],intensity:1,color:[1,1,1]}]});
-  put('patch.model.json',{format:'domiro.model/1',meshes:['patch.mesh.json']});
+  put('patch.model.json',{format:'domiro.model/1',meshes:['patch.mesh']});
   put('rig.json',{format:'domiro.rig/1',id:'patch',joints:[{id:'root',parent:null}]});
-  put('skin.json',{format:'domiro.skin/1',mesh:'patch.mesh.json',rig:'patch',modelFromRig:identity,inverseBind:{root:identity}});
+  put('skin.json',{format:'domiro.skin/1',mesh:'patch.mesh',rig:'patch',modelFromRig:identity,inverseBind:{root:identity}});
   for(const [mutate,diagnostic] of [
     [(j:Mesh)=>{j.vertices[0].morphNormals={ghost:[0,0,1]};},/matching target/],
     [(j:Mesh)=>{j.vertices[0].morphNormals={tilt:[0,1e30,0]};},/safe numeric range/],
     [(j:Mesh)=>{delete j.faces[0].corners[0].normal;},/authored base normal/],
     [(j:Mesh)=>{j.primitive='points';},/require triangle mesh corner normals/],
-  ] as const){const j=structuredClone(mesh);mutate(j);put('patch.mesh.json',j);assert.throws(()=>compileScenePackage(source),diagnostic);}
+  ] as const){const j=structuredClone(mesh);mutate(j);put('patch.mesh',j);assert.throws(()=>compileScenePackage(source),diagnostic);}
   const edit=(rows:unknown[])=>applyMeshOp(mesh,{op:'mesh.set_morphs',rows});
   const edited=edit([{vertex:'v0',morphs:{another:[0,0,0]},morphNormals:{another:[0,1,0]}},
     {vertex:'v2',morphNormals:{tilt:[0,0,2]}}]);
@@ -69,7 +70,7 @@ try {
   const legacy=structuredClone(mesh);
   for(const v of legacy.vertices)delete v.morphNormals;
   const packs = (['base','half','tilted','legacy'] as const).map((label,i)=>{
-    put('patch.mesh.json',label==='legacy'?legacy:mesh);
+    put('patch.mesh',label==='legacy'?legacy:mesh);
     put('rest.json',{format:'domiro.clip/1',rig:'patch',duration:0,tracks:[],morphWeights:{tilt:[{time:0,value:Math.min(i,2)/2}]}});
     const {manifest,files}=compileScenePackage(source);
     assert.equal(manifest.deformation?.[0]?.morphNormals,label==='legacy'?undefined:true);

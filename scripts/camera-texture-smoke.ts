@@ -2,6 +2,7 @@
 // Writes only a temporary author project; GPU execution uses the sealed fixture after source removal.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import { fixtureBytes } from './fixture-bytes';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
@@ -36,11 +37,11 @@ mkdirSync(source);
 const written: string[] = [];
 const put = (name: string, value: string | object) => {
   const path = join(source, name);
-  writeFileSync(path, typeof value === 'string' ? value : JSON.stringify(value), {flag: 'wx'});
+  writeFileSync(path, typeof value === 'string' ? value : fixtureBytes(value), {flag: 'wx'});
   written.push(path);
 };
 const clean = () => { while (written.length) unlinkSync(written.pop()!); };
-const rewrite = (name: string, value: object) => writeFileSync(join(source, name), JSON.stringify(value));
+const rewrite = (name: string, value: object) => writeFileSync(join(source, name), fixtureBytes(value));
 const pixel = (frame: Buffer, x: number, y: number) => {
   const row = frame[17]! & 0x20 ? y : height - 1 - y;
   const column = frame[17]! & 0x10 ? width - 1 - x : x;
@@ -77,7 +78,7 @@ function verifyFrame(frame: Buffer, pose: number, backend: string) {
 try {
   put('domiro.project.json', project);
   const quad = (id: string, shader: string, halfX: number, halfY: number, uniforms?: object) => {
-    const material = `${id}.material.json`, mesh = `${id}.mesh.json`, model = `${id}.model.json`;
+    const material = `${id}.material.json`, mesh = `${id}.mesh`, model = `${id}.model.json`;
     put(material, {format: 'domiro.material/1', shader, ...(uniforms ? {uniforms} : {})});
     put(mesh, {format: 'domiro.mesh/1', vertices: [[-halfX,-halfY],[halfX,-halfY],[halfX,halfY],[-halfX,halfY]].map(
       ([x,y],i) => ({id: `v${i}`,position: [x,y,0]})), faces: [{id:'quad', material,

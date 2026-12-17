@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -21,7 +22,7 @@ for (let y=0;y<tgaSize;++y) for (let x=0;x<tgaSize;++x) {
   const i=18+4*(y*tgaSize+x),v=((x>>1)^(y>>1))&1 ? 255 : 0;
   tga[i]=tga[i+1]=tga[i+2]=v; tga[i+3]=255;
 }
-const put=(file:string,value:unknown)=>writeFileSync(join(source,file),JSON.stringify(value));
+const put=(file:string,value:unknown)=>writeFileSync(join(source,file),fixtureBytes(value));
 const pack=(dir:string)=>{
   mkdirSync(dir);
   const {files,manifest}=compileScenePackage(source);
@@ -41,8 +42,8 @@ try {
   put('domiro.project.json',project);
   put('view.scene.json',{format:'domiro.scene/1',instances:[{id:'card',model:'card.model.json'}],
     lights:[{id:'sun',type:'directional',direction:[0,0,1]}]});
-  put('card.model.json',{format:'domiro.model/1',meshes:['card.mesh.json']});
-  put('card.mesh.json',{format:'domiro.mesh/1',vertices:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y],i)=>({id:`v${i}`,position:[x,y,0]})),
+  put('card.model.json',{format:'domiro.model/1',meshes:['card.mesh']});
+  put('card.mesh',{format:'domiro.mesh/1',vertices:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y],i)=>({id:`v${i}`,position:[x,y,0]})),
     faces:[{id:'quad',material:'card.material.json',corners:[[0,1],[1,1],[1,0],[0,0]].map((uv,i)=>({vertex:`v${i}`,uv,normal:[0,0,1]}))}]});
   writeFileSync(join(source,'pattern.tga'),tga);
   const material={format:'domiro.material/1',baseTexture:'pattern.tga'};

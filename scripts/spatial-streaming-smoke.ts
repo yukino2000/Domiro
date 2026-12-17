@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -12,14 +13,14 @@ if (mode==='pack') {
   const source=mkdtempSync(join(os.tmpdir(),'domiro-spatial-streaming-'));
   const written:string[]=[];
   const put=(name:string,bytes:string|Buffer)=>{const p=join(source,name);writeFileSync(p,bytes,{flag:'wx'});written.push(p);};
-  const json=(name:string,value:unknown)=>put(name,JSON.stringify(value));
+  const json=(name:string,value:unknown)=>put(name,fixtureBytes(value));
   try {
     json('domiro.project.json',{format:'domiro.project/1',application:{id:'domiro.spatial.streaming.smoke',entryScene:'lod-feedback.scene.json'},
       display:{surfaces:[{id:'main',viewport:'view',layer:'regular',extent:{mode:'fixed',unit:'dip',width:256,height:256}}]},
       cameras:[{id:'lens',projection:'orthographic',eye:[0,0,4],target:[0,0,0],up:[0,1,0],orthoHeight:2}],viewports:[{id:'view',camera:'lens'}]});
     json('lod-feedback.scene.json',{format:'domiro.scene/1',instances:[{id:'wall',model:'lod-feedback.model.json'}]});
-    json('lod-feedback.model.json',{format:'domiro.model/1',meshes:['lod-feedback.mesh.json']});
-    json('lod-feedback.mesh.json',{format:'domiro.mesh/1',vertices:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y],i)=>({id:`p${i}`,position:[x,y,0]})),
+    json('lod-feedback.model.json',{format:'domiro.model/1',meshes:['lod-feedback.mesh']});
+    json('lod-feedback.mesh',{format:'domiro.mesh/1',vertices:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y],i)=>({id:`p${i}`,position:[x,y,0]})),
       faces:[{id:'card',material:'lod-feedback.material.json',corners:[[0,1],[1,1],[1,0],[0,0]].map((uv,i)=>({vertex:`p${i}`,uv,normal:[0,0,1]}))}]});
     const n=512,texture=Buffer.alloc(18+4*n*n);texture[2]=2;texture.writeUInt16LE(n,12);texture.writeUInt16LE(n,14);texture[16]=32;texture[17]=0x28;
     for(let y=0;y<n;++y)for(let x=0;x<n;++x){const o=18+4*(y*n+x),v=((x>>1)^(y>>1))&1?255:0;texture[o]=texture[o+1]=texture[o+2]=v;texture[o+3]=255;}

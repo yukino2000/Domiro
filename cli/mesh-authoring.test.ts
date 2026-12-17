@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspectScene } from './assets';
+import { decodeMesh, encodeMesh } from './mesh-codec';
 import { initProject } from './init';
 import { applyMeshOp } from './mesh-authoring';
 import type { Face, Mesh, Vec2, Vec3, Vertex } from './mesh-edit';
@@ -139,7 +140,7 @@ test('writes authored geometry that compiles with the same source IDs and separa
     const { projectRoot } = initProject(join(dir, 'desk'));
     const meshPath = inspectScene(projectRoot).meshes[0].path;
     const mesh = applyMeshOp(patch(), { op: 'mesh.extrude', faces: ['front', 'back'], delta: [0, 0, 2], prefix: 'cap' });
-    writeFileSync(join(projectRoot, meshPath), JSON.stringify(mesh));
+    writeFileSync(join(projectRoot, meshPath), encodeMesh(mesh));
     const [compiled] = inspectScene(projectRoot).meshes;
     expect(compiled.triangles.map(triangle => triangle.faceId)).toEqual([
       'front', 'back', 'cap:side:front:0', 'cap:side:front:0', 'cap:side:front:2', 'cap:side:front:2',
@@ -191,7 +192,7 @@ test('authors an attributed tube from blank and cuts an actual closed ring of ei
     const meshPath = inspectScene(projectRoot).meshes[0].path;
     mkdirSync(join(projectRoot, 'materials'), { recursive: true });
     writeFileSync(join(projectRoot, material), JSON.stringify({ format: 'domiro.material/1', baseColorFactor: [0.2, 0.4, 0.6, 1] }));
-    writeFileSync(join(projectRoot, meshPath), JSON.stringify(ring));
+    writeFileSync(join(projectRoot, meshPath), encodeMesh(ring));
     const [compiled] = inspectScene(projectRoot).meshes;
     const variants = compiled.vertices.filter(vertex => vertex.sourceVertexId === 'ring:v:0');
     expect(variants.map(({ uv2, normal, weights }) => ({ uv2, normal, weights }))).toEqual([
@@ -376,7 +377,7 @@ test.if(Boolean(process.env.DOMIRO_POSE_TEST_BIN) || existsSync(poseBinary))('ex
     const bindings = [{ instance: scene.instances[0].id, rig: 'tail.rig.json',
       skins: [{ mesh: meshPath, skin: 'tail.skin.json' }], clips: { reach: 'reach.clip.json' } }];
     function compile(mesh: Mesh): string {
-      writeFileSync(join(projectRoot, meshPath), JSON.stringify(mesh));
+      writeFileSync(join(projectRoot, meshPath), encodeMesh(mesh));
       const { resources: [asset] } = compilePoseAssets(projectRoot, inspectScene(projectRoot), bindings);
       const file = join(dir, asset.path);
       writeFileSync(file, asset.content, { flag: 'wx' });
@@ -414,17 +415,17 @@ test.if(Boolean(process.env.DOMIRO_POSE_TEST_BIN) || existsSync(poseBinary))('ex
         '--op', JSON.stringify(operation), '--output', output]);
       return { output, run };
     }
-    const first = cook(op, 'smoothed.mesh.json');
-    const reverse = cook({ ...op, vertices: ['c', 'b'] }, 'reverse.mesh.json');
+    const first = cook(op, 'smoothed.mesh');
+    const reverse = cook({ ...op, vertices: ['c', 'b'] }, 'reverse.mesh');
     for (const { run } of [first, reverse]) {
       if (run.exitCode !== 0) throw Error(run.stderr.toString() || String('error' in run ? run.error : undefined));
     }
-    expect(readFileSync(reverse.output, 'utf8')).toBe(readFileSync(first.output, 'utf8'));
-    const invalid = cook({ ...op, vertices: ['b', 'missing'] }, 'rejected.mesh.json');
+    expect(readFileSync(reverse.output)).toEqual(readFileSync(first.output));
+    const invalid = cook({ ...op, vertices: ['b', 'missing'] }, 'rejected.mesh');
     expect(invalid.run.exitCode).toBe(1);
     expect(existsSync(invalid.output)).toBe(false);
     expect(readFileSync(file)).toEqual(saved);
-    const smoothedAsset = compile(JSON.parse(readFileSync(first.output, 'utf8')));
+    const smoothedAsset = compile(decodeMesh(readFileSync(first.output)) as Mesh);
     const smoothedFrame = sample(smoothedAsset, 1);
     const variants = inspectScene(projectRoot).meshes[0].vertices.filter(vertex => vertex.sourceVertexId === 'b');
     expect(variants.map(vertex => vertex.uv)).toEqual([[1, 0], [3, 0]]);
@@ -433,9 +434,9 @@ test.if(Boolean(process.env.DOMIRO_POSE_TEST_BIN) || existsSync(poseBinary))('ex
     expect(seam[0]).toEqual(seam[1]);
     for (const [i, expected] of [5, 3.25, 3].entries()) expect(seam[0][i]).toBeCloseTo(expected, 12);
 
-    const cut = cook({ op: 'mesh.split_edge', edge: ['b', 'c'], at: 0.5, newVertex: 'middle' }, 'cut.mesh.json', first.output);
+    const cut = cook({ op: 'mesh.split_edge', edge: ['b', 'c'], at: 0.5, newVertex: 'middle' }, 'cut.mesh', first.output);
     if (cut.run.exitCode !== 0) throw Error(cut.run.stderr.toString() || String('error' in cut.run ? cut.run.error : undefined));
-    const cutAsset = compile(JSON.parse(readFileSync(cut.output, 'utf8')));
+    const cutAsset = compile(decodeMesh(readFileSync(cut.output)) as Mesh);
     const cutRows = inspectScene(projectRoot).meshes[0].vertices.filter(vertex => vertex.sourceVertexId === 'middle');
     expect(cutRows.map(vertex => vertex.uv)).toEqual([[0.5, 0.5], [2.5, 0.5]]);
     expect(cutRows[0].weights).toEqual(cutRows[1].weights!);

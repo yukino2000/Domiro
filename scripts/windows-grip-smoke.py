@@ -26,7 +26,7 @@ def main():
             'publisher':{'grab':{'instance':'desk-01','phase':phase}},
             'payloadSchema':{'type':'object','properties':{},'additionalProperties':False},'payload':{}
         } for phase in ('pressed','released','cancelled')]}
-        source['interaction']={'grabs':[{'instance':'desk-01','mesh':'meshes/desk.mesh.json','face':'front','mode':'static'}]}
+        source['interaction']={'grabs':[{'instance':'desk-01','mesh':'meshes/desk.mesh','face':'front','mode':'static'}]}
         marker.write_text(json.dumps(source),encoding='utf8')
         revision=command('build','--project',project,'--output',app)['revision'];shutil.rmtree(project)
         proc=subprocess.Popen([str(app/'domiro-player.exe'),'--standalone',str(app/'app.manifest.json')]); hwnd=None

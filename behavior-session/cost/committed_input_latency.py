@@ -46,10 +46,8 @@ def fixture(directory, *, two_windows=False):
             'children':[{'id':'message','type':'text','label':'Recorded','style':{'height':40}}]}})
     write('entry.panel.json',panel)
     write('stage.scene.json',{'format':'domiro.scene/1','instances':[{'id':'triangle','model':'triangle.model.json'}]})
-    write('triangle.model.json',{'format':'domiro.model/1','meshes':['triangle.mesh.json']})
-    write('triangle.mesh.json',{'format':'domiro.mesh/1','vertices':[
-        {'id':str(i),'position':p} for i,p in enumerate([[0,0,0],[1,0,0],[0,1,0]])],
-        'faces':[{'id':'front','corners':[{'vertex':str(i),'uv':[0,0]} for i in range(3)]}]})
+    write('triangle.model.json',{'format':'domiro.model/1','meshes':['triangle.mesh']})
+    (directory/'triangle.mesh').write_bytes((Path(__file__).resolve().parents[1]/'meshes/triangle.mesh').read_bytes())
     empty = {'type':'object','properties':{},'additionalProperties':False}
     payload = {'type':'object','properties':{'text':{'type':'string'}},
                'required':['text'],'additionalProperties':False}

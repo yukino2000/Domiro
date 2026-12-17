@@ -2,6 +2,7 @@
 // Pack and discard authorship before sampling actual stock GPU output.
 import assert from 'node:assert/strict';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -11,14 +12,14 @@ assert(player&&godot&&glslang,'usage: bun scripts/local-light-surface-smoke.ts P
 const shaderTools={godotDirectory:resolve(godot),glslangDirectory:resolve(glslang)};
 const root=mkdtempSync(join(os.tmpdir(),'domiro-light-surface-'));
 const source=join(root,'source');
-const put=(name:string,data:unknown)=>writeFileSync(join(source,name),typeof data==='string'?data:JSON.stringify(data));
+const put=(name:string,data:unknown)=>writeFileSync(join(source,name),typeof data==='string'?data:fixtureBytes(data));
 const width=288,height=96;
 const zero=[0,0,0,255];
 function board(id:string, x:number,y:number,z:number,material:string){
   const vertices=[[-.38,-.38],[-.38,.38],[.38,.38],[.38,-.38]].map(([u,v],i)=>({id:`p${i}`,position:[x+u!,y+v!,z]}));
   const model=`${id}.model.json`;
-  put(model,{format:'domiro.model/1',meshes:[`${id}.mesh.json`]});
-  put(`${id}.mesh.json`,{format:'domiro.mesh/1',vertices,faces:[{id:'quad',material,
+  put(model,{format:'domiro.model/1',meshes:[`${id}.mesh`]});
+  put(`${id}.mesh`,{format:'domiro.mesh/1',vertices,faces:[{id:'quad',material,
     corners:vertices.map((v,i)=>({vertex:v.id,normal:[0,0,1],uv:[[0,1],[0,0],[1,0],[1,1]][i]}))}]});
   return {id,model};
 }

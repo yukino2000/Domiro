@@ -2,6 +2,7 @@
 // Usage: bun scripts/builtin-vertex-albedo-smoke.ts PROBE [vulkan opengl]
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { inspectScene } from '../cli/assets';
@@ -16,7 +17,7 @@ const write = (file: string, data: string | Uint8Array) => {
   mkdirSync(dirname(file), {recursive: true});
   writeFileSync(file, data);
 };
-const put = (name: string, data: object) => write(join(source, name), JSON.stringify(data));
+const put = (name: string, data: object) => write(join(source, name), fixtureBytes(data));
 const graph = {nodes: [{id: 'base', op: 'baseColor'}], output: 'base'};
 const albedo = {format: 'domiro.material/1', vertexColorAsAlbedo: true, fragment: graph};
 const factor = [.8, .5, .5, .8];
@@ -47,7 +48,7 @@ const quad = (x: number, z: number, material: string, left?: Color, right = left
 try {
   put('domiro.project.json',{format:'domiro.project/1',application:{id:'domiro.test.builtin-albedo',entryScene:'view.scene.json'}});
   put('view.scene.json',{format:'domiro.scene/1',lights,instances:[{id:'sample',model:'shape.model.json'}]});
-  put('shape.model.json',{format:'domiro.model/1',meshes:['shape.mesh.json']});
+  put('shape.model.json',{format:'domiro.model/1',meshes:['shape.mesh']});
   put('paint.material.json',textured);
   put('off.material.json',{...textured,vertexColorAsAlbedo:false});
   put('lit.material.json',{format:'domiro.material/1',vertexColorAsAlbedo:true});
@@ -70,7 +71,7 @@ try {
   quad(2.5,.5,'blend',[0,1,0,0]);
   quad(3.5,0,'blue');
   sampleOwners[7] = quad(3.5,.5,'blend',[0,1,0,.5]);
-  put('shape.mesh.json',{format:'domiro.mesh/1',vertices,faces});
+  put('shape.mesh',{format:'domiro.mesh/1',vertices,faces});
   const packed = compileRenderScene(source,inspectScene(source),[],camera)!;
   assert.match(packed.content,/^DOMIRO_SCENE 13\n/);
   assert.match(packed.content,/ VERTEX_COLOR_AS_ALBEDO\n/);
@@ -84,12 +85,12 @@ try {
   quad(-2.5,0,'receiver');
   quad(.5,0,'receiver');
   put('receiver.material.json',{format:'domiro.material/1'});
-  put('shape.mesh.json',{format:'domiro.mesh/1',vertices,faces});
+  put('shape.mesh',{format:'domiro.mesh/1',vertices,faces});
   vertices.length = faces.length = 0;
   quad(-1.5,.75,'mask',[1,1,1,.25]);
   quad(1.5,.75,'mask',[1,1,1,1]);
-  put('caster.mesh.json',{format:'domiro.mesh/1',vertices,faces});
-  put('caster.model.json',{format:'domiro.model/1',meshes:['caster.mesh.json']});
+  put('caster.mesh',{format:'domiro.mesh/1',vertices,faces});
+  put('caster.model.json',{format:'domiro.model/1',meshes:['caster.mesh']});
   const shadowScene = {format:'domiro.scene/1',instances:[
     {id:'receiver',model:'shape.model.json',receiveShadow:true},
     {id:'caster',model:'caster.model.json',castShadow:true},

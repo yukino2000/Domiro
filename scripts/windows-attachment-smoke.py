@@ -23,15 +23,16 @@ def exercise(root):
     src, app = root/'source', root/'app'
     sp.run(['bun', card['root']/'scripts/card-project.ts', src, 'result', '--motion-only'], check=True)
     def read(name): return json.loads((src/name).read_text('utf8'))
-    def write(name, obj): (src/name).write_text(json.dumps(obj), encoding='utf8')
+    write_asset = runpy.run_path(str(Path(__file__).with_name('fixture_mesh.py')))['write_asset']
+    def write(name, obj): write_asset(src / name, obj)
     scene = read('arm.scene.json')
     scene['instances'].append({'id':'lamp','model':'lamp.model.json','transform':{'translation':[7,3,0],'scale':[3,2,1]}})
     write('arm.scene.json', scene)
-    write('lamp.model.json', {'format':'domiro.model/1','meshes':['lamp.mesh.json']})
+    write('lamp.model.json', {'format':'domiro.model/1','meshes':['lamp.mesh']})
     write('lamp.material.json', {'format':'domiro.material/1','baseColorFactor':[0,1,0,1]})
-    write('lamp.mesh.json', {'format':'domiro.mesh/1', 'vertices':[{'id':str(i),'position':[x,y,.01]} for i,(x,y) in enumerate([(-.12,-.12),(.12,-.12),(.12,.12),(-.12,.12)])], 'faces':[{'id':'lamp','material':'lamp.material.json','corners':[{'vertex':str(i),'uv':[0,0]} for i in range(4)]}]})
+    write('lamp.mesh', {'format':'domiro.mesh/1', 'vertices':[{'id':str(i),'position':[x,y,.01]} for i,(x,y) in enumerate([(-.12,-.12),(.12,-.12),(.12,.12),(-.12,.12)])], 'faces':[{'id':'lamp','material':'lamp.material.json','corners':[{'vertex':str(i),'uv':[0,0]} for i in range(4)]}]})
     p = read('domiro.project.json'); p['application']['id'] = 'socket.'+uuid.uuid4().hex
-    p['attachments'] = [{'instance':'lamp','mesh':'lamp.mesh.json','source':{'instance':'courier','mesh':'arm.mesh.json','joint':'hand'},'jointFromModel':[1,0,0,.3,0,1,0,0,0,0,1,0]}]
+    p['attachments'] = [{'instance':'lamp','mesh':'lamp.mesh','source':{'instance':'courier','mesh':'arm.mesh','joint':'hand'},'jointFromModel':[1,0,0,.3,0,1,0,0,0,0,1,0]}]
     p['cameras'][0]['orthoHeight'] = 4
     p['presentation']['bindings'] = [{'action':'turn','marker':'go','op':'animation.play','instance':'courier','clip':'turn'}]
     p.pop('ui'); p.pop('propertyClips')

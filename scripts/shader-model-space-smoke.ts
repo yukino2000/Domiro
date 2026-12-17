@@ -5,6 +5,7 @@ import {mkdtempSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync}
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
+import { fixtureBytes } from './fixture-bytes';
 
 const [probe, player, godot, glslang, ...backends] = process.argv.slice(2);
 assert(probe && player && godot && glslang && backends.length &&
@@ -14,12 +15,12 @@ const writes: string[] = [];
 const output = mkdtempSync(join(os.tmpdir(), 'domiro-model-shader-'));
 const source = join(output,'author');
 mkdirSync(source);
-const raw = (name: string, content: string) => {
+const raw = (name: string, content: string | Buffer) => {
   const path = join(source, name);
   writeFileSync(path, content, {flag:'wx'});
   writes.push(path);
 };
-const put = (name: string, value: object) => raw(name, JSON.stringify(value));
+const put = (name: string, value: object) => raw(name, fixtureBytes(value));
 const run = (...argv: string[]) => {
   const proc = Bun.spawnSync(argv, {timeout: 45_000});
   assert.equal(proc.exitCode, 0, `${argv[0]} ${argv[1]} ${argv[6] ?? argv[2] ?? ''}\n${proc.stderr}\n${proc.stdout}`);
@@ -27,7 +28,7 @@ const run = (...argv: string[]) => {
 };
 try {
   const options = {shaderTools: {godotDirectory: resolve(godot), glslangDirectory: resolve(glslang)}};
-  const mesh = 'ms-witness.mesh.json', rig = 'ms-witness.rig.json', material = 'ms-witness.material.json';
+  const mesh = 'ms-witness.mesh', rig = 'ms-witness.rig.json', material = 'ms-witness.material.json';
   const marker = {format:'domiro.project/1', application:{id:'domiro.conformance.model-shader', entryScene:'ms-witness.scene.json'},
     display:{surfaces:[{id:'main', viewport:'view', layer:'regular', extent:{mode:'fixed', unit:'dip', width:200, height:200}}]},
     cameras:[{id:'witness', projection:'orthographic', eye:[0,0,5], target:[0,0,0], up:[0,1,0], orthoHeight:4}],

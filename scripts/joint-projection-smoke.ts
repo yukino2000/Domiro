@@ -2,6 +2,7 @@
 // Requires the JS extension in the repository CLI's dist/engines.json catalogue.
 import assert from 'node:assert/strict';
 import {copyFileSync, mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -15,11 +16,11 @@ mkdirSync(source);
 const files: string[] = [];
 const put = (name: string, content: string | object) => {
   const file = join(source,name);
-  writeFileSync(file,typeof content === 'string' ? content : JSON.stringify(content),{flag:'wx'});
+  writeFileSync(file,typeof content === 'string' ? content : fixtureBytes(content),{flag:'wx'});
   files.push(file);
 };
 try {
-  const mesh='jp-witness.mesh.json', model='jp-witness.model.json', rig='jp-witness.rig.json';
+  const mesh='jp-witness.mesh', model='jp-witness.model.json', rig='jp-witness.rig.json';
   const fixed={id:'fixed',projection:'orthographic',eye:[0,0,5],target:[0,0,0],up:[0,1,0],orthoHeight:4};
   const keys=['x','y','otherX','otherY','chainY'];
   const grants = [{viewport:'main',instance:'animated',mesh,joint:'root'},
@@ -60,7 +61,7 @@ try {
     if (!a.inside || !b.inside || !(a.depth>0 && a.depth<1) || w.x!==b.x || w.y!==b.y ||
         offset.y!==a.y || offset.x!==b.x ||
         outside.inside || !(outside.x>a.x) || scene.project({...target,instance:'ungranted'},'main') !== null ||
-        scene.project({...target,mesh:'other.mesh.json'},'main') !== null ||
+        scene.project({...target,mesh:'other.mesh'},'main') !== null ||
         scene.project(target,'side') !== null || scene.project(target,'unknown') !== null ||
         scene.project({world:[0,0,4.95]},'main') !== null ||
         scene.project({world:[0,0,6]},'main') !== null || scene.project({world:[0,0,-2000]},'main') !== null)

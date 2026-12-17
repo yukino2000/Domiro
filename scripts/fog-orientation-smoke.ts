@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import { fixtureBytes } from './fixture-bytes';
 import os from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
@@ -16,7 +17,7 @@ const source = mkdtempSync(join(os.tmpdir(), 'domiro-fog-orientation-'));
 const owned = new Set<string>();
 function put(name: string, data: string | object) {
   const path = join(source, name);
-  writeFileSync(path, typeof data === 'string' ? data : JSON.stringify(data), {flag: owned.has(path) ? 'w' : 'wx'});
+  writeFileSync(path, typeof data === 'string' ? data : fixtureBytes(data), {flag: owned.has(path) ? 'w' : 'wx'});
   owned.add(path);
 }
 const shaderTools = {godotDirectory: resolve(godot), glslangDirectory: resolve(glslang)};
@@ -49,10 +50,10 @@ void fog() {
   EMISSION = vec3(end_color, 1.0 - end_color, WORLD_POSITION.y > 0.86 ? 0.7 : 0.0);
 }
 `);
-  put('fog-orient.model.json', {format: 'domiro.model/1', meshes: ['fog-orient.mesh.json']});
+  put('fog-orient.model.json', {format: 'domiro.model/1', meshes: ['fog-orient.mesh']});
   const vertices = [[-2.9,-2.3,-2],[2.9,-2.3,-2],[2.9,2.3,-2],[-2.9,2.3,-2],
     [.68,.65,2.5],[.99,.65,2.5],[.99,1.01,2.5],[.68,1.01,2.5]].map((position,i) => ({id:`v${i}`,position}));
-  put('fog-orient.mesh.json', {format:'domiro.mesh/1',vertices,faces: [0,4].map(i => ({id:`quad${i}`,
+  put('fog-orient.mesh', {format:'domiro.mesh/1',vertices,faces: [0,4].map(i => ({id:`quad${i}`,
     material:'fog-orient.material.json',corners: vertices.slice(i,i+4).map(({id})=>({vertex:id,uv:[0,0],normal:[0,0,1]}))}))});
   put('fog-orient.material.json',{format:'domiro.material/1',fragment:{nodes:[{id:'navy',op:'constant',value:[0,0,.2]}],output:'navy'}});
 

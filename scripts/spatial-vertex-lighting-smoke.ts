@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import os from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname,join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 
@@ -9,7 +10,7 @@ const [player,probe,godot,glslang]=process.argv.slice(2).map(p=>resolve(p));
 assert(player&&probe&&godot&&glslang,'usage: bun scripts/spatial-vertex-lighting-smoke.ts PLAYER PROBE GODOT_DIR GLSLANG_DIR');
 const root=mkdtempSync(join(os.tmpdir(),'domiro-vertex-lighting-'));
 const author=join(root,'author');
-const save=(file:string,data:unknown)=>writeFileSync(join(author,file),typeof data==='string'?data:JSON.stringify(data));
+const save=(file:string,data:unknown)=>writeFileSync(join(author,file),typeof data==='string'?data:fixtureBytes(data));
 const shaderTools={godotDirectory:godot,glslangDirectory:glslang};
 const project={format:'domiro.project/1',application:{id:'domiro.conformance.vertex-lighting',entryScene:'view.scene.json'},
   display:{surfaces:[{id:'main',viewport:'view',layer:'regular',extent:{mode:'fixed',unit:'dip',width:360,height:120}}]},
@@ -23,7 +24,7 @@ function grid(id:string,x:number,divisions:number){
   for(let v=0;v<divisions;++v)for(let u=0;u<divisions;++u)
     faces.push({id:`f${u}_${v}`,material:`${id}.material.json`,corners:[index(u,v),index(u,v+1),index(u+1,v+1),index(u+1,v)]
       .map((vertex,i)=>({vertex,normal:[0,0,1],uv:[[0,1],[0,0],[1,0],[1,1]][i]}))});
-  const mesh=`${id}.mesh.json`,model=`${id}.model.json`;
+  const mesh=`${id}.mesh`,model=`${id}.model.json`;
   save(mesh,{format:'domiro.mesh/1',vertices,faces});save(model,{format:'domiro.model/1',meshes:[mesh]});
   return {id,model,transform:{translation:[x,0,0]}};
 }

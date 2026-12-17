@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import os from 'node:os';
+import { fixtureBytes } from './fixture-bytes';
 import {dirname,join,resolve} from 'node:path';
 import {compileScenePackage} from '../cli/app-pack';
 import {bakeRoomReflection} from '../cli/room-reflection-bake';
@@ -10,14 +11,14 @@ const [player,probe,godot,glslang]=process.argv.slice(2).map(p=>resolve(p));
 assert(player&&probe&&godot&&glslang,'usage: bun scripts/room-reflection-smoke.ts PLAYER PROBE GODOT_DIR GLSLANG_DIR');
 const root=mkdtempSync(join(os.tmpdir(),'domiro-room-reflection-'));
 const author=join(root,'author');
-const save=(file:string,data:unknown)=>writeFileSync(join(author,file),typeof data==='string'?data:JSON.stringify(data));
+const save=(file:string,data:unknown)=>writeFileSync(join(author,file),typeof data==='string'?data:fixtureBytes(data));
 const project={format:'domiro.project/1',application:{id:'domiro.conformance.room-reflection',entryScene:'view.scene.json'},
   display:{surfaces:[{id:'main',viewport:'view',layer:'regular',extent:{mode:'fixed',unit:'dip',width:128,height:128}}]},
   cameras:[{id:'camera',projection:'orthographic',eye:[-3,0,5],target:[-3,0,0],up:[0,1,0],orthoHeight:2}],
   viewports:[{id:'view',camera:'camera'}]};
 const material=(id:string,shader:string,uniforms?:object)=>save(`${id}.material.json`,{format:'domiro.material/1',shader,...(uniforms?{uniforms}:{})});
 function quad(id:string,position:number[],half:number) {
-  const mesh=`${id}.mesh.json`,model=`${id}.model.json`;
+  const mesh=`${id}.mesh`,model=`${id}.model.json`;
   const vertices=[[-half,-half],[-half,half],[half,half],[half,-half]].map(([x,y],i)=>({id:`p${i}`,position:[x,y,0]}));
   save(mesh,{format:'domiro.mesh/1',vertices,faces:[{id:'quad',material:`${id}.material.json`,
     corners:vertices.map((v,i)=>({vertex:v.id,normal:[0,0,1],uv:[[0,1],[0,0],[1,0],[1,1]][i]}))}]});

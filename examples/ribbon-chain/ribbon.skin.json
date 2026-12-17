@@ -1,5 +1,5 @@
 {
-  "format":"domiro.skin/1","rig":"ribbon","mesh":"ribbon.mesh.json",
+  "format":"domiro.skin/1","rig":"ribbon","mesh":"ribbon.mesh",
   "modelFromRig":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
   "inverseBind":{
     "pin":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],

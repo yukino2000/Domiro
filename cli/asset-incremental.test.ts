@@ -3,14 +3,15 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { compileScenePackage } from './app-pack';
+import { decodeMesh, encodeMesh } from './mesh-codec';
 import { createMeshBuildSession, inspectScene } from './assets';
 import { initProject } from './init';
 import { splitEdge, type Mesh } from './mesh-edit';
 import { compilePreview } from './preview-store';
 
 const marker = 'domiro.project.json';
-const first = 'meshes/desk.mesh.json';
-const second = 'meshes/independent.mesh.json';
+const first = 'meshes/desk.mesh';
+const second = 'meshes/independent.mesh';
 const model = 'models/desk.model.json';
 const action = 'wait.action.json';
 const material = 'material/desk.material.json';
@@ -29,9 +30,9 @@ function authoredMaterial(project: string): void {
   mkdirSync(join(project, 'material'));
   writeFileSync(join(project, material), '{"format":"domiro.material/1"}');
   const path = join(project, second);
-  const mesh: Mesh = JSON.parse(readFileSync(path, 'utf8'));
+  const mesh = decodeMesh(readFileSync(path)) as Mesh;
   mesh.faces[0].material = material;
-  writeFileSync(path, JSON.stringify(mesh));
+  writeFileSync(path, encodeMesh(mesh));
 }
 
 test('preview retessellates only the edited mesh; current dependencies and full rebuilt bytes still agree', () => {
@@ -52,8 +53,8 @@ test('preview retessellates only the edited mesh; current dependencies and full 
     const initial = compile();
     expect(meshSession.lastStats).toEqual({tessellatedMeshes: 2, reusedMeshes: 0});
     const editedPath = join(project, first);
-    const prior = JSON.parse(readFileSync(editedPath, 'utf8'));
-    writeFileSync(editedPath, JSON.stringify(splitEdge(prior, 'a', 'b', 0.5, 'middle')));
+    const prior = decodeMesh(readFileSync(editedPath));
+    writeFileSync(editedPath, encodeMesh(splitEdge(prior, 'a', 'b', 0.5, 'middle')));
     const edited = compile();
     expect(meshSession.lastStats).toEqual({tessellatedMeshes: 1, reusedMeshes: 1});
     expect(edited.files.get('scene.tri')).not.toBe(initial.files.get('scene.tri'));
@@ -90,9 +91,19 @@ test('preview retessellates only the edited mesh; current dependencies and full 
 test('same-size writes at a fixed mtime invalidate geometry; callers cannot mutate cached attributes', () => {
   fixture(project => {
     const path = join(project, first);
-    const mesh: Mesh = JSON.parse(readFileSync(path, 'utf8'));
-    mesh.vertices[0].weights = {['__proto__']: 1, joint: 2};
-    const before = JSON.stringify(mesh);
+    const mesh = decodeMesh(readFileSync(path)) as Mesh;
+    // Find two distinct edits of equal compressed size without assuming any
+    // particular Zstd version or block layout.
+    const sizes = new Map<number, Buffer>();
+    let before: Buffer | undefined, after: Buffer | undefined;
+    for (let joint = 2; joint <= 64; joint++) {
+      mesh.vertices[0].weights = {['__proto__']: 1, joint};
+      after = encodeMesh(mesh);
+      before = sizes.get(after.length);
+      if (before) break;
+      sizes.set(after.length, after);
+    }
+    if (!before || !after) throw Error('no equal-size mesh fixture');
     const stamp = new Date('2024-01-01T00:00:00Z');
     writeFileSync(path, before);
     utimesSync(path, stamp, stamp);
@@ -102,8 +113,7 @@ test('same-size writes at a fixed mtime invalidate geometry; callers cannot muta
     mutable.meshes[0].triangles[0].indices[0] = 999;
     expect(inspectScene(project, session)).toEqual(inspectScene(project));
     expect(session.lastStats).toEqual({tessellatedMeshes: 0, reusedMeshes: 2});
-    mesh.vertices[0].weights = {['__proto__']: 1, joint: 3};
-    const after = JSON.stringify(mesh);
+    expect(after).not.toEqual(before);
     expect(Buffer.byteLength(after)).toBe(Buffer.byteLength(before));
     writeFileSync(path, after);
     utimesSync(path, stamp, stamp);
@@ -126,9 +136,9 @@ test('a warm cache re-resolves authored material paths and rejects cross-root us
     mkdirSync(alternate);
     for (const folder of [outside, local, alternate]) writeFileSync(join(folder, 'desk.material.json'), '{"format":"domiro.material/1"}');
     const meshPath = join(project, second);
-    const mesh: Mesh = JSON.parse(readFileSync(meshPath, 'utf8'));
+    const mesh = decodeMesh(readFileSync(meshPath)) as Mesh;
     mesh.faces[0].material = material;
-    writeFileSync(meshPath, JSON.stringify(mesh));
+    writeFileSync(meshPath, encodeMesh(mesh));
     symlinkSync(local, alias, kind);
     const session = createMeshBuildSession(project);
     const projectAlias = join(parent, 'same-root');
@@ -156,9 +166,9 @@ test('an oversized project keeps a reusable working set across compiler scans', 
     expect(compile()).toEqual(initial);
     expect(meshSession.lastStats).toEqual({tessellatedMeshes: 1, reusedMeshes: 1});
     const editedPath = join(project, first);
-    const edited = JSON.parse(readFileSync(editedPath, 'utf8'));
+    const edited = decodeMesh(readFileSync(editedPath)) as Mesh;
     for (const vertex of edited.vertices) vertex.position[0] += 2;
-    writeFileSync(editedPath, JSON.stringify(edited));
+    writeFileSync(editedPath, encodeMesh(edited));
     const next = compile();
     expect(next.manifest.revision).not.toBe(initial.manifest.revision);
     expect(next).toEqual(compileScenePackage(project));
