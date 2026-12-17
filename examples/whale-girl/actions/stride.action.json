@@ -1,0 +1,15 @@
+{
+  "format": "domiro.action/1",
+  "id": "body.stride",
+  "plan": {
+    "lane": "background",
+    "channels": [{"target":"node-67","name":"locomotion"}],
+    "root": {"op":"parallel","children":[
+      {"op":"emit","marker":"change67"},
+      {"op":"emit","marker":"change68"},
+      {"op":"emit","marker":"change69"},
+      {"op":"emit","marker":"change70"},
+      {"op":"emit","marker":"change71"}
+    ]}
+  }
+}

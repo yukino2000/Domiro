@@ -1,0 +1,7 @@
+{
+  "format": "domiro.model/1",
+  "meshes": [
+    "meshes/node-71-primitive-0.mesh",
+    "meshes/node-71-primitive-1.mesh"
+  ]
+}

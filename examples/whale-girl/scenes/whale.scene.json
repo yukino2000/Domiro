@@ -1,0 +1,42 @@
+{
+  "format": "domiro.scene/1",
+  "instances": [
+    {
+      "id": "node-67",
+      "model": "models/node-67.model.json"
+    },
+    {
+      "id": "node-68",
+      "model": "models/node-68.model.json"
+    },
+    {
+      "id": "node-69",
+      "model": "models/node-69.model.json"
+    },
+    {
+      "id": "node-70",
+      "model": "models/node-70.model.json"
+    },
+    {
+      "id": "node-71",
+      "model": "models/node-71.model.json"
+    }
+  ],
+  "lights": [
+    {
+      "id": "key",
+      "type": "directional",
+      "direction": [
+        -0.32,
+        0.42,
+        0.85
+      ],
+      "color": [
+        1,
+        0.98,
+        0.96
+      ],
+      "intensity": 1
+    }
+  ]
+}

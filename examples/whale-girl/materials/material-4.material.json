@@ -1,0 +1,8 @@
+{
+  "format": "domiro.material/1",
+  "shader": "materials/face22.gdshader",
+  "uniforms": {
+    "face_color": "textures/face-color.tga",
+    "face_lookup": "textures/face-lookup.tga"
+  }
+}

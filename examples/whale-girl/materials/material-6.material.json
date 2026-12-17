@@ -1,0 +1,5 @@
+{
+  "format": "domiro.material/1",
+  "shader": "materials/whale-painted.gdshader",
+  "uniforms": { "painted": "textures/image-3.tga" }
+}

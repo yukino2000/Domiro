@@ -1,0 +1,1164 @@
+{
+  "format": "domiro.project/1",
+  "display": {
+    "surfaces": [
+      {
+        "id": "main",
+        "viewport": "desktop",
+        "layer": "wallpaper",
+        "extent": {
+          "mode": "monitor"
+        },
+        "transparent": true,
+        "borderless": true
+      }
+    ]
+  },
+  "rendering": {
+    "msaa": 4,
+    "targetFps": 120
+  },
+  "viewports": [
+    {
+      "id": "desktop",
+      "camera": "home"
+    }
+  ],
+  "deformation": [
+    {
+      "instance": "node-67",
+      "rig": "rigs/skin-0.rig.json",
+      "skins": [
+        {
+          "mesh": "meshes/node-67-primitive-0.mesh",
+          "skin": "skins/node-67-primitive-0.skin.json"
+        },
+        {
+          "mesh": "meshes/node-67-primitive-1.mesh",
+          "skin": "skins/node-67-primitive-1.skin.json"
+        },
+        {
+          "mesh": "meshes/node-67-primitive-2.mesh",
+          "skin": "skins/node-67-primitive-2.skin.json"
+        },
+        {
+          "mesh": "meshes/node-67-primitive-3.mesh",
+          "skin": "skins/node-67-primitive-3.skin.json"
+        },
+        {
+          "mesh": "meshes/node-67-primitive-4.mesh",
+          "skin": "skins/node-67-primitive-4.skin.json"
+        }
+      ],
+      "clips": {
+        "rest": "clips/node-67-rest.clip.json",
+        "walk": "clips/walk.clip.json",
+        "run": "clips/run-fists.clip.json"
+      },
+      "graph": {
+        "initial": "idle",
+        "parameters": {
+          "gait": 0
+        },
+        "states": {
+          "idle": {
+            "clip": "rest"
+          },
+          "walking": {
+            "clip": "walk",
+            "loop": true
+          },
+          "running": {
+            "clip": "run",
+            "loop": true
+          }
+        },
+        "transitions": [
+          {
+            "from": "idle",
+            "to": "running",
+            "fade": 0.16,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "from": "idle",
+            "to": "walking",
+            "fade": 0.1,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "from": "walking",
+            "to": "idle",
+            "fade": 0.14,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "from": "walking",
+            "to": "running",
+            "fade": 0.12,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "ge",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "from": "running",
+            "to": "walking",
+            "fade": 0.12,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "lt",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "restClip": "rest"
+    },
+    {
+      "instance": "node-68",
+      "rig": "rigs/skin-0.rig.json",
+      "skins": [
+        {
+          "mesh": "meshes/node-68-primitive-0.mesh",
+          "skin": "skins/node-68-primitive-0.skin.json"
+        }
+      ],
+      "clips": {
+        "rest": "clips/node-68-rest.clip.json",
+        "walk": "clips/walk.clip.json",
+        "run": "clips/run.clip.json"
+      },
+      "graph": {
+        "initial": "idle",
+        "parameters": {
+          "gait": 0
+        },
+        "states": {
+          "idle": {
+            "clip": "rest"
+          },
+          "walking": {
+            "clip": "walk",
+            "loop": true
+          },
+          "running": {
+            "clip": "run",
+            "loop": true
+          }
+        },
+        "transitions": [
+          {
+            "from": "idle",
+            "to": "running",
+            "fade": 0.16,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "from": "idle",
+            "to": "walking",
+            "fade": 0.1,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "from": "walking",
+            "to": "idle",
+            "fade": 0.14,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "from": "walking",
+            "to": "running",
+            "fade": 0.12,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "ge",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "from": "running",
+            "to": "walking",
+            "fade": 0.12,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "lt",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "restClip": "rest"
+    },
+    {
+      "instance": "node-69",
+      "rig": "rigs/skin-0.rig.json",
+      "skins": [
+        {
+          "mesh": "meshes/node-69-primitive-0.mesh",
+          "skin": "skins/node-69-primitive-0.skin.json"
+        },
+        {
+          "mesh": "meshes/node-69-primitive-1.mesh",
+          "skin": "skins/node-69-primitive-1.skin.json"
+        },
+        {
+          "mesh": "meshes/node-69-primitive-2.mesh",
+          "skin": "skins/node-69-primitive-2.skin.json"
+        }
+      ],
+      "clips": {
+        "rest": "clips/node-69-rest.clip.json",
+        "walk": "clips/walk.clip.json",
+        "run": "clips/run.clip.json"
+      },
+      "graph": {
+        "initial": "idle",
+        "parameters": {
+          "gait": 0
+        },
+        "states": {
+          "idle": {
+            "clip": "rest"
+          },
+          "walking": {
+            "clip": "walk",
+            "loop": true
+          },
+          "running": {
+            "clip": "run",
+            "loop": true
+          }
+        },
+        "transitions": [
+          {
+            "from": "idle",
+            "to": "running",
+            "fade": 0.16,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "from": "idle",
+            "to": "walking",
+            "fade": 0.1,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "from": "walking",
+            "to": "idle",
+            "fade": 0.14,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "from": "walking",
+            "to": "running",
+            "fade": 0.12,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "ge",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "from": "running",
+            "to": "walking",
+            "fade": 0.12,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "lt",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "restClip": "rest"
+    },
+    {
+      "instance": "node-70",
+      "rig": "rigs/skin-0.rig.json",
+      "skins": [
+        {
+          "mesh": "meshes/node-70-primitive-0.mesh",
+          "skin": "skins/node-70-primitive-0.skin.json"
+        },
+        {
+          "mesh": "meshes/node-70-primitive-1.mesh",
+          "skin": "skins/node-70-primitive-1.skin.json"
+        }
+      ],
+      "clips": {
+        "rest": "clips/node-70-rest.clip.json",
+        "walk": "clips/walk.clip.json",
+        "run": "clips/run.clip.json"
+      },
+      "graph": {
+        "initial": "idle",
+        "parameters": {
+          "gait": 0
+        },
+        "states": {
+          "idle": {
+            "clip": "rest"
+          },
+          "walking": {
+            "clip": "walk",
+            "loop": true
+          },
+          "running": {
+            "clip": "run",
+            "loop": true
+          }
+        },
+        "transitions": [
+          {
+            "from": "idle",
+            "to": "running",
+            "fade": 0.16,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "from": "idle",
+            "to": "walking",
+            "fade": 0.1,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "from": "walking",
+            "to": "idle",
+            "fade": 0.14,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "from": "walking",
+            "to": "running",
+            "fade": 0.12,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "ge",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "from": "running",
+            "to": "walking",
+            "fade": 0.12,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "lt",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "restClip": "rest"
+    },
+    {
+      "instance": "node-71",
+      "rig": "rigs/skin-0.rig.json",
+      "skins": [
+        {
+          "mesh": "meshes/node-71-primitive-0.mesh",
+          "skin": "skins/node-71-primitive-0.skin.json"
+        },
+        {
+          "mesh": "meshes/node-71-primitive-1.mesh",
+          "skin": "skins/node-71-primitive-1.skin.json"
+        }
+      ],
+      "clips": {
+        "rest": "clips/node-71-rest.clip.json",
+        "walk": "clips/walk.clip.json",
+        "run": "clips/run.clip.json"
+      },
+      "graph": {
+        "initial": "idle",
+        "parameters": {
+          "gait": 0
+        },
+        "states": {
+          "idle": {
+            "clip": "rest"
+          },
+          "walking": {
+            "clip": "walk",
+            "loop": true
+          },
+          "running": {
+            "clip": "run",
+            "loop": true
+          }
+        },
+        "transitions": [
+          {
+            "from": "idle",
+            "to": "running",
+            "fade": 0.16,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "from": "idle",
+            "to": "walking",
+            "fade": 0.1,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "from": "walking",
+            "to": "idle",
+            "fade": 0.14,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "eq",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "from": "walking",
+            "to": "running",
+            "fade": 0.12,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "ge",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "from": "running",
+            "to": "walking",
+            "fade": 0.12,
+            "conditions": [
+              {
+                "parameter": "gait",
+                "op": "lt",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "restClip": "rest"
+    }
+  ],
+  "jointChains": [
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-11",
+        "joint-10"
+      ],
+      "tip": [
+        0,
+        0.44,
+        0
+      ],
+      "stiffness": 210,
+      "dampingPerSecond": 9,
+      "gravity": [
+        0,
+        -1.8,
+        0
+      ],
+      "maxSwingRadians": 0.33,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    },
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-13",
+        "joint-12"
+      ],
+      "tip": [
+        0,
+        0.44,
+        0
+      ],
+      "stiffness": 210,
+      "dampingPerSecond": 9,
+      "gravity": [
+        0,
+        -1.8,
+        0
+      ],
+      "maxSwingRadians": 0.33,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    },
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-15",
+        "joint-14"
+      ],
+      "tip": [
+        0,
+        0.35,
+        0
+      ],
+      "stiffness": 320,
+      "dampingPerSecond": 12,
+      "gravity": [
+        0,
+        -1.2,
+        0
+      ],
+      "maxSwingRadians": 0.19,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    },
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-17",
+        "joint-16"
+      ],
+      "tip": [
+        0,
+        0.35,
+        0
+      ],
+      "stiffness": 320,
+      "dampingPerSecond": 12,
+      "gravity": [
+        0,
+        -1.2,
+        0
+      ],
+      "maxSwingRadians": 0.19,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    },
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-3",
+        "joint-2"
+      ],
+      "tip": [
+        0,
+        0.2,
+        0
+      ],
+      "stiffness": 490,
+      "dampingPerSecond": 16,
+      "gravity": [
+        0,
+        -0.8,
+        0
+      ],
+      "maxSwingRadians": 0.086,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    },
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-4"
+      ],
+      "tip": [
+        0,
+        0.22,
+        0
+      ],
+      "stiffness": 490,
+      "dampingPerSecond": 16,
+      "gravity": [
+        0,
+        -0.8,
+        0
+      ],
+      "maxSwingRadians": 0.11,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    },
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-5"
+      ],
+      "tip": [
+        0,
+        0.25,
+        0
+      ],
+      "stiffness": 530,
+      "dampingPerSecond": 15,
+      "gravity": [
+        0,
+        -0.8,
+        0
+      ],
+      "maxSwingRadians": 0.1,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    },
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-6"
+      ],
+      "tip": [
+        0,
+        0.3,
+        0
+      ],
+      "stiffness": 420,
+      "dampingPerSecond": 14,
+      "gravity": [
+        0,
+        -1,
+        0
+      ],
+      "maxSwingRadians": 0.14,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    },
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-7"
+      ],
+      "tip": [
+        0,
+        0.24,
+        0
+      ],
+      "stiffness": 510,
+      "dampingPerSecond": 16,
+      "gravity": [
+        0,
+        -0.8,
+        0
+      ],
+      "maxSwingRadians": 0.105,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    },
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-8"
+      ],
+      "tip": [
+        0,
+        0.23,
+        0
+      ],
+      "stiffness": 520,
+      "dampingPerSecond": 15,
+      "gravity": [
+        0,
+        -0.8,
+        0
+      ],
+      "maxSwingRadians": 0.11,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    },
+    {
+      "instance": "node-68",
+      "mesh": "meshes/node-68-primitive-0.mesh",
+      "joints": [
+        "joint-9"
+      ],
+      "tip": [
+        0,
+        0.3,
+        0
+      ],
+      "stiffness": 420,
+      "dampingPerSecond": 14,
+      "gravity": [
+        0,
+        -1,
+        0
+      ],
+      "maxSwingRadians": 0.14,
+      "motion": {
+        "translation": "whale_offset",
+        "rotation": "whale_turn",
+        "pivot": [
+          0,
+          2.5,
+          0
+        ]
+      }
+    }
+  ],
+  "application": {
+    "id": "example.whale-girl",
+    "entryScene": "scenes/whale.scene.json"
+  },
+  "cameras": [
+    {
+      "id": "home",
+      "projection": "orthographic",
+      "eye": [
+        -11.98,
+        7.03,
+        12
+      ],
+      "target": [
+        -11.98,
+        7.03,
+        0
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "orthoHeight": 15.6,
+      "cullMask": 5
+    }
+  ],
+  "shaderGlobals": {
+    "whale_turn": {
+      "type": "vec4",
+      "value": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "whale_offset": {
+      "type": "vec3",
+      "value": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "canvasItems": [
+    {
+      "id": "rotateTool",
+      "rect": [
+        0,
+        0,
+        108,
+        48
+      ],
+      "texture": "textures/controls.tga",
+      "shader": "materials/controls.gdshader",
+      "uniforms": {
+        "tab": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "moveTool",
+      "rect": [
+        0,
+        0,
+        108,
+        48
+      ],
+      "texture": "textures/controls.tga",
+      "shader": "materials/controls.gdshader",
+      "uniforms": {
+        "tab": [
+          0,
+          1
+        ]
+      }
+    }
+  ],
+  "inputComponents": [
+    {
+      "id": "body",
+      "surface": "main",
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "rotate",
+      "surface": "main",
+      "rect": [
+        -256,
+        -256,
+        108,
+        48
+      ],
+      "canvasItem": "rotateTool"
+    },
+    {
+      "id": "move",
+      "surface": "main",
+      "rect": [
+        -256,
+        -256,
+        108,
+        48
+      ],
+      "canvasItem": "moveTool"
+    }
+  ],
+  "actions": {
+    "sources": [
+      "actions/stride.action.json"
+    ]
+  },
+  "presentation": {
+    "bindings": [
+      {
+        "action": "stride",
+        "marker": "change67",
+        "op": "animation.parameter",
+        "instance": "node-67",
+        "parameter": "gait",
+        "valueFrom": "gait"
+      },
+      {
+        "action": "stride",
+        "marker": "change68",
+        "op": "animation.parameter",
+        "instance": "node-68",
+        "parameter": "gait",
+        "valueFrom": "gait"
+      },
+      {
+        "action": "stride",
+        "marker": "change69",
+        "op": "animation.parameter",
+        "instance": "node-69",
+        "parameter": "gait",
+        "valueFrom": "gait"
+      },
+      {
+        "action": "stride",
+        "marker": "change70",
+        "op": "animation.parameter",
+        "instance": "node-70",
+        "parameter": "gait",
+        "valueFrom": "gait"
+      },
+      {
+        "action": "stride",
+        "marker": "change71",
+        "op": "animation.parameter",
+        "instance": "node-71",
+        "parameter": "gait",
+        "valueFrom": "gait"
+      }
+    ]
+  },
+  "mcp": {
+    "tools": [
+      {
+        "name": "stride",
+        "description": "全身步态：0 静止、1 行走、2 跑步",
+        "action": "body.stride",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "gait": {
+              "type": "number",
+              "enum": [
+                0,
+                1,
+                2
+              ]
+            }
+          },
+          "required": [
+            "gait"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "behaviors": {
+    "modules": [
+      {
+        "program": "controls",
+        "module": "controls.js",
+        "capabilities": {
+          "actions": [
+            "stride"
+          ],
+          "frameworkEvents": [
+            {
+              "type": "input.pointer",
+              "surface": "main",
+              "component": "body"
+            },
+            {
+              "type": "input.pointer",
+              "surface": "main",
+              "component": "rotate"
+            },
+            {
+              "type": "input.pointer",
+              "surface": "main",
+              "component": "move"
+            },
+            {
+              "type": "input.key",
+              "surface": "main",
+              "key": "ArrowLeft"
+            },
+            {
+              "type": "input.key",
+              "surface": "main",
+              "key": "ArrowRight"
+            },
+            {
+              "type": "input.key",
+              "surface": "main",
+              "key": "ArrowUp"
+            },
+            {
+              "type": "input.key",
+              "surface": "main",
+              "key": "ArrowDown"
+            }
+          ],
+          "properties": [
+            {
+              "target": {
+                "component": "body",
+                "property": "rect"
+              },
+              "access": "write"
+            },
+            {
+              "target": {
+                "component": "rotate",
+                "property": "rect"
+              },
+              "access": "write"
+            },
+            {
+              "target": {
+                "component": "move",
+                "property": "rect"
+              },
+              "access": "write"
+            },
+            {
+              "target": {
+                "canvasItem": "rotateTool",
+                "property": "uniforms.tab"
+              },
+              "access": "write"
+            },
+            {
+              "target": {
+                "canvasItem": "moveTool",
+                "property": "uniforms.tab"
+              },
+              "access": "write"
+            },
+            {
+              "target": {
+                "shaderGlobal": "whale_offset",
+                "property": "value"
+              },
+              "access": "write"
+            },
+            {
+              "target": {
+                "shaderGlobal": "whale_turn",
+                "property": "value"
+              },
+              "access": "write"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

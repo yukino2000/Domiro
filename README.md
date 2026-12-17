@@ -11,6 +11,12 @@
   <a href="docs/zh-CN.md">中文</a>
 </p>
 
+[![Watch the houseboat at sunset behind Windows desktop icons](docs/assets/houseboat.jpg)](https://raw.githubusercontent.com/yukino2000/Domiro/main/examples/houseboat/houseboat.mp4)
+
+**[Watch the desktop demo (1:15, MP4)](https://raw.githubusercontent.com/yukino2000/Domiro/main/examples/houseboat/houseboat.mp4)** · **[Explore the Whale Girl 2 project](examples/whale-girl/)**
+
+The houseboat runs behind the desktop icons. Watch the camera orbit the deck and the light change from sunset to sunrise. To try the character on Windows, run `domiro scene preview --project ./examples/whale-girl` from the repository root. The character assets are separate from Domiro’s MIT license.
+
 **Offline agent guide:** run `domiro skill show` for the full text or `domiro skill path` for its local path. Both npm and release archives include the [quickstart](docs/quickstart.md).
 
 ## What is Domiro?

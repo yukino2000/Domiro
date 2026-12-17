@@ -1,0 +1,8 @@
+{
+  "format": "domiro.material/1",
+  "shader": "materials/hair.gdshader",
+  "uniforms": {
+    "painted": "textures/image-2.tga",
+    "halo": "textures/angel-ring.tga"
+  }
+}
