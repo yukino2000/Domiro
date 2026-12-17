@@ -40,5 +40,8 @@ async function main(target, bin, web, sdk) {
   }
   const catalogue = parseEngineCatalogue({ version: 1, platforms: { [target]: variants } }, { allowBundled: true });
   fs.writeFileSync(join(bin, 'engines.json'), JSON.stringify(catalogue) + '\n', { flag: 'wx' });
+  const root = resolve(bin, '..');
+  const { version } = JSON.parse(fs.readFileSync(join(root, 'package.json'), 'utf8'));
+  require('./author-guides.cjs')(root, version);
 }
 main(...process.argv.slice(2)).catch(error => { console.error(error.message); process.exitCode = 1; });

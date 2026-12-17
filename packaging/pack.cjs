@@ -6,6 +6,7 @@ const { parseEngineCatalogue } = require('./engine-catalogue.cjs');
 const { assetManifest, digest, host, nativeTarget, sha } = require('./payload.cjs');
 const { verifyToolchain } = require('./toolchain.cjs');
 const { npm, run } = require('./process.cjs');
+const stageGuides = require('./author-guides.cjs');
 
 function manifest(dir, value) {
   fs.writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify(value, null, 2)}\n`);
@@ -103,19 +104,21 @@ function pack(root, output, pin, engines, allowLocalEngineMirror) {
       ...(toolchain ? { toolchainLockSha256: pin } : {}),
     }, null, 2)}\n`);
     fs.copyFileSync(path.join(root, 'domiro.payload.json'), path.join(native, 'redistribution.json'));
+    const guides = stageGuides(native, data.version);
+    stageGuides(thin, data.version);
     const nativeFiles = ['LICENSE', 'installation.json', 'redistribution.json', ...declared, ...licenseFiles, ...ownFiles, ...packagedTools,
-      ...(catalogue ? [cataloguePath] : [])];
+      ...guides, ...(catalogue ? [cataloguePath] : [])];
     manifest(native, { name: `@domiro/${data.target}`, version: data.version, private: true, license: 'SEE LICENSE IN LICENSE',
       description: `Domiro ${data.target} native payload`, os: [target.os], cpu: ['x64'],
       files: [...nativeFiles.filter(file => !file.startsWith('toolchain/')), ...(toolchain ? ['toolchain/'] : [])] });
     manifest(thin, { name: 'domiro', version: data.version, private: true, license: 'MIT',
       optionalDependencies: { '@domiro/win32-x64': data.version, '@domiro/linux-x64': data.version },
       description: 'Domiro local platform dispatcher', bin: { domiro: 'launcher.cjs' },
-      types: './behavior.d.ts', files: ['launcher.cjs', 'behavior.d.ts', 'LICENSE'] });
+      types: './behavior.d.ts', files: ['launcher.cjs', 'behavior.d.ts', 'LICENSE', ...guides] });
     copy(__dirname, thin, 'launcher.cjs', true);
     copy(__dirname, thin, 'behavior.d.ts');
     const linuxExecutables = data.target === 'linux-x64' ? [...binaries, ...(toolchain?.executables ?? [])] : [];
-    const archives = [archive(thin, tarballs, ['package.json', 'LICENSE', 'launcher.cjs', 'behavior.d.ts']),
+    const archives = [archive(thin, tarballs, ['package.json', 'LICENSE', 'launcher.cjs', 'behavior.d.ts', ...guides]),
       nativeArchive(native, tarballs, `domiro-${data.target}-${data.version}.tgz`, ['package.json', ...new Set(nativeFiles)], linuxExecutables)];
     fs.mkdirSync(output, { recursive: true });
     for (const file of archives) {

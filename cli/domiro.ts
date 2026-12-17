@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { once } from 'node:events';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { initProject } from './init';
 import { configSchema, listProject, needsRichRenderQuality, projectSettings } from './settings';
 import { inspectScene } from './assets';
@@ -36,6 +37,8 @@ function probe(binary: string, args: string[], label: string, cwd?: string) {
 }
 
 const usage = `domiro init <directory>
+domiro skill show    Print the full offline agent guide
+domiro skill path    Print its absolute local path
 domiro config schema [<key>]
 domiro config list [--project <root>]
 domiro config effective [--project <root>] [--profile <name>]
@@ -82,13 +85,25 @@ function meshResult(data: unknown, output?: string) {
 async function command(argv:string[]) {
   const [verb,sub,...args]=argv;
   if((verb==='-h'||verb==='--help')&&argv.length===1) { console.log(usage); return; }
+  if (verb==='skill') {
+    if (args.length || (sub!=='path' && sub!=='show')) throw new UsageError('expected domiro skill show | path');
+    const file = fileURLToPath(new URL('../skills/domiro/SKILL.md', import.meta.url));
+    const text = readFileSync(file, 'utf8');
+    if (sub==='path') console.log(file);
+    else process.stdout.write(text);
+    return;
+  }
   if ((verb==='--version'||verb==='-v')&&argv.length===1) {
     console.log(existsSync(join(installationDir,'installation.json'))?packageJson('package.json').version:sourcePackage.version);
     return;
   }
   if (verb==='--package-info'&&argv.length===1) return packageJson('installation.json');
   if (verb==='native') { nativePackage.main(installationDir,argv.slice(1)); return; }
-  if(verb==='init'&&sub&&!args.length) return initProject(sub);
+  if (verb==='init' && sub && !args.length) {
+    const project = initProject(sub);
+    console.error('Agent guide: domiro skill show (full text) or domiro skill path (local file).');
+    return project;
+  }
   if(verb==='gpu'&&sub==='info') {
     const driver=gpuDriver(flags(args,['--gpu-backend'])['--gpu-backend']);
     const child=probe(nativeExecutable('domiro-player'),['--gpu-info','--gpu-backend',driver],'GPU probe');

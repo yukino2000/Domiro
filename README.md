@@ -11,6 +11,8 @@
   <a href="docs/zh-CN.md">中文</a>
 </p>
 
+**Offline agent guide:** run `domiro skill show` for the full text or `domiro skill path` for its local path. Both npm and release archives include the [quickstart](docs/quickstart.md).
+
 ## What is Domiro?
 
 Domiro lets AI agents build and control desktop pets. When a task finishes, your agent can ask a character to wave, bring a card into view, or wait for a reply. **The agent calls a named action. Domiro handles the animation, input, and rendering.** No screenshots, simulated clicks, or per-frame instructions.

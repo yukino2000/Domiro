@@ -2,7 +2,7 @@
 
 [文档首页](README.md) · [安装与构建](guides/build.md) · [下一步：抛出一张卡片](guides/card.md)
 
-本教程创建一个桌面模型，导出静帧，再让外部命令触发一个持续 1.2 秒的动作。只用 JSON，不编写脚本，也不需要 Agent、Godot 编辑器或着色器编译器。
+本教程创建一个桌面模型，导出静帧，再让外部命令触发一个持续 1.2 秒的动作。只需编辑 JSON 配置，二进制网格由 CLI 生成；不需要 Agent、Godot 编辑器或着色器编译器。
 
 在 Windows x64 或 Linux x64 上安装 CLI，任选 `npm install -g domiro` 或 `bun add -g domiro`。用 `domiro --version` 验证。CLI 使用本机的 Node.js 22.16+ 或 Bun，无需 Python。
 
